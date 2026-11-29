@@ -1,5 +1,5 @@
 # C-09: Step-by-step wizards and owner polish (both apps)
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-08 · Estimate: 1 session
+Lane: C · Status: doing · Plan: v1.4 · Depends on: C-08 · Estimate: 1 session
 Agent / model / effort: ui-builder · opus · high
 
 ## Goal
