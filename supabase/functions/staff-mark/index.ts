@@ -1,6 +1,7 @@
 // Edge Function `staff-mark`: the imam or an assistant marks a child present by scanning his pocket card
 // (`RAFC1|<childId>`) or by manual add (D13, D19). Same day only: the date is always TODAY in the mosque's
 // time zone (server clock); past days cannot be added or edited. recorded_by = the caller.
+// Window only (D31): like the child scan, staff marks are accepted only inside the mosque's Fajr window.
 //
 // Auth: user JWT; the caller must be staff (imam or assistant) of `mosqueId`.
 //
@@ -12,9 +13,9 @@
 // Response 200 { "status": "confirmed", "attendanceId", "date", "duplicate", "child": { firstName, fatherName, age } }
 //          4xx { "status": "rejected", "reason": ... }
 //            400 malformed | 401 unauthorized | 403 not_staff | 404 unknown_child | unknown_mosque
-//            409 mosque_not_approved | id_conflict | 422 not_same_day      500 server_error
+//            409 mosque_not_approved | id_conflict | 422 outside_window | not_same_day   500 server_error
 import { parseQR } from '../../../packages/core/src/qr.ts';
-import { localDateFor } from '../../../packages/core/src/window.ts';
+import { isInWindow, localDateFor } from '../../../packages/core/src/window.ts';
 import {
   getCallerId,
   insertAttendance,
@@ -81,13 +82,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!child) return rejected('unknown_child', 404);
 
   const now = new Date();
+  const cfg = { timeZone: mosque.time_zone, fajrTime: mosque.fajr_time };
   let today: string;
+  let open: boolean;
   try {
-    today = localDateFor(now, { timeZone: mosque.time_zone, fajrTime: mosque.fajr_time });
+    today = localDateFor(now, cfg);
+    open = isInWindow(now, cfg);
   } catch (err) {
     console.error('staff-mark bad mosque data', err);
     return rejected('server_error', 500);
   }
+  if (!open) return rejected('outside_window', 422);
   if (requestedDate !== undefined && requestedDate !== today) return rejected('not_same_day', 422);
 
   const id = isUuid(body.id) ? body.id.toLowerCase() : crypto.randomUUID();

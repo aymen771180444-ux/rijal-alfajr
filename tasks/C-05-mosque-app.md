@@ -15,6 +15,8 @@ An imam can register his mosque, show the rotating code at Fajr, and see who att
 - Today list: children present today (first name, father's name, age, streak), newest first.
 - Card scan: imam scans a pocket card `RAFC1|childId` → marks present via `staff-mark`.
 - Manual add: search by first name + father's name + age + country (normalized Arabic), mark present for today only.
+- Window only (D31): card scan and manual add are available only inside the window, like the code. Outside it the screen shows only
+  the countdown; the today list stays readable. The server also rejects with `outside_window` (422), so show a gentle message for it.
 - All text via i18n (ar/en/fr), RTL first, iOS-style.
 
 ## Files to touch

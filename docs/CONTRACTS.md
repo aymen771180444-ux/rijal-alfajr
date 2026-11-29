@@ -80,3 +80,4 @@ If last successful sync > 7 days: still store scans? **No** — show "connect to
 Tables: `guardians`, `children`, `mosques`, `mosque_staff (mosque_id, user_id, role: 'imam'|'assistant')`, `mosque_secrets`, `attendance`.
 RLS on every table. Guardians see only their children. Staff see children who attended their mosque (first name, father's name, age, streak).
 Edge Functions: `time`, `submit-scans`, `staff-mark` (card scan/manual), `approve-mosque` (admin).
+`submit-scans` and `staff-mark` both accept attendance only inside the mosque's Fajr window (D31); outside it the reason is `outside_window`.

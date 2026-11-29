@@ -1,5 +1,5 @@
 # C-03: Supabase schema, RLS, Edge Functions
-Lane: C · Status: review · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
 Agent / model / effort: backend · opus · high
 
 ## Goal
@@ -29,9 +29,11 @@ For the demo, mosques can be set to `approved` by a seed script; the admin appro
 ## Done when (verifiable)
 - [x] All SQL policy tests pass (74/74 by the backend agent; manager re-checked key rules on dev).
 - [x] `submit-scans` confirms a valid code, rejects a forged one, and is idempotent for a repeated scan.
+- [x] D31: `staff-mark` rejects card scans and manual adds outside the Fajr window (`outside_window`, 422); tested on dev.
 - [x] Supabase advisors show no security warnings, except the two accepted in D30 (anonymous sign-ins by design; leaked-password toggle in the dashboard).
 
 ## Owner notes
+لقد قمت بتفعيل الدخول المجهول
 
 ## Manager reply
 (2026-11-29) أنجز المساعد backend الجزء الأكبر، وتحققت بنفسي من الآتي:
@@ -50,3 +52,5 @@ For the demo, mosques can be set to `approved` by a seed script; the admin appro
 ثم أعدت تشغيل الاختبارات بنفسي: 19 من 19 للاختبار الكامل و8 من 8 للاختبار السريع، كلها ناجحة. الرمز الصحيح يُقبل، والمزوّر يُرفض، والمسح المكرر لا يُنشئ يوماً ثانياً، وغير المشرف لا يستطيع تسجيل حضور.
 حذفت مستخدمي الاختبار، وأعدت وقت الفجر إلى 06:05. قاعدة البيانات الآن فيها المسجد التجريبي وإمامه فقط.
 تحذير «الدخول المجهول» من Supabase مقبول؛ هو مقصود في تصميم التطبيق، وسجّلته في D30. الحالة: review.
+(2026-11-29، تحديث 2) شكراً، تحققت من تفعيل الدخول المجهول. بناءً على ملاحظتك في C-02 عدّلت دالة `staff-mark` لترفض مسح البطاقة والإضافة اليدوية خارج نافذة الفجر (D31)، ونشرتها على مشروع dev.
+أعدت كل الاختبارات: الكامل ناجح، واختبار «خارج النافذة» ناجح (البطاقة واليدوي مرفوضان). ثم حذفت بيانات الاختبار وأعدت الفجر إلى 06:05. الأسئلة المفتوحة أعلاه ستُحسم داخل C-04 وC-05. الحالة: done.

@@ -8,6 +8,8 @@
 //     -> then run the SQL it prints (SQL editor / MCP execute_sql): makes the staff user an assistant of the
 //        demo mosque and moves the demo Fajr time to "now" so the window is open
 //   node supabase/tests/edge-functions.test.mjs run
+//   node supabase/tests/edge-functions.test.mjs outside   # optional, after `run`: first move the demo Fajr
+//                                                         # time 3 h away (SQL printed by `run`); checks D31
 //   node supabase/tests/edge-functions.test.mjs cleanup   # prints the SQL that deletes the throwaway users
 //                                                         # (cascades to their children/attendance) and
 //                                                         # restores the demo Fajr time
@@ -170,6 +172,21 @@ async function run() {
   check('staff-mark: recorded_by = staff, child now visible to staff', rec.data?.length === 1 && rec.data[0].recorded_by === staff.id);
   const badCard = await call('/functions/v1/staff-mark', { token: staff.token, body: { mosqueId: DEMO_MOSQUE, source: 'card_scan', qr: 'RAF1|x|1|AAAAAAAAAAAAA' } });
   check('staff-mark: non-card QR refused (400)', badCard.status === 400);
+
+  const later = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Algiers', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).format(new Date(Date.now() + 3 * 60 * 60 * 1000));
+  console.log('Optional D31 check: run this SQL, then `outside`:');
+  console.log(`  update public.mosques set fajr_time = '${later}' where id = '${DEMO_MOSQUE}';`);
+}
+
+// D31: with the window closed, staff card scans and manual adds are refused and nothing is written.
+async function outside() {
+  const { staff, child1 } = JSON.parse(readFileSync(STATE, 'utf8'));
+  const card = await call('/functions/v1/staff-mark', { token: staff.token, body: { mosqueId: DEMO_MOSQUE, source: 'card_scan', qr: `RAFC1|${child1}` } });
+  check('staff-mark: card scan outside window refused (422 outside_window)', card.status === 422 && card.data?.reason === 'outside_window', JSON.stringify(card.data));
+  const manual = await call('/functions/v1/staff-mark', { token: staff.token, body: { mosqueId: DEMO_MOSQUE, source: 'manual', childId: child1 } });
+  check('staff-mark: manual add outside window refused (422 outside_window)', manual.status === 422 && manual.data?.reason === 'outside_window', JSON.stringify(manual.data));
 }
 
 function cleanup() {
@@ -185,13 +202,13 @@ function cleanup() {
 }
 
 const phase = process.argv[2] ?? 'smoke';
-const phases = { smoke, setup, run, cleanup };
+const phases = { smoke, setup, run, outside, cleanup };
 if (!phases[phase]) {
   console.error(`unknown phase ${phase}`);
   process.exit(2);
 }
 await phases[phase]();
-if (phase === 'smoke' || phase === 'run') {
+if (phase === 'smoke' || phase === 'run' || phase === 'outside') {
   console.log(failures === 0 ? 'ALL PASSED' : `${failures} FAILED`);
   process.exit(failures === 0 ? 0 : 1);
 }
