@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Earth, LocateFixed, MapPin, Send, Settings2, Sunrise } from 'lucide-react';
 import {
@@ -29,13 +29,13 @@ import {
   Wizard,
   type WizardDirection,
 } from '@rijal/ui';
-import { MapPicker } from '../components/MapPicker';
 import { pickerLabels } from '../components/ui';
 import {
   COUNTRIES,
   countryName,
   deviceTimeZone,
   mapCenterFor,
+  mosqueTitle,
   regionLabel,
   timeZoneList,
   useRegions,
@@ -49,6 +49,11 @@ const TYPES: Mosque['type'][] = ['jami', 'masjid', 'musalla'];
 
 const tidy = (s: string) => s.trim().replace(/\s+/g, ' ');
 
+// Leaflet (map + its CSS) loads only when the map step opens (C-06 bundle split).
+const MapPicker = lazy(() =>
+  import('../components/MapPicker').then((m) => ({ default: m.MapPicker })),
+);
+
 /** Country from the phone locale when we offer it, else none (the imam picks it). */
 function localeCountry(): string {
   for (const tag of navigator.languages ?? [navigator.language]) {
@@ -60,9 +65,6 @@ function localeCountry(): string {
 }
 
 /** «name – city», the way a mosque is shown everywhere (D37). */
-export function mosqueTitle(name: string, city: string): string {
-  return [tidy(name), tidy(city)].filter(Boolean).join(' – ');
-}
 
 interface Pin {
   lat: number;
@@ -439,14 +441,16 @@ export function Register({ onSent }: { onSent: () => void }) {
             next={nextBtn}
           >
             <ListGroup className="map-group">
-              <MapPicker
-                center={pin ? [pin.lat, pin.lng, 16] : mapCenterFor(country)}
-                value={pin}
-                onChange={(p) => {
-                  setPin(p);
-                  setError('');
-                }}
-              />
+              <Suspense fallback={<div className="map-loading" aria-hidden="true" />}>
+                <MapPicker
+                  center={pin ? [pin.lat, pin.lng, 16] : mapCenterFor(country)}
+                  value={pin}
+                  onChange={(p) => {
+                    setPin(p);
+                    setError('');
+                  }}
+                />
+              </Suspense>
               <div className="map-foot">
                 <span className={pin ? 'map-status placed' : 'map-status'} data-testid="map-status">
                   <MapPin size={16} strokeWidth={2} aria-hidden="true" />

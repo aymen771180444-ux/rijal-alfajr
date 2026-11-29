@@ -13,13 +13,13 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-07 | Apple-quality design pass: fonts, iOS pickers, flags, shared `packages/ui` (D34) | C | ui-builder · opus · high | C-04, C-05 | done |
 | C-08 | Automatic daily Fajr time: core calc + server columns + edge functions (D35) | C | core-logic + backend · opus · high | C-07 | done |
 | C-09 | Step-by-step wizards, Fajr confirmation, all-country regions, Saturday week, language badges, A4 cards (D36–D38) | C | ui-builder · opus · high | C-08 | review |
-| C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, C-07, C-09, U-01 | todo |
+| C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, C-07, C-09, U-01 | doing |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook (X later) | U | — | none | done |
 | U-03 | Record the first intro video | U | — | U-02 | todo |
 | U-04 | Send the ready message to the campaign organizers | U | — | U-02 | todo |
 | U-05 | Enable anonymous sign-ins in Supabase (dev) | U | — | U-01 | done |
-| O-01 | Review the Arabic app text | O | — | C-04 | todo |
+| O-01 | Review the Arabic app text | O | — | C-04 | done |
 | O-02 | Design the pocket card and the mosque poster in Canva | O | — | none | todo |
 | O-03 | Collect replies from organizers and imams in one file | O | — | U-04 | todo |
 | O-04 | List 20 mosques/initiatives to contact | O | — | none | todo |

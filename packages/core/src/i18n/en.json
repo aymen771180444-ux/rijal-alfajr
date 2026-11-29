@@ -16,5 +16,7 @@
   "ui.back": "Back",
   "ui.stepOf": "Step {{step}} of {{total}}",
   "ui.edit": "Edit",
-  "ui.change": "Change"
+  "ui.change": "Change",
+  "update.available": "New version available",
+  "update.reload": "Reload"
 }

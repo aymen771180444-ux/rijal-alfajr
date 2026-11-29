@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 export const USER_ID = '11111111-1111-4111-8111-111111111111';
 export const CODE = 'ABCDEFGHIJKLM';
@@ -27,13 +27,55 @@ export function makeMosque(id: string, inWindow: boolean): MockMosque {
   return { id, name: 'Test Mosque', time_zone: 'UTC', fajr_time: `${hh}:${mm}` };
 }
 
-export interface Mocks {
-  requests: { method: string; url: string; body: string | null }[];
+export interface SubmitScanIn {
+  id: string;
+  childId: string;
+  mosqueId: string;
+  scannedAt: string;
+  totpStep: number;
+  totpCode: string;
 }
 
-/** Mocks ALL Supabase traffic: e2e never reaches the real project. */
-export async function mockSupabase(page: Page, mosques: MockMosque[] = []): Promise<Mocks> {
-  const mocks: Mocks = { requests: [] };
+/** How the fake `submit-scans` answers a batch: an HTTP status + body, or 'abort' (network error). */
+export type SubmitHandler = (scans: SubmitScanIn[]) => { status: number; body?: unknown } | 'abort';
+
+/** Default: the server is down (503), so pending rows stay pending. */
+export const submitDown: SubmitHandler = () => ({ status: 503, body: { error: 'server_error' } });
+
+/** Confirms every row (optionally rejecting some ids with a reason). */
+export const submitAnswer =
+  (rejected: Record<string, string> = {}): SubmitHandler =>
+  (scans) => ({
+    status: 200,
+    body: {
+      serverNow: Date.now(),
+      results: scans.map((s) =>
+        rejected[s.childId] || rejected[s.id]
+          ? { id: s.id, status: 'rejected', reason: rejected[s.childId] ?? rejected[s.id] }
+          : { id: s.id, status: 'confirmed', date: s.scannedAt.slice(0, 10), attendanceId: s.id },
+      ),
+    },
+  });
+
+export interface Mocks {
+  requests: { method: string; url: string; body: string | null }[];
+  /** Change at any time to switch the fake server's behaviour. */
+  submit: SubmitHandler;
+  /** false = the `time` function fails (network error). */
+  timeUp: boolean;
+  /** Every batch received by `submit-scans`. */
+  batches: SubmitScanIn[][];
+}
+
+/**
+ * Mocks ALL Supabase traffic: e2e never reaches the real project. Pass the context instead of the
+ * page when a service worker is allowed (context routes also see the worker's requests).
+ */
+export async function mockSupabase(
+  page: Page | BrowserContext,
+  mosques: MockMosque[] = [],
+): Promise<Mocks> {
+  const mocks: Mocks = { requests: [], submit: submitDown, timeUp: true, batches: [] };
   const record = (r: import('@playwright/test').Request) =>
     mocks.requests.push({ method: r.method(), url: r.url(), body: r.postData() });
 
@@ -53,11 +95,42 @@ export async function mockSupabase(page: Page, mosques: MockMosque[] = []): Prom
     });
   });
   await page.route('**/functions/v1/**', async (route) => {
-    record(route.request());
+    const req = route.request();
+    record(req);
+    const headers = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': '*',
+    };
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers });
+      return;
+    }
+    if (req.url().includes('/functions/v1/submit-scans')) {
+      const scans = ((req.postDataJSON() as { scans?: SubmitScanIn[] } | null)?.scans ??
+        []) as SubmitScanIn[];
+      mocks.batches.push(scans);
+      const answer = mocks.submit(scans);
+      if (answer === 'abort') {
+        await route.abort('internetdisconnected');
+        return;
+      }
+      await route.fulfill({
+        status: answer.status,
+        contentType: 'application/json',
+        headers,
+        body: JSON.stringify(answer.body ?? {}),
+      });
+      return;
+    }
+    if (!mocks.timeUp) {
+      await route.abort('internetdisconnected');
+      return;
+    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
+      headers,
       body: JSON.stringify({ now: Date.now() }),
     });
   });
@@ -66,7 +139,10 @@ export async function mockSupabase(page: Page, mosques: MockMosque[] = []): Prom
     record(req);
     const headers = { 'access-control-allow-origin': '*' };
     if (req.method() === 'GET' && req.url().includes('/mosques')) {
-      const found = mosques.filter((m) => req.url().includes(`id=eq.${m.id}`));
+      const url = decodeURIComponent(req.url());
+      const found = mosques.filter(
+        (m) => url.includes(`id=eq.${m.id}`) || /id=in\.\(([^)]*)\)/.exec(url)?.[1]?.includes(m.id),
+      );
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

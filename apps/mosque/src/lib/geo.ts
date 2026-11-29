@@ -3,6 +3,13 @@ import { useEffect, useState } from 'react';
 /** Countries and localized names are shared with the family app (same picker, same flags). */
 export { COUNTRIES, countryName } from '@rijal/ui';
 
+const tidy = (s: string) => s.trim().replace(/\s+/g, ' ');
+
+/** "Name – City" as shown to the imam (kept here so the waiting screens don't load the wizard). */
+export function mosqueTitle(name: string, city: string): string {
+  return [tidy(name), tidy(city)].filter(Boolean).join(' – ');
+}
+
 /** Rough map centers [lat, lng, zoom]; countries without an entry get a world view. */
 const CENTERS: Record<string, [number, number, number]> = {
   DZ: [28.0, 2.6, 5],

@@ -107,5 +107,17 @@
   "family.week.name3": "الثلاثاء",
   "family.week.name4": "الأربعاء",
   "family.week.name5": "الخميس",
-  "family.week.name6": "الجمعة"
+  "family.week.name6": "الجمعة",
+  "family.sync.reminderTitle": "اتصل بالإنترنت لتحافظ على سلسلتك",
+  "family.sync.reminderBody": "مرّ أكثر من 7 أيام دون اتصال. افتح التطبيق وأنت متصل حتى تُحفظ أيامك.",
+  "family.sync.blockedTitle": "اتصل بالإنترنت لتحافظ على سلسلتك",
+  "family.sync.blockedBody": "أيامك محفوظة على هذا الهاتف. بعد الاتصال نؤكّدها، ثم يمكنك المسح من جديد.",
+  "family.sync.lastSync": "آخر اتصال قبل {{count}} يوم",
+  "family.sync.lastSync_zero": "آخر اتصال: اليوم",
+  "family.sync.lastSync_one": "آخر اتصال قبل يوم واحد",
+  "family.sync.lastSync_two": "آخر اتصال قبل يومين",
+  "family.sync.lastSync_few": "آخر اتصال قبل {{count}} أيام",
+  "family.sync.lastSync_many": "آخر اتصال قبل {{count}} يوماً",
+  "family.sync.lastSync_other": "آخر اتصال قبل {{count}} يوم",
+  "family.sync.retry": "حاول مجدداً"
 }

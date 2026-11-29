@@ -34,6 +34,8 @@ for (const lang of ['ar', 'en', 'fr'] as const) {
     await mockSupabase(page, [makeMosque(MOSQUE_ID, true)]);
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    // The onboarding is a lazy chunk (C-06): wait for its text before waiting for the fonts.
+    await expect(page.getByTestId('wiz-start')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
     // The bundled fonts are really used (not Segoe UI / Arial) where Apple fonts are missing.

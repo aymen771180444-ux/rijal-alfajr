@@ -147,7 +147,8 @@
 .map-group .ui-group-body {
   padding: 0;
 }
-.map {
+.map,
+.map-loading {
   block-size: 260px;
   background: #cfd8e3;
 }
@@ -748,4 +749,38 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+}
+
+/* "New version — reload" (C-06): floats above every screen, never covers the dock. */
+.update-prompt {
+  position: fixed;
+  z-index: 50;
+  inset-block-start: calc(var(--safe-top) + 10px);
+  inset-inline: var(--gutter);
+  max-inline-size: 480px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px;
+  padding-inline-start: 16px;
+  background: var(--surface-sheet);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--shadow);
+}
+.update-reload {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font: inherit;
+  font-weight: 600;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleCheckBig, CircleExclamationPoint, Printer, Search, UserPlus } from 'lucide-react';
 import { normalizeName, sameName } from '@rijal/core';
@@ -14,9 +14,10 @@ import {
   Sheet,
 } from '@rijal/ui';
 import { HeroIcon, Initial, pickerLabels } from './ui';
-import { PrintCard } from './PrintCard';
 import { countryName } from '../lib/geo';
 import { fetchVisibleChildren, registerChildWithoutPhone, type ChildLite } from '../lib/api';
+
+const PrintCard = lazy(() => import('./PrintCard').then((m) => ({ default: m.PrintCard })));
 
 /** Ages staff can register or filter by (the server accepts 3-18). */
 const AGE_MIN = 3;
@@ -298,11 +299,13 @@ function NewChild({
           {t('mosque.done')}
         </Button>
         {printing && (
-          <PrintCard
-            childId={created.id}
-            firstName={created.firstName}
-            onClose={() => setPrinting(false)}
-          />
+          <Suspense fallback={null}>
+            <PrintCard
+              childId={created.id}
+              firstName={created.firstName}
+              onClose={() => setPrinting(false)}
+            />
+          </Suspense>
         )}
       </div>
     );

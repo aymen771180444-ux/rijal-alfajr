@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { db, deleteAllLocalData, type ChildRow } from './lib/db';
-import { nowMs, refreshClock } from './lib/clock';
+import { nowMs } from './lib/clock';
+import { preloadLazyChunks } from './lib/preload';
 import { childView, type ChildView } from './lib/stats';
 import { commitScan, prepareScan, type ReadyScan } from './lib/scan';
 import { ensureUserId, pushUnsyncedChildren, signOutLocal } from './lib/supabase';
-import { Onboarding, type NewChild } from './components/Onboarding';
+import type { NewChild } from './components/Onboarding';
+import { SyncBlockedScreen } from './components/SyncScreens';
+import { UpdatePrompt } from './components/UpdatePrompt';
+import { getSyncSnapshot, startSync, syncNow } from './sync/engine';
+import { useSync } from './sync/useSync';
 import {
   AlreadyScreen,
   CardScreen,
@@ -16,6 +21,11 @@ import {
   WhoScreen,
   type DoneItem,
 } from './components/Screens';
+
+// The onboarding wizard (country list, flags, art) loads only when it is shown.
+const Onboarding = lazy(() =>
+  import('./components/Onboarding').then((m) => ({ default: m.Onboarding })),
+);
 
 declare global {
   interface Window {
@@ -33,6 +43,7 @@ type Screen =
   | { name: 'scan'; notice: 'invalid' | 'card' | null }
   | { name: 'who'; scan: ReadyScan }
   | { name: 'outside' }
+  | { name: 'blocked' }
   | { name: 'done'; items: DoneItem[]; already: ChildRow[] }
   | { name: 'already'; names: string[] };
 
@@ -45,6 +56,7 @@ export function App() {
   const kidsRef = useRef<ChildRow[]>([]);
   kidsRef.current = kids;
   const busy = useRef(false);
+  const sync = useSync();
 
   const reload = useCallback(async () => {
     const rows = (await db.children.toArray()).sort((a, b) =>
@@ -54,19 +66,15 @@ export function App() {
     return rows;
   }, []);
 
-  // Start-up: load children, sign in anonymously, sync the clock, retry unsynced children.
+  // Start-up: load children; then sync (clock offset, mosques, unsynced children, pending scans)
+  // now, on every `online` event and every few minutes while the app is open (sync/engine.ts).
   useEffect(() => {
     void (async () => {
       const rows = await reload();
       setScreen(rows.length === 0 ? { name: 'add', first: true, n: Date.now() } : { name: 'home' });
     })();
-    const sync = () => {
-      void refreshClock();
-      void ensureUserId().then(() => pushUnsyncedChildren());
-    };
-    sync();
-    window.addEventListener('online', sync);
-    return () => window.removeEventListener('online', sync);
+    preloadLazyChunks();
+    return startSync();
   }, [reload]);
 
   const selected = kids.find((k) => k.id === selectedId) ?? kids[0] ?? null;
@@ -82,7 +90,7 @@ export function App() {
     return () => {
       live = false;
     };
-  }, [selected, onHome]);
+  }, [selected, onHome, sync.version]);
 
   const finishScan = useCallback(
     async (scan: ReadyScan, chosen: ChildRow[]) => {
@@ -100,6 +108,7 @@ export function App() {
       }
       setSelectedId(added[0]!.id);
       setScreen({ name: 'done', items, already });
+      void syncNow(true);
     },
     [reload],
   );
@@ -108,6 +117,11 @@ export function App() {
   const handleText = useCallback(
     async (text: string) => {
       if (busy.current || kidsRef.current.length === 0) return;
+      // 7-day rule: no new scans until the phone has synced again.
+      if (getSyncSnapshot().stale) {
+        setScreen({ name: 'blocked' });
+        return;
+      }
       busy.current = true;
       try {
         const prep = await prepareScan(text);
@@ -157,73 +171,101 @@ export function App() {
     setScreen({ name: 'add', first: true, n: Date.now() });
   }
 
-  switch (screen.name) {
-    case 'loading':
-      return <main className="screen" />;
-    case 'add':
-      return (
-        <Onboarding
-          key={screen.n}
-          withLanguage={screen.first}
-          onSave={addChild}
-          onCancel={() => setScreen({ name: 'guardian' })}
-          onFinish={() => setScreen({ name: 'home' })}
-        />
-      );
-    case 'guardian':
-      return (
-        <GuardianScreen
-          children={kids}
-          onAdd={() => setScreen({ name: 'add', first: false, n: Date.now() })}
-          onCard={(id) => setScreen({ name: 'card', childId: id })}
-          onDelete={() => void wipe()}
-          onBack={() => setScreen({ name: 'home' })}
-        />
-      );
-    case 'card': {
-      const child = kids.find((k) => k.id === screen.childId);
-      if (!child) return null;
-      return <CardScreen child={child} onBack={() => setScreen({ name: 'guardian' })} />;
+  async function retrySync() {
+    await syncNow(true);
+    if (!getSyncSnapshot().stale) setScreen({ name: 'home' });
+  }
+
+  return (
+    <>
+      {renderScreen()}
+      <UpdatePrompt />
+    </>
+  );
+
+  function renderScreen() {
+    switch (screen.name) {
+      case 'loading':
+        return <main className="screen" />;
+      case 'add':
+        return (
+          <Suspense fallback={<main className="screen" />}>
+            <Onboarding
+              key={screen.n}
+              withLanguage={screen.first}
+              onSave={addChild}
+              onCancel={() => setScreen({ name: 'guardian' })}
+              onFinish={() => setScreen({ name: 'home' })}
+            />
+          </Suspense>
+        );
+      case 'blocked':
+        return (
+          <SyncBlockedScreen
+            lastSyncAt={sync.lastSyncAt}
+            busy={sync.syncing}
+            onRetry={() => void retrySync()}
+            onBack={() => setScreen({ name: 'home' })}
+          />
+        );
+      case 'guardian':
+        return (
+          <GuardianScreen
+            children={kids}
+            onAdd={() => setScreen({ name: 'add', first: false, n: Date.now() })}
+            onCard={(id) => setScreen({ name: 'card', childId: id })}
+            onDelete={() => void wipe()}
+            onBack={() => setScreen({ name: 'home' })}
+          />
+        );
+      case 'card': {
+        const child = kids.find((k) => k.id === screen.childId);
+        if (!child) return null;
+        return <CardScreen child={child} onBack={() => setScreen({ name: 'guardian' })} />;
+      }
+      case 'scan':
+        return (
+          <ScanScreen
+            notice={screen.notice}
+            onText={(t) => void handleText(t)}
+            onBack={() => setScreen({ name: 'home' })}
+          />
+        );
+      case 'who':
+        return (
+          <WhoScreen
+            children={kids}
+            onConfirm={(chosen) => void finishScan(screen.scan, chosen)}
+            onBack={() => setScreen({ name: 'home' })}
+          />
+        );
+      case 'outside':
+        return <OutsideScreen onBack={() => setScreen({ name: 'home' })} />;
+      case 'done':
+        return (
+          <DoneScreen
+            items={screen.items}
+            already={screen.already}
+            onHome={() => setScreen({ name: 'home' })}
+          />
+        );
+      case 'already':
+        return <AlreadyScreen names={screen.names} onHome={() => setScreen({ name: 'home' })} />;
+      case 'home':
+        if (!selected) return null;
+        return (
+          <HomeScreen
+            children={kids}
+            selected={selected}
+            view={view}
+            stale={sync.stale}
+            onSelect={setSelectedId}
+            onScan={() =>
+              setScreen(sync.stale ? { name: 'blocked' } : { name: 'scan', notice: null })
+            }
+            onGuardian={() => setScreen({ name: 'guardian' })}
+          />
+        );
     }
-    case 'scan':
-      return (
-        <ScanScreen
-          notice={screen.notice}
-          onText={(t) => void handleText(t)}
-          onBack={() => setScreen({ name: 'home' })}
-        />
-      );
-    case 'who':
-      return (
-        <WhoScreen
-          children={kids}
-          onConfirm={(chosen) => void finishScan(screen.scan, chosen)}
-          onBack={() => setScreen({ name: 'home' })}
-        />
-      );
-    case 'outside':
-      return <OutsideScreen onBack={() => setScreen({ name: 'home' })} />;
-    case 'done':
-      return (
-        <DoneScreen
-          items={screen.items}
-          already={screen.already}
-          onHome={() => setScreen({ name: 'home' })}
-        />
-      );
-    case 'already':
-      return <AlreadyScreen names={screen.names} onHome={() => setScreen({ name: 'home' })} />;
-    case 'home':
-      if (!selected) return null;
-      return (
-        <HomeScreen
-          children={kids}
-          selected={selected}
-          view={view}
-          onSelect={setSelectedId}
-          onScan={() => setScreen({ name: 'scan', notice: null })}
-          onGuardian={() => setScreen({ name: 'guardian' })}
-        />
-      );
   }
 }

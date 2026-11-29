@@ -16,5 +16,7 @@
   "ui.back": "Retour",
   "ui.stepOf": "Étape {{step}} sur {{total}}",
   "ui.edit": "Modifier",
-  "ui.change": "Changer"
+  "ui.change": "Changer",
+  "update.available": "Nouvelle version disponible",
+  "update.reload": "Recharger"
 }

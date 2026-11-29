@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import confetti from 'canvas-confetti';
-import QRCode from 'qrcode';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Check,
   CircleCheckBig,
@@ -36,7 +34,26 @@ import type { ChildRow } from '../lib/db';
 import type { ChildView, DayState } from '../lib/stats';
 import { isIOS, isStandalone } from '../lib/platform';
 import { Avatar, Cloud, Flame } from './icons';
-import { Scanner } from './Scanner';
+import { SyncReminder } from './SyncScreens';
+
+// Heavy, rarely-needed code is loaded on demand (C-06 bundle split).
+// If the chunk cannot load (offline before it was cached), show the camera help instead of crashing.
+interface ScannerProps {
+  onText: (text: string) => void;
+  onProblem: () => void;
+}
+
+function ScannerUnavailable({ onProblem }: ScannerProps) {
+  useEffect(() => onProblem(), [onProblem]);
+  return null;
+}
+
+const Scanner = lazy((): Promise<{ default: (p: ScannerProps) => ReactNode }> =>
+  import('./Scanner').then(
+    (m) => ({ default: m.Scanner }),
+    () => ({ default: ScannerUnavailable }),
+  ),
+);
 
 /** Big round icon tile used as the picture of a screen (instead of emoji). */
 function HeroIcon({
@@ -107,6 +124,7 @@ export function HomeScreen({
   children,
   selected,
   view,
+  stale,
   onSelect,
   onScan,
   onGuardian,
@@ -114,6 +132,7 @@ export function HomeScreen({
   children: ChildRow[];
   selected: ChildRow;
   view: ChildView | null;
+  stale: boolean;
   onSelect: (id: string) => void;
   onScan: () => void;
   onGuardian: () => void;
@@ -133,6 +152,7 @@ export function HomeScreen({
           <Settings size={22} strokeWidth={1.9} aria-hidden="true" />
         </IconButton>
       </header>
+      <SyncReminder stale={stale} />
       <IosBanner />
       {children.length > 1 && (
         <nav className="kids" aria-label={t('family.home.children')}>
@@ -296,7 +316,9 @@ export function ScanScreen({
     <main className="screen scan-screen">
       <h1 className="t-title2 t-center scan-title">{t('family.scan.title')}</h1>
       <div className="viewfinder">
-        <Scanner key={attempt} onText={onText} onProblem={() => setProblem(true)} />
+        <Suspense fallback={null}>
+          <Scanner key={attempt} onText={onText} onProblem={() => setProblem(true)} />
+        </Suspense>
         <span className="vf-corners" aria-hidden="true" />
       </div>
       {noticeEl}
@@ -406,13 +428,17 @@ export function DoneScreen({
   useEffect(() => {
     if (fired.current) return;
     fired.current = true;
-    void confetti({
-      particleCount: 160,
-      spread: 100,
-      origin: { y: 0.6 },
-      colors: ['#f2c14e', '#ffd76e', '#ffffff', '#9db8ee', '#f29a2e'],
-      disableForReducedMotion: true,
-    });
+    void import('canvas-confetti')
+      .then(({ default: confetti }) =>
+        confetti({
+          particleCount: 160,
+          spread: 100,
+          origin: { y: 0.6 },
+          colors: ['#f2c14e', '#ffd76e', '#ffffff', '#9db8ee', '#f29a2e'],
+          disableForReducedMotion: true,
+        }),
+      )
+      .catch(() => undefined);
     navigator.vibrate?.([120, 60, 120]);
   }, []);
   return (
@@ -576,14 +602,18 @@ export function CardScreen({ child, onBack }: { child: ChildRow; onBack: () => v
   const [src, setSrc] = useState('');
   useEffect(() => {
     let live = true;
-    void QRCode.toDataURL(payload, {
-      errorCorrectionLevel: CARD_QR_ECC,
-      margin: 2,
-      width: 640,
-      color: { dark: '#0b1d3a', light: '#ffffff' },
-    }).then((url) => {
-      if (live) setSrc(url);
-    });
+    void import('qrcode')
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(payload, {
+          errorCorrectionLevel: CARD_QR_ECC,
+          margin: 2,
+          width: 640,
+          color: { dark: '#0b1d3a', light: '#ffffff' },
+        }),
+      )
+      .then((url) => {
+        if (live) setSrc(url);
+      });
     return () => {
       live = false;
     };

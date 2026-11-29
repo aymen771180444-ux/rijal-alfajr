@@ -4,7 +4,7 @@ import type { Mosque } from '@rijal/core';
 import { Hourglass, KeyRound, MessageCircleX } from 'lucide-react';
 import { Button, Sheet, useSheetClose } from '@rijal/ui';
 import { HeroIcon } from '../components/ui';
-import { mosqueTitle } from './Register';
+import { mosqueTitle } from '../lib/geo';
 
 export function Pending({
   mosque,

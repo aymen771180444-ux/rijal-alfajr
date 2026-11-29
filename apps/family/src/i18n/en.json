@@ -97,5 +97,13 @@
   "family.week.name3": "Tuesday",
   "family.week.name4": "Wednesday",
   "family.week.name5": "Thursday",
-  "family.week.name6": "Friday"
+  "family.week.name6": "Friday",
+  "family.sync.reminderTitle": "Connect to the internet to keep your streak",
+  "family.sync.reminderBody": "It's been more than 7 days. Open the app while online so your days are saved.",
+  "family.sync.blockedTitle": "Connect to the internet to keep your streak",
+  "family.sync.blockedBody": "Your days are saved on this phone. Once you're online we confirm them, then you can scan again.",
+  "family.sync.lastSync": "Last connected {{count}} days ago",
+  "family.sync.lastSync_one": "Last connected {{count}} day ago",
+  "family.sync.lastSync_other": "Last connected {{count}} days ago",
+  "family.sync.retry": "Try again"
 }

@@ -97,5 +97,13 @@
   "family.week.name3": "mardi",
   "family.week.name4": "mercredi",
   "family.week.name5": "jeudi",
-  "family.week.name6": "vendredi"
+  "family.week.name6": "vendredi",
+  "family.sync.reminderTitle": "Connecte-toi à Internet pour garder ta série",
+  "family.sync.reminderBody": "Cela fait plus de 7 jours. Ouvre l'appli avec Internet pour enregistrer tes jours.",
+  "family.sync.blockedTitle": "Connecte-toi à Internet pour garder ta série",
+  "family.sync.blockedBody": "Tes jours sont enregistrés sur ce téléphone. Une fois en ligne, on les confirme, puis tu pourras scanner à nouveau.",
+  "family.sync.lastSync": "Dernière connexion il y a {{count}} jours",
+  "family.sync.lastSync_one": "Dernière connexion il y a {{count}} jour",
+  "family.sync.lastSync_other": "Dernière connexion il y a {{count}} jours",
+  "family.sync.retry": "Réessayer"
 }

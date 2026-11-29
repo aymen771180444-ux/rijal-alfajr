@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encodeMosqueQR,
@@ -29,11 +29,15 @@ import { Button, ListGroup, ListRow } from '@rijal/ui';
 import { HeroIcon, Initial, QrSvg } from '../components/ui';
 import { ScanSheet } from '../components/ScanSheet';
 import { AddSheet } from '../components/AddSheet';
-import { PrintCards } from '../components/PrintCards';
 import { formatCountdown, timeInZone, useNow, useOnline } from '../lib/clock';
 import { useWakeLock } from '../lib/wakelock';
 import { fetchToday, staffMark, type MarkResult } from '../lib/api';
 import { loadTodayCache, storeTodayCache, type TodayRow } from '../lib/db';
+
+// The print sheet (A4 layout, many QR codes) loads only when the imam opens it (C-06 bundle split).
+const PrintCards = lazy(() =>
+  import('../components/PrintCards').then((m) => ({ default: m.PrintCards })),
+);
 
 declare global {
   interface Window {
@@ -355,7 +359,11 @@ export function Home({
         </div>
       )}
 
-      {printing && <PrintCards userId={userId} today={rows} onClose={() => setPrinting(false)} />}
+      {printing && (
+        <Suspense fallback={null}>
+          <PrintCards userId={userId} today={rows} onClose={() => setPrinting(false)} />
+        </Suspense>
+      )}
       {open && sheet === 'scan' && (
         <ScanSheet onScan={(text) => void handleScan(text)} onClose={() => setSheet(null)} />
       )}

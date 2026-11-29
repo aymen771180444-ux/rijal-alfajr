@@ -16,5 +16,7 @@
   "ui.back": "رجوع",
   "ui.stepOf": "الخطوة {{step}} من {{total}}",
   "ui.edit": "تعديل",
-  "ui.change": "تغيير"
+  "ui.change": "تغيير",
+  "update.available": "نسخة جديدة متاحة",
+  "update.reload": "تحديث"
 }

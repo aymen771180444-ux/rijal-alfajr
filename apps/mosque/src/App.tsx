@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Mosque } from '@rijal/core';
 import { MoonStar, WifiOff } from 'lucide-react';
 import { Button } from '@rijal/ui';
 import { HeroIcon, LangButton } from './components/ui';
-import { Register } from './screens/Register';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { NeedSecret, Pending, Rejected } from './screens/Waiting';
 import { Home } from './screens/Home';
 import { ensureSession } from './lib/supabase';
@@ -17,6 +17,9 @@ import {
   storeOffset,
   storeSecret,
 } from './lib/db';
+
+// The register wizard (country/region lists, map) loads only for a new imam (C-06 bundle split).
+const Register = lazy(() => import('./screens/Register').then((m) => ({ default: m.Register })));
 
 type View =
   | { name: 'loading' }
@@ -151,7 +154,17 @@ export function App() {
             </Button>
           </div>
         )}
-        {view.name === 'register' && <Register onSent={() => void resolve()} />}
+        {view.name === 'register' && (
+          <Suspense
+            fallback={
+              <div className="screen center">
+                <span className="spinner" aria-hidden="true" />
+              </div>
+            }
+          >
+            <Register onSent={() => void resolve()} />
+          </Suspense>
+        )}
         {view.name === 'pending' && <Pending mosque={view.mosque} onCheck={resolve} busy={busy} />}
         {view.name === 'rejected' && <Rejected />}
         {view.name === 'secret' && <NeedSecret onRetry={() => void resolve()} busy={busy} />}
@@ -159,6 +172,7 @@ export function App() {
           <Home mosque={view.mosque} secret={view.secret} userId={userId} offsetMs={offsetMs} />
         )}
       </main>
+      <UpdatePrompt />
     </div>
   );
 }

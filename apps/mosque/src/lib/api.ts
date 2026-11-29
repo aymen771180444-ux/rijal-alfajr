@@ -1,5 +1,5 @@
 import { defaultMethodFor, fajrOffsetFor, type FajrMode, type Mosque } from '@rijal/core';
-import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from './supabase';
+import { SUPABASE_ANON_KEY, SUPABASE_URL, getSupabase } from './supabase';
 import type { TodayRow } from './db';
 
 interface MosqueRow {
@@ -44,6 +44,7 @@ function toMosque(r: MosqueRow): Mosque {
 
 /** The mosque this user is staff of, or null (-> registration). Throws on network/server errors. */
 export async function fetchMyMosque(userId: string): Promise<Mosque | null> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('mosque_staff')
     .select(`role, mosques(${MOSQUE_COLS})`)
@@ -109,6 +110,7 @@ export function withDailyFajr(m: NewMosque, nowMs: number): NewMosque {
 }
 
 export async function insertMosque(m: NewMosque): Promise<void> {
+  const supabase = await getSupabase();
   const { error } = await supabase.from('mosques').insert(withDailyFajr(m, Date.now()));
   if (error) throw error;
 }
@@ -124,6 +126,7 @@ export function parseBytea(value: unknown): Uint8Array {
 }
 
 export async function fetchSecret(mosqueId: string): Promise<Uint8Array | null> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('mosque_secrets')
     .select('secret')
@@ -160,6 +163,7 @@ interface AttendanceJoin {
 }
 
 export async function fetchToday(mosqueId: string, date: string): Promise<TodayRow[]> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('attendance')
     .select('id, child_id, scanned_at, children(first_name, father_name, age)')
@@ -195,6 +199,7 @@ export interface ChildLite {
 
 /** Children this staff user can see (RLS): attended this mosque before, or registered by him. */
 export async function fetchVisibleChildren(): Promise<ChildLite[]> {
+  const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('children')
     .select('id, first_name, father_name, age, country, guardian_id')
@@ -223,6 +228,7 @@ export async function registerChildWithoutPhone(
   mosqueId: string,
   c: { firstName: string; fatherName: string; age: number; country: string },
 ): Promise<string> {
+  const supabase = await getSupabase();
   const g = await supabase.from('guardians').insert({});
   // Duplicate (23505) means my guardian row already exists: fine.
   if (g.error && g.error.code !== '23505') throw g.error;
@@ -251,6 +257,7 @@ export async function staffMark(body: {
   childId?: string;
 }): Promise<MarkResult> {
   try {
+    const supabase = await getSupabase();
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) return { ok: false, reason: 'unauthorized' };
