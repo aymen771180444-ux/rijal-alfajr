@@ -51,8 +51,9 @@ New tasks use `tasks/_TEMPLATE.md`. Every task file must be self-contained: some
 ## Stack (do not change without the manager updating DECISIONS.md)
 Vite + React + TypeScript · vite-plugin-pwa · Dexie (IndexedDB) for offline data · Supabase (Postgres + RLS + anonymous auth + Edge Functions)
 · react-i18next (ar/en/fr, RTL) · qr-scanner for scanning, qrcode for generating · canvas-confetti for celebration
-· Vitest (unit) + Playwright (Chromium + WebKit) · Sentry later. iOS-style design using the system font.
-Two PWAs in one repo: `apps/family` and `apps/mosque`, shared code in `packages/core`.
+· Vitest (unit) + Playwright (Chromium + WebKit) · Sentry later. Apple-quality design (D34): Apple fonts on Apple devices, bundled Inter + IBM Plex Sans Arabic elsewhere,
+iOS-style sheets/pickers (no native selects), shared UI kit in `packages/ui`.
+Two PWAs in one repo: `apps/family` and `apps/mosque`, shared code in `packages/core`, shared UI in `packages/ui`.
 
 ## Security
 Open source: **never commit secrets**. Keys go in `.env` (git-ignored); `.env.example` lists names only.

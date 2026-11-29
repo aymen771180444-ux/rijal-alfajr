@@ -7,6 +7,7 @@ Subagents must follow these exactly. To change one, stop and ask the manager.
 apps/family/      PWA for child + guardian
 apps/mosque/      PWA for imam + assistants
 packages/core/    shared TS: types, totp, window, streak, i18n resources, normalize
+packages/ui/      shared UI kit (D34): fonts, tokens, Sheet, pickers, list rows, buttons
 supabase/         migrations/, functions/ (Edge Functions), seed.sql
 tasks/            BOARD.md + task files
 docs/             BRIEF, DECISIONS, CONTRACTS, TESTING
