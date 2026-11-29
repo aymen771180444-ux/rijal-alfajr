@@ -1,0 +1,11 @@
+{
+  "name": "@rijal/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": { "test": "vitest run" },
+  "dependencies": { "i18next": "^25.0.0", "react-i18next": "^15.0.0" },
+  "devDependencies": { "vitest": "^3.0.0" }
+}

@@ -1,0 +1,81 @@
+# Technical contracts (manager-owned)
+
+Subagents must follow these exactly. To change one, stop and ask the manager.
+
+## Repo layout
+```
+apps/family/      PWA for child + guardian
+apps/mosque/      PWA for imam + assistants
+packages/core/    shared TS: types, totp, window, streak, i18n resources, normalize
+supabase/         migrations/, functions/ (Edge Functions), seed.sql
+tasks/            BOARD.md + task files
+docs/             BRIEF, DECISIONS, CONTRACTS, TESTING
+```
+npm workspaces. Node 20+. `npm test` runs Vitest across packages; `npm run e2e` runs Playwright.
+
+## Core types (packages/core/src/types.ts)
+```ts
+type CountryCode = string;          // ISO 3166-1 alpha-2
+type LocalDate = string;            // 'YYYY-MM-DD' in the MOSQUE time zone
+
+interface Child {
+  id: string;                       // uuid, created on device, also the pocket-card id
+  firstName: string; fatherName: string; age: number; country: CountryCode;
+  primaryMosqueId: string | null;
+  guardianId: string;               // auth user id (anonymous allowed)
+}
+
+interface Mosque {
+  id: string; name: string; city: string; country: CountryCode; region: string; // province/state
+  type: 'jami' | 'masjid' | 'musalla';
+  lat: number; lng: number; timeZone: string;  // IANA, e.g. 'Africa/Algiers'
+  fajrTime: string;                 // 'HH:mm' local, set/confirmed by imam
+  status: 'pending' | 'approved' | 'rejected';
+}
+
+type AttendanceSource = 'child_scan' | 'card_scan' | 'manual';
+interface Attendance {
+  id: string; childId: string; mosqueId: string; date: LocalDate;
+  source: AttendanceSource; scannedAt: string;  // ISO UTC
+  totpStep?: number; totpCode?: string;         // child_scan only
+  recordedBy?: string;                          // card_scan/manual: staff user id
+  status: 'pending' | 'confirmed' | 'rejected';
+}
+```
+One attendance per (childId, date). A second scan the same day is a no-op, not an error.
+
+## Rotating code (packages/core/src/totp.ts)
+- Each mosque has a 32-byte secret, created server-side at approval, stored in `mosque_secrets` (RLS: staff of that mosque only),
+  downloaded once to the mosque device and kept in IndexedDB. Never sent to family apps.
+- `step = floor((nowUtcMs + clockOffsetMs) / 30000)`.
+- `code = HMAC-SHA256(secret, `${mosqueId}:${step}`)` → first 8 bytes → base32 (13 chars, uppercase).
+- QR payload (string): `RAF1|<mosqueId>|<step>|<code>`. QR error correction level **M** on screen.
+- Valid if the server recomputes the code for `step` and `|step - serverStep| <= 1` at scan time
+  (for offline scans, compare against `scannedAt`, which must itself be within 7 days of the sync).
+- Mosque app shows the code only inside the window; otherwise a countdown to the next window opening.
+- Clock offset: each app calls the `time` Edge Function on start/online and stores `offsetMs = serverNow - deviceNow`.
+
+## Pocket card QR
+Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm. First name printed under it.
+
+## Window (packages/core/src/window.ts)
+`isInWindow(nowUtc, mosque)` → true when local time in `mosque.timeZone` is within [fajr − 60 min, fajr + 60 min].
+`localDateFor(nowUtc, mosque)` → the attendance date. Use `Intl.DateTimeFormat` with `timeZone`; no hand-written DST logic.
+
+## Streak (packages/core/src/streak.ts)
+Input: sorted confirmed + pending dates (and approved excuse dates later). Output: `{ current, longest, total, pendingCount }`.
+A day counts toward `current` if pending or confirmed. Missing yesterday (in the child's primary mosque zone) breaks `current` only
+once the window for today has closed with no attendance.
+
+## Name normalization (packages/core/src/normalize.ts)
+Remove tashkeel and tatweel, unify أ/إ/آ→ا, ى→ي, ة→ه for comparisons only (never for display). Trim and collapse spaces.
+
+## Sync
+Family app keeps `Attendance` rows in Dexie with `status: 'pending'`. On reconnect: POST batch to Edge Function `submit-scans`.
+Response per row: `confirmed` | `rejected` (with reason). Retry with backoff; never delete a pending row until the server answers.
+If last successful sync > 7 days: still store scans? **No** — show "connect to the internet" and do not accept new scans until synced.
+
+## Database (Supabase) — minimum for v0.1
+Tables: `guardians`, `children`, `mosques`, `mosque_staff (mosque_id, user_id, role: 'imam'|'assistant')`, `mosque_secrets`, `attendance`.
+RLS on every table. Guardians see only their children. Staff see children who attended their mosque (first name, father's name, age, streak).
+Edge Functions: `time`, `submit-scans`, `staff-mark` (card scan/manual), `approve-mosque` (admin).

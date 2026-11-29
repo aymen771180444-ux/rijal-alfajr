@@ -1,0 +1,35 @@
+# C-06: Offline sync, independent test pass, deploy the demo
+Lane: C · Status: todo · Plan: v1.4 · Depends on: C-03, C-04, C-05, U-01 · Estimate: 1 session
+Agent / model / effort: core-logic · opus · high (sync) → tester · sonnet · medium (verification)
+
+## Goal
+Pending days reliably reach the server, the whole demo survives an independent test pass, and it is live on two public links.
+
+## Context (self-contained)
+- Family app stores scans in Dexie as pending. On app start, on `online` and every few minutes while open: POST the batch to `submit-scans`.
+  Mark each row confirmed/rejected from the per-row answer. Retry with exponential backoff. Never delete a pending row before an answer.
+- Clock offset: call `time` on start/online; store `offsetMs` and use it for every code check.
+- 7-day rule: if the last successful sync is older than 7 days, block new scans and show "connect to the internet to keep your streak";
+  daily reminder banner.
+- Service worker update must not lose pending rows (prompt to reload; never clear IndexedDB).
+- Deploy: two Vercel projects (family, mosque) from the GitHub repo; env vars set in Vercel by the owner (names from `.env.example`).
+- Tester checks every row of the blind-spot table: wrong clock, Safari 7-day eviction prompt, double scan, failed sync, update with pending days,
+  DST/day boundary, denied camera, folded card, Arabic names, RTL, siblings.
+
+## Files to touch
+`packages/core/src/sync.ts` (+ tests), `apps/family/src/sync/**`, `vercel.json` per app, `README.md` (how to run and deploy).
+
+## Steps
+- [ ] 1. Sync queue + offset + 7-day rule, with unit tests using a fake server.
+- [ ] 2. E2E: scan offline → go online → confirmed.
+- [ ] 3. Tester pass; manager triages defects into new C- tasks if needed.
+- [ ] 4. Deploy and tag `v0.1.0`.
+
+## Done when (verifiable)
+- [ ] Two live links work on a real iPhone (installed) and a real Android phone.
+- [ ] Tester report shows no open critical defect.
+- [ ] Git tag `v0.1.0` exists.
+
+## Owner notes
+
+## Manager reply

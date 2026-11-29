@@ -1,0 +1,21 @@
+# Task board — goal: demo v0.1.0
+
+Statuses: todo · doing · review · done · blocked. The manager updates this file every session.
+Order matters: C-01 first; C-02 and C-03 can run in parallel after it.
+
+| ID | Title | Lane | Agent · model · effort | Depends on | Status |
+|---|---|---|---|---|---|
+| C-01 | Repo, workspaces, two PWA shells, i18n + RTL, test setup | C | manager · sonnet · low | U-01 | review |
+| C-02 | Core logic: TOTP, window, streak, normalize (+ tests) | C | core-logic · opus · high | C-01 | todo |
+| C-03 | Supabase schema, RLS, Edge Functions `time`, `submit-scans`, `staff-mark` | C | backend · opus · high | C-01, U-01 | todo |
+| C-04 | Family app: create child, pocket card, scan, streak, celebration | C | ui-builder · sonnet · medium | C-02 | todo |
+| C-05 | Mosque app: register mosque, rotating code + countdown, list, card scan, manual add | C | ui-builder · sonnet · medium | C-02 | todo |
+| C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, U-01 | todo |
+| U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
+| U-02 | Reserve the handle on Instagram, TikTok, Facebook, X | U | — | none | todo |
+| U-03 | Record the first intro video | U | — | U-02 | todo |
+| U-04 | Send the ready message to the campaign organizers | U | — | U-02 | todo |
+| O-01 | Review the Arabic app text | O | — | C-04 | todo |
+| O-02 | Design the pocket card and the mosque poster in Canva | O | — | none | todo |
+| O-03 | Collect replies from organizers and imams in one file | O | — | U-04 | todo |
+| O-04 | List 20 mosques/initiatives to contact | O | — | none | todo |

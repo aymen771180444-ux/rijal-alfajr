@@ -1,0 +1,34 @@
+# Decisions log (authoritative)
+
+Source: the plan doc «خطة مشروع تطبيق رجال الفجر», v1.4, all approved by the owner on 2026-11-29.
+If a task, comment or older text disagrees with this file, this file wins. Only the manager edits it; add new rows at the end.
+
+| # | Decision |
+|---|---|
+| D1 | Streak is global per child, continuous, never tied to prizes, follows the child across mosques. |
+| D2 | Prizes and challenges are optional per mosque; a mosque with no prizes still has streaks (and later leaderboards). |
+| D3 | Attendance window = Fajr time set by the mosque ± 1 hour, in the mosque's time zone. Countdown shown outside the window. Imam confirms the Fajr time (we may suggest it). |
+| D4 | Anti-cheat is gentle; the imam is the main control; no geolocation; no punishments. |
+| D5 | Rotating code every 30 s (TOTP-style), generated offline on the mosque device; server verifies; ±1 step tolerance; device clock offset calibrated against server time. |
+| D6 | Child phone works offline: scans accepted and shown immediately as "pending"; synced later; up to 7 days since last sync, then daily reminder to connect. TOTP secret never on the child's phone. |
+| D7 | Child data: first name, father's name, age, country. Guardian contact is never shown to the imam. No children's photos in the app. |
+| D8 | Account created instantly (anonymous). Linking Google or email is optional. No SMS. |
+| D9 | Two PWAs (family, mosque) + admin web panel; contributor portal later. Must work on iOS and Android, all major browsers. Stores later (Capacitor). |
+| D10 | Languages: Arabic, English, French. Name stays «رجال الفجر» / Rijal Al-Fajr in all languages. |
+| D11 | Pocket card: small paper, QR + first name only. Old cards stay valid when a new one is printed; imam keeps a print list of kids who lost/forgot cards. |
+| D12 | Siblings on one phone: one scan, then choose who attended. |
+| D13 | A child without a phone is registered by the imam (card or manual). A child cannot register a friend from his phone. |
+| D14 | Mosque registration: country → province/state dropdowns, then name and city as text, type (jami/masjid/musalla), map pin, photo, imam WhatsApp. Admin approves within 1 day; email to admin per request. |
+| D15 | Up to 4 assistants per mosque with permissions given by the imam. Mosque account belongs to the mosque; the manager role can be transferred. Data stays with the mosque; no export of children's data. |
+| D16 | Imam sees his mosque's kids, streaks, challenge progress and leaderboards. No Excel/reports, no mass messaging. |
+| D17 | Challenges: any duration; badge for winners; optional prize image + description; start/end dates; notify kids; kid joins; late join until day 3; days count for both streak and challenge; attendance elsewhere counts up to 30% (imam can change); "30 of 40" mode optional per challenge; a child may join several challenges of one mosque only. |
+| D18 | Winners: one child, a set number, or everyone who completes (imam chooses). If limited, first to complete gets priority; others get the badge and a thank-you; remaining prizes visible before joining. Winners shown 3–5 days by name and badge, no photos in-app. |
+| D19 | Supervisor may add a day manually for the same day only, logged under his name. No editing of past days. |
+| D20 | Excuse days: 3 per 40, requested by guardian, approved by supervisor. Travel to an unregistered mosque = excuse day. |
+| D21 | Child auto-switches primary mosque after 14 days of attending another mosque (or by choice). |
+| D22 | Leaderboards: mosque/country/world, age filter, first name only, guardian can hide; ties → younger child first. Banned-words list + report button for imam. |
+| D23 | Badges repeatable (two 7-day badges possible). Fire icon. No sound for now. No in-app sharing, no certificates for now. No global live counter. |
+| D24 | Reminder 30 min before Fajr, default sound and time, guardian can change or turn off. App notifications only. |
+| D25 | Open source with no secrets in the repo. |
+| D26 | Marketing: Instagram, TikTok, Facebook, X first; WhatsApp second; no Snapchat. Demo first; progress never depends on anyone else agreeing. |
+| D27 | Posters: an A4 sheet with a QR to the app, designed in Canva, printed by the imam. |
