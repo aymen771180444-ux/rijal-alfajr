@@ -1,4 +1,4 @@
-import type { Mosque } from '@rijal/core';
+import { defaultMethodFor, fajrOffsetFor, type FajrMode, type Mosque } from '@rijal/core';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, supabase } from './supabase';
 import type { TodayRow } from './db';
 
@@ -13,10 +13,15 @@ interface MosqueRow {
   lng: number;
   time_zone: string;
   fajr_time: string;
+  // Daily Fajr (D35, C-08). Optional: absent (older rows / mocks) means 'fixed'.
+  fajr_mode?: FajrMode;
+  fajr_method?: string;
+  fajr_offset_min?: number;
   status: Mosque['status'];
 }
 
-const MOSQUE_COLS = 'id,name,city,country,region,type,lat,lng,time_zone,fajr_time,status';
+const MOSQUE_COLS =
+  'id,name,city,country,region,type,lat,lng,time_zone,fajr_time,fajr_mode,fajr_method,fajr_offset_min,status';
 
 function toMosque(r: MosqueRow): Mosque {
   return {
@@ -30,6 +35,9 @@ function toMosque(r: MosqueRow): Mosque {
     lng: r.lng,
     timeZone: r.time_zone,
     fajrTime: r.fajr_time,
+    ...(r.fajr_mode !== undefined && { fajrMode: r.fajr_mode }),
+    ...(r.fajr_method !== undefined && { fajrMethod: r.fajr_method }),
+    ...(r.fajr_offset_min !== undefined && { fajrOffsetMin: r.fajr_offset_min }),
     status: r.status,
   };
 }
@@ -58,10 +66,50 @@ export interface NewMosque {
   lng: number;
   time_zone: string;
   fajr_time: string;
+  fajr_mode?: FajrMode;
+  fajr_method?: string;
+  fajr_offset_min?: number;
+}
+
+/** 'YYYY-MM-DD' calendar date of an instant in a time zone. */
+function dateInZone(ms: number, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(ms));
+}
+
+/**
+ * D35: fills the daily-Fajr columns when the caller did not choose them. Method = the country's usual
+ * method; the Fajr time the imam confirmed (`fajr_time`, today) becomes the offset from today's
+ * computed Fajr. If that is outside -30..+60 min (or cannot be computed) the mosque stays 'fixed'.
+ */
+export function withDailyFajr(m: NewMosque, nowMs: number): NewMosque {
+  if (m.fajr_mode !== undefined) return m;
+  const fajr_method = defaultMethodFor(m.country);
+  const cfg = {
+    timeZone: m.time_zone,
+    fajrTime: m.fajr_time,
+    fajrMode: 'auto' as const,
+    lat: m.lat,
+    lng: m.lng,
+    fajrMethod: fajr_method,
+  };
+  let offset: number | null = null;
+  try {
+    offset = fajrOffsetFor(dateInZone(nowMs, m.time_zone), cfg, m.fajr_time);
+  } catch {
+    offset = null; // invalid time zone: the server will reject the row anyway
+  }
+  return offset === null
+    ? { ...m, fajr_mode: 'fixed', fajr_method, fajr_offset_min: 0 }
+    : { ...m, fajr_mode: 'auto', fajr_method, fajr_offset_min: offset };
 }
 
 export async function insertMosque(m: NewMosque): Promise<void> {
-  const { error } = await supabase.from('mosques').insert(m);
+  const { error } = await supabase.from('mosques').insert(withDailyFajr(m, Date.now()));
   if (error) throw error;
 }
 

@@ -62,6 +62,37 @@ export interface MosqueRow {
   status: 'pending' | 'approved' | 'rejected';
   time_zone: string;
   fajr_time: string;
+  // Daily Fajr (D35, C-08)
+  lat: number;
+  lng: number;
+  fajr_mode: 'auto' | 'fixed';
+  fajr_method: string;
+  fajr_offset_min: number;
+}
+
+/** Columns both functions read for a mosque (window check needs the full daily-Fajr config). */
+export const MOSQUE_COLS =
+  'id, status, time_zone, fajr_time, lat, lng, fajr_mode, fajr_method, fajr_offset_min';
+
+/** Maps a mosques row to the config packages/core window functions expect (plain field mapping). */
+export function windowConfigOf(m: MosqueRow): {
+  timeZone: string;
+  fajrTime: string;
+  fajrMode: 'auto' | 'fixed';
+  lat: number;
+  lng: number;
+  fajrMethod: string;
+  fajrOffsetMin: number;
+} {
+  return {
+    timeZone: m.time_zone,
+    fajrTime: m.fajr_time,
+    fajrMode: m.fajr_mode,
+    lat: m.lat,
+    lng: m.lng,
+    fajrMethod: m.fajr_method,
+    fajrOffsetMin: m.fajr_offset_min,
+  };
 }
 
 /** Inserts one attendance row; on (child_id, date) conflict returns the existing row (idempotent no-op). */

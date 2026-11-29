@@ -1,5 +1,6 @@
-// Attendance window (docs/CONTRACTS.md "Window", D3): Fajr time 'HH:mm' set by the mosque,
-// in the mosque's IANA time zone; window = [fajr - 60 min, fajr + 60 min] in local wall-clock time.
+// Attendance window (docs/CONTRACTS.md "Window", D3, D35): the Fajr of each local date (fixed 'HH:mm' or
+// computed daily, see fajr.ts) in the mosque's IANA time zone; window = [fajr - 60 min, fajr + 60 min] in
+// local wall-clock time. Every function uses the Fajr of the date it evaluates.
 //
 // All local-time reading goes through Intl.DateTimeFormat({ timeZone }); there is no DST rule table.
 // Time is always a parameter: nothing here reads the current clock.
@@ -9,18 +10,20 @@
 // date when the window crosses midnight (Fajr before 01:00 or after 23:00), so that one Fajr never
 // produces two dates (double-scan rule).
 //
-// Self-contained: NO imports, so Deno (Supabase Edge Functions) can load this file directly.
+// Only import: ./fajr.ts (itself import-free). The explicit .ts extension lets Deno (Supabase Edge
+// Functions) and Node load this file directly.
+import { fajrMinutesOn, type FajrConfig } from './fajr.ts';
 
 export const WINDOW_HALF_MINUTES = 60;
 const MINUTES_PER_DAY = 1440;
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 86_400_000;
 
-/** The part of `Mosque` this module needs (any `Mosque` satisfies it). */
-export interface WindowConfig {
-  timeZone: string;
-  fajrTime: string; // 'HH:mm'
-}
+/**
+ * The part of `Mosque` this module needs (any `Mosque` satisfies it). `{ timeZone, fajrTime }` alone is a
+ * fixed daily Fajr, exactly as before C-08.
+ */
+export type WindowConfig = FajrConfig;
 
 export type WindowPhase = 'before' | 'open' | 'closed';
 
@@ -119,44 +122,49 @@ export function addDays(date: string, days: number): string {
   return toLocalDate(y, m, d + days);
 }
 
-function checkInputs(nowUtc: Date, mosque: WindowConfig): { ms: number; fajr: number } {
+function checkInputs(nowUtc: Date, mosque: WindowConfig): number {
   const ms = nowUtc instanceof Date ? nowUtc.getTime() : NaN;
   if (!Number.isFinite(ms)) throw new RangeError('nowUtc must be a valid Date');
-  const fajr = parseFajrTime(mosque.fajrTime);
-  if (fajr === null) throw new RangeError(`invalid fajrTime: ${String(mosque.fajrTime)}`);
   if (!isValidTimeZone(mosque.timeZone)) {
     throw new RangeError(`invalid timeZone: ${String(mosque.timeZone)}`);
   }
-  return { ms, fajr };
+  return ms;
 }
 
-function statusAt(ms: number, fajr: number, timeZone: string): WindowStatus {
-  const w = wallClock(ms, timeZone);
-  const start = fajr - WINDOW_HALF_MINUTES; // may be < 0 (window starts the evening before)
-  const end = fajr + WINDOW_HALF_MINUTES; // may be >= 1440 (window ends after midnight)
-  let dayShift = 0;
-  let rel = w.minutes; // minutes relative to midnight of the attendance date
-  if (start < 0 && w.minutes >= start + MINUTES_PER_DAY) {
-    dayShift = 1; // late evening belongs to tomorrow's Fajr
-    rel = w.minutes - MINUTES_PER_DAY;
-  } else if (end >= MINUTES_PER_DAY && w.minutes <= end - MINUTES_PER_DAY) {
-    dayShift = -1; // just after midnight still belongs to yesterday's Fajr
-    rel = w.minutes + MINUTES_PER_DAY;
+function statusAt(ms: number, mosque: WindowConfig): WindowStatus {
+  const w = wallClock(ms, mosque.timeZone);
+  const today = toLocalDate(w.year, w.month, w.day);
+  // Windows of yesterday's, today's and tomorrow's Fajr, in minutes after today's local midnight.
+  // A window reaches into today only when its Fajr is within an hour of midnight (D29).
+  let best: { date: string; distance: number } | null = null;
+  let todayFajr = 0;
+  for (const shift of [0, -1, 1]) {
+    const date = shift === 0 ? today : addDays(today, shift);
+    const fajr = fajrMinutesOn(date, mosque) + shift * MINUTES_PER_DAY;
+    if (shift === 0) todayFajr = fajr;
+    const distance = Math.abs(w.minutes - fajr);
+    if (distance <= WINDOW_HALF_MINUTES && (best === null || distance < best.distance)) {
+      best = { date, distance };
+    }
   }
-  const phase: WindowPhase = rel < start ? 'before' : rel > end ? 'closed' : 'open';
-  return { date: toLocalDate(w.year, w.month, w.day + dayShift), phase };
+  if (best) return { date: best.date, phase: 'open' };
+  // Outside every window: the plain local date, before or after today's window.
+  return { date: today, phase: w.minutes < todayFajr - WINDOW_HALF_MINUTES ? 'before' : 'closed' };
 }
 
 /**
  * Attendance date and window phase for `nowUtc` at `mosque`.
- * Throws RangeError for an invalid Date, fajrTime or timeZone (stored mosque data, not user input).
+ * Throws RangeError for an invalid Date or invalid stored mosque data (timeZone, fajrTime, or the daily
+ * Fajr settings: lat/lng, fajrMethod, fajrOffsetMin, fajrMode).
  */
 export function windowStatus(nowUtc: Date, mosque: WindowConfig): WindowStatus {
-  const { ms, fajr } = checkInputs(nowUtc, mosque);
-  return statusAt(ms, fajr, mosque.timeZone);
+  return statusAt(checkInputs(nowUtc, mosque), mosque);
 }
 
-/** True when local time in `mosque.timeZone` is within [fajr - 60 min, fajr + 60 min] (both ends inclusive). */
+/**
+ * True when local time in `mosque.timeZone` is within [fajr - 60 min, fajr + 60 min] (both ends inclusive)
+ * of the Fajr of the date being evaluated.
+ */
 export function isInWindow(nowUtc: Date, mosque: WindowConfig): boolean {
   return windowStatus(nowUtc, mosque).phase === 'open';
 }
@@ -188,22 +196,23 @@ function wallToUtc(targetWallMs: number, timeZone: string): number {
   return hi;
 }
 
-function windowStartUtc(date: string, fajr: number, timeZone: string): number {
+function windowStartUtc(date: string, mosque: WindowConfig): number {
   const [y, m, d] = parseLocalDate(date);
+  const fajr = fajrMinutesOn(date, mosque);
   const wall = Date.UTC(y, m - 1, d) + (fajr - WINDOW_HALF_MINUTES) * MS_PER_MINUTE;
-  return wallToUtc(wall, timeZone);
+  return wallToUtc(wall, mosque.timeZone);
 }
 
 /**
  * The next window opening strictly after `nowUtc` (for the mosque-screen countdown).
- * Before today's window: today's opening. During or after it: the next day's opening.
+ * Before today's window: today's opening. During or after it: the next day's opening (with that day's Fajr).
  */
 export function nextWindowStart(nowUtc: Date, mosque: WindowConfig): Date {
-  const { ms, fajr } = checkInputs(nowUtc, mosque);
-  const { date } = statusAt(ms, fajr, mosque.timeZone);
-  let start = windowStartUtc(date, fajr, mosque.timeZone);
-  if (start <= ms) start = windowStartUtc(addDays(date, 1), fajr, mosque.timeZone);
+  const ms = checkInputs(nowUtc, mosque);
+  const { date } = statusAt(ms, mosque);
+  let start = windowStartUtc(date, mosque);
+  if (start <= ms) start = windowStartUtc(addDays(date, 1), mosque);
   // Pathological DST overlap only (window re-opening after the clock is set back).
-  if (start <= ms) start = windowStartUtc(addDays(date, 2), fajr, mosque.timeZone);
+  if (start <= ms) start = windowStartUtc(addDays(date, 2), mosque);
   return new Date(start);
 }

@@ -24,7 +24,11 @@ export interface Mosque {
   lat: number;
   lng: number;
   timeZone: string; // IANA, e.g. 'Africa/Algiers'
-  fajrTime: string; // 'HH:mm' local, set/confirmed by imam
+  fajrTime: string; // 'HH:mm' local, set/confirmed by imam ('fixed' mode; polar fallback in 'auto')
+  // Daily Fajr (D35, C-08). Optional so cached rows from before C-08 stay valid: absent = 'fixed'.
+  fajrMode?: 'auto' | 'fixed';
+  fajrMethod?: string; // a FajrMethod from fajr.ts, e.g. 'MWL', 'UmmAlQura'
+  fajrOffsetMin?: number; // imam correction in minutes, −30…+60 ('auto' only)
   status: 'pending' | 'approved' | 'rejected';
 }
 

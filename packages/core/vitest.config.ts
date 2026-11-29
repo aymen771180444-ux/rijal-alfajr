@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['src/{types,totp,qr,window,streak,normalize}.ts'],
+      include: ['src/{types,totp,qr,fajr,window,streak,normalize}.ts'],
       reporter: ['text'],
       thresholds: { lines: 90 },
     },

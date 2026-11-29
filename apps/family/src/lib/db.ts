@@ -1,15 +1,25 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Attendance, Child } from '@rijal/core';
+import type { Attendance, Child, FajrMode } from '@rijal/core';
 
 export interface ChildRow extends Child {
   synced: boolean;
 }
 
+/**
+ * Cached mosque: everything the window functions need offline (a full core `WindowConfig`).
+ * The daily-Fajr fields (D35, C-08) are optional: rows cached before C-08 lack them and are 'fixed'.
+ * Not indexed, so no Dexie schema change is needed.
+ */
 export interface MosqueRow {
   id: string;
   name: string;
   timeZone: string;
   fajrTime: string;
+  lat?: number;
+  lng?: number;
+  fajrMode?: FajrMode;
+  fajrMethod?: string;
+  fajrOffsetMin?: number;
 }
 
 export interface MetaRow {

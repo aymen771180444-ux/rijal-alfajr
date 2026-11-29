@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { isValidTimeZone, parseFajrTime } from '@rijal/core';
+import { isValidTimeZone, parseFajrTime, windowStatus, type FajrMode } from '@rijal/core';
 import { db, type ChildRow, type MosqueRow } from './db';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -103,13 +103,41 @@ export async function fetchMosque(id: string): Promise<MosqueRow | null> {
     if (!(await ensureUserId())) return null;
     const { data, error } = await supabase
       .from('mosques')
-      .select('id,name,time_zone,fajr_time')
+      .select('id,name,time_zone,fajr_time,lat,lng,fajr_mode,fajr_method,fajr_offset_min')
       .eq('id', id);
     const row = data?.[0] as
-      { id: string; name: string; time_zone: string; fajr_time: string } | undefined;
+      | {
+          id: string;
+          name: string;
+          time_zone: string;
+          fajr_time: string;
+          lat?: number;
+          lng?: number;
+          fajr_mode?: FajrMode;
+          fajr_method?: string;
+          fajr_offset_min?: number;
+        }
+      | undefined;
     if (error || !row) return null;
     if (!isValidTimeZone(row.time_zone) || parseFajrTime(row.fajr_time) === null) return null;
-    return { id: row.id, name: row.name, timeZone: row.time_zone, fajrTime: row.fajr_time };
+    const mosque: MosqueRow = {
+      id: row.id,
+      name: row.name,
+      timeZone: row.time_zone,
+      fajrTime: row.fajr_time,
+    };
+    // Daily Fajr (D35): cache the full config so the offline window check matches the server.
+    if (row.lat !== undefined) mosque.lat = row.lat;
+    if (row.lng !== undefined) mosque.lng = row.lng;
+    if (row.fajr_mode !== undefined) mosque.fajrMode = row.fajr_mode;
+    if (row.fajr_method !== undefined) mosque.fajrMethod = row.fajr_method;
+    if (row.fajr_offset_min !== undefined) mosque.fajrOffsetMin = row.fajr_offset_min;
+    try {
+      windowStatus(new Date(), mosque); // throws RangeError on invalid daily-Fajr data
+    } catch {
+      return null;
+    }
+    return mosque;
   } catch {
     return null;
   }

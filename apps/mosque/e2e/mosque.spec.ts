@@ -205,6 +205,9 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
     [
       'city',
       'country',
+      'fajr_method',
+      'fajr_mode',
+      'fajr_offset_min',
       'fajr_time',
       'id',
       'lat',
@@ -222,7 +225,12 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
     type: 'jami',
     fajr_time: '05:30',
     time_zone: 'Africa/Algiers',
+    fajr_method: 'Algeria', // D35: the country's usual method
   });
+  // 'auto' with the confirmed time as offset, or 'fixed' when it is too far from the computed Fajr.
+  expect(['auto', 'fixed']).toContain(sent.fajr_mode);
+  expect(sent.fajr_offset_min).toBeGreaterThanOrEqual(-30);
+  expect(sent.fajr_offset_min).toBeLessThanOrEqual(60);
 });
 
 test('find: country filter offers "any country" and flags; nested sheets close one by one', async ({

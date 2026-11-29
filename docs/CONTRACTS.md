@@ -30,7 +30,10 @@ interface Mosque {
   id: string; name: string; city: string; country: CountryCode; region: string; // province/state
   type: 'jami' | 'masjid' | 'musalla';
   lat: number; lng: number; timeZone: string;  // IANA, e.g. 'Africa/Algiers'
-  fajrTime: string;                 // 'HH:mm' local, set/confirmed by imam
+  fajrTime: string;                 // 'HH:mm' local: the fixed time, or the time confirmed at registration
+  fajrMode?: 'auto' | 'fixed';      // D35; missing = 'fixed' (old cached rows)
+  fajrMethod?: string;              // e.g. 'MWL', 'Egypt', 'UmmAlQura' — see defaultMethodFor(country)
+  fajrOffsetMin?: number;           // imam correction, −30…+60, auto mode only
   status: 'pending' | 'approved' | 'rejected';
 }
 
@@ -66,7 +69,10 @@ Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm.
 ### Daily Fajr (D35, from C-08)
 `fajrTimeOn(localDate, mosque)` → 'HH:mm': `fajrMode === 'fixed'` → `fajrTime`; `'auto'` → astronomical Fajr for `lat/lng` on that local date
 with `fajrMethod` (twilight angle, e.g. MWL 18°, Egypt 19.5°, Umm al-Qura 18.5°, ISNA 15°), rounded to the minute, plus `fajrOffsetMin`.
-Every window function uses the Fajr of the date it evaluates. Pure TS, no imports (Deno loads it directly).
+Every window function uses the Fajr of the date it evaluates; window functions take a `FajrConfig` (a plain `{ timeZone, fajrTime }` still works = fixed).
+High latitudes: Fajr is never earlier than sunrise minus a share of the night (1/7 above 48°, else 1/2; MoonsightingCommittee uses its seasonal rule);
+if the sun never rises or sets that day, the stored `fajrTime` is used. `fajrOffsetFor(confirmedTime, localDate, cfg)` turns an imam-confirmed time into the offset
+(outside −30…+60 → save as `fixed`). `fajr.ts` has no imports; `window.ts` imports `./fajr.ts` with the explicit extension (tsconfig `allowImportingTsExtensions`).
 
 ## Streak (packages/core/src/streak.ts)
 Input: sorted confirmed + pending dates (and approved excuse dates later). Output: `{ current, longest, total, pendingCount }`.

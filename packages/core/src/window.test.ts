@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Mosque } from './types';
+import { fajrMinutesOn, fajrTimeOn } from './fajr';
 import {
   addDays,
   isInWindow,
@@ -291,5 +292,211 @@ describe('invalid mosque data throws RangeError', () => {
     expect(() => nextWindowStart(at('2026-11-29T04:00:00Z'), m('Nowhere/Land', '05:30'))).toThrow(
       RangeError,
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// Daily Fajr (D35, C-08): every function uses the Fajr of the date it evaluates.
+// ---------------------------------------------------------------------------------------------------
+
+const MIN = 60_000;
+/** UTC instant of local wall time `minutes` after midnight of `date` in a zone with a fixed `offsetMin`. */
+const localAt = (date: string, minutes: number, offsetMin: number): Date => {
+  const [y, mo, d] = date.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, mo - 1, d) + (minutes - offsetMin) * MIN);
+};
+
+const algiersAuto: WindowConfig = {
+  timeZone: 'Africa/Algiers', // UTC+1 all year
+  fajrTime: '05:30',
+  fajrMode: 'auto',
+  lat: 36.7538,
+  lng: 3.0588,
+  fajrMethod: 'Algeria',
+  fajrOffsetMin: 0,
+};
+
+describe('daily Fajr — auto mode', () => {
+  it('the window follows the computed Fajr of each date (summer vs winter)', () => {
+    for (const date of ['2026-06-21', '2026-12-21']) {
+      const f = fajrMinutesOn(date, algiersAuto);
+      expect(f).not.toBe(330); // never the stored '05:30'
+      const start = localAt(date, f - 60, 60);
+      const end = localAt(date, f + 60, 60);
+      expect(isInWindow(new Date(start.getTime() - 1000), algiersAuto)).toBe(false);
+      expect(isInWindow(start, algiersAuto)).toBe(true);
+      expect(isInWindow(end, algiersAuto)).toBe(true);
+      expect(isInWindow(new Date(end.getTime() + 1000), algiersAuto)).toBe(false);
+      expect(windowStatus(localAt(date, f, 60), algiersAuto)).toEqual({ date, phase: 'open' });
+      expect(windowStatus(localAt(date, f - 61, 60), algiersAuto).phase).toBe('before');
+      expect(windowStatus(localAt(date, f + 61, 60), algiersAuto).phase).toBe('closed');
+    }
+    // About three hours between the June and December Fajr in Algiers.
+    expect(
+      fajrMinutesOn('2026-12-21', algiersAuto) - fajrMinutesOn('2026-06-21', algiersAuto),
+    ).toBeGreaterThan(150);
+  });
+
+  it('the offset moves the window', () => {
+    const date = '2026-11-29';
+    const f = fajrMinutesOn(date, algiersAuto);
+    const later = { ...algiersAuto, fajrOffsetMin: 20 };
+    expect(isInWindow(localAt(date, f - 60, 60), later)).toBe(false);
+    expect(isInWindow(localAt(date, f - 40, 60), later)).toBe(true);
+    expect(isInWindow(localAt(date, f + 80, 60), later)).toBe(true);
+  });
+
+  it("nextWindowStart uses the next date's own Fajr", () => {
+    const f29 = fajrMinutesOn('2026-11-29', algiersAuto);
+    const f30 = fajrMinutesOn('2026-11-30', algiersAuto);
+    expect(f30).not.toBe(f29); // Fajr moves ~1 min a day in November
+    expect(nextWindowStart(localAt('2026-11-29', 0, 60), algiersAuto).toISOString()).toBe(
+      localAt('2026-11-29', f29 - 60, 60).toISOString(),
+    );
+    expect(nextWindowStart(localAt('2026-11-29', f29, 60), algiersAuto).toISOString()).toBe(
+      localAt('2026-11-30', f30 - 60, 60).toISOString(),
+    );
+    expect(fajrTimeOn('2026-11-29', algiersAuto)).toMatch(/^0[5-6]:[0-5][0-9]$/);
+  });
+
+  it('DST: Europe/Paris auto around spring forward and fall back', () => {
+    const paris: WindowConfig = {
+      timeZone: 'Europe/Paris',
+      fajrTime: '06:00',
+      fajrMode: 'auto',
+      lat: 48.8566,
+      lng: 2.3522,
+      fajrMethod: 'France',
+    };
+    const cases: [string, number][] = [
+      ['2026-03-28', 60], // CET
+      ['2026-03-29', 120], // CEST (DST day)
+      ['2026-10-24', 120], // CEST
+      ['2026-10-25', 60], // CET (DST day)
+    ];
+    for (const [date, offset] of cases) {
+      const f = fajrMinutesOn(date, paris);
+      const start = localAt(date, f - 60, offset);
+      expect(isInWindow(start, paris), date).toBe(true);
+      expect(isInWindow(new Date(start.getTime() - 1000), paris), date).toBe(false);
+      expect(localDateFor(start, paris)).toBe(date);
+    }
+    // The opening after the 28th's window is the 29th's, on the new CEST clock.
+    const f28 = fajrMinutesOn('2026-03-28', paris);
+    const f29 = fajrMinutesOn('2026-03-29', paris);
+    expect(nextWindowStart(localAt('2026-03-28', f28 + 90, 60), paris).toISOString()).toBe(
+      localAt('2026-03-29', f29 - 60, 120).toISOString(),
+    );
+  });
+
+  it('D29 near midnight: Fajr ~00:30 (window starts the evening before) gives one date', () => {
+    // Algiers zone, coordinates shifted ~47° east so the computed Fajr lands just after midnight.
+    const east: WindowConfig = { ...algiersAuto, lng: 49.8, fajrMethod: 'MWL' };
+    const f21 = fajrMinutesOn('2026-06-21', east);
+    expect(f21).toBeGreaterThanOrEqual(0);
+    expect(f21).toBeLessThan(60);
+    const evening = localAt('2026-06-21', f21 - 50, 60); // 23:xx local on the 20th
+    const night = localAt('2026-06-21', f21 + 10, 60); // just after midnight on the 21st
+    expect(windowStatus(evening, east)).toEqual({ date: '2026-06-21', phase: 'open' });
+    expect(windowStatus(night, east)).toEqual({ date: '2026-06-21', phase: 'open' });
+    expect(windowStatus(localAt('2026-06-21', f21 - 70, 60), east)).toEqual({
+      date: '2026-06-20',
+      phase: 'closed',
+    });
+    const f22 = fajrMinutesOn('2026-06-22', east);
+    expect(nextWindowStart(night, east).toISOString()).toBe(
+      localAt('2026-06-22', f22 - 60, 60).toISOString(),
+    );
+  });
+
+  it('D29 near midnight: Fajr ~23:30 (window ends after midnight) stays on the Fajr date', () => {
+    // Synthetic: UTC+14 zone with a far-west longitude puts the computed Fajr at ~23:30 local.
+    const west: WindowConfig = {
+      ...algiersAuto,
+      timeZone: 'Pacific/Kiritimati',
+      lng: -100,
+      fajrMethod: 'MWL',
+    };
+    const f = fajrMinutesOn('2026-06-21', west);
+    expect(f).toBeGreaterThan(1380);
+    expect(f).toBeLessThan(1439);
+    const afterMidnight = localAt('2026-06-21', f + 50, 840); // 00:xx on the 22nd
+    expect(windowStatus(afterMidnight, west)).toEqual({ date: '2026-06-21', phase: 'open' });
+    expect(localDateFor(afterMidnight, west)).toBe(
+      localDateFor(localAt('2026-06-21', f - 50, 840), west),
+    );
+  });
+
+  it('polar day: the stored fajrTime is used', () => {
+    const tromso: WindowConfig = {
+      timeZone: 'Europe/Oslo',
+      fajrTime: '02:00',
+      fajrMode: 'auto',
+      lat: 69.6492,
+      lng: 18.9553,
+      fajrMethod: 'MWL',
+    };
+    expect(isInWindow(at('2026-06-21T00:00:00Z'), tromso)).toBe(true); // 02:00 CEST
+    expect(isInWindow(at('2026-06-20T22:59:00Z'), tromso)).toBe(false); // 00:59 CEST
+  });
+
+  it('invalid daily-Fajr data throws RangeError', () => {
+    const now = at('2026-11-29T04:00:00Z');
+    expect(() => isInWindow(now, { ...algiersAuto, lat: 120 })).toThrow(RangeError);
+    expect(() => localDateFor(now, { ...algiersAuto, fajrMethod: 'Unknown' })).toThrow(RangeError);
+    expect(() => nextWindowStart(now, { ...algiersAuto, fajrOffsetMin: 90 })).toThrow(RangeError);
+    expect(() => windowStatus(now, { ...algiersAuto, timeZone: 'Nowhere/Land' })).toThrow(
+      RangeError,
+    );
+  });
+});
+
+describe('daily Fajr — backward compatibility', () => {
+  it('{ timeZone, fajrTime } and an explicit fixed config behave exactly the same', () => {
+    const zones: [string, string][] = [
+      ['Africa/Algiers', '05:30'],
+      ['Europe/Paris', '05:45'],
+      ['America/New_York', '03:30'],
+      ['Africa/Algiers', '00:30'],
+      ['Africa/Algiers', '23:30'],
+    ];
+    for (const [timeZone, fajrTime] of zones) {
+      const plain = m(timeZone, fajrTime);
+      const fixed: WindowConfig = {
+        ...algiersAuto,
+        timeZone,
+        fajrTime,
+        fajrMode: 'fixed',
+        fajrOffsetMin: 45,
+      };
+      // Every 17 minutes over the 2026 spring-forward week and an ordinary week.
+      for (const startIso of ['2026-03-05T00:00:00Z', '2026-06-18T00:00:00Z']) {
+        const t0 = Date.parse(startIso);
+        for (let t = t0; t < t0 + 7 * 86_400_000; t += 17 * MIN) {
+          const now = new Date(t);
+          expect(windowStatus(now, fixed)).toEqual(windowStatus(now, plain));
+          expect(nextWindowStart(now, fixed).getTime()).toBe(nextWindowStart(now, plain).getTime());
+        }
+      }
+    }
+  });
+
+  it('a Mosque without the new fields is fixed', () => {
+    const mosque: Mosque = {
+      id: 'm1',
+      name: 'Masjid',
+      city: 'Algiers',
+      country: 'DZ',
+      region: 'Alger',
+      type: 'masjid',
+      lat: 36.75,
+      lng: 3.06,
+      timeZone: 'Africa/Algiers',
+      fajrTime: '05:30',
+      status: 'approved',
+    };
+    // 06:00 local: inside the fixed 04:30-06:30 window, outside the computed (~03:37 MWL) one.
+    expect(isInWindow(at('2026-06-21T05:00:00Z'), mosque)).toBe(true);
+    expect(isInWindow(at('2026-06-21T05:00:00Z'), { ...mosque, fajrMode: 'auto' })).toBe(false);
   });
 });

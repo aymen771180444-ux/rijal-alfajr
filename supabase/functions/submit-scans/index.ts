@@ -21,9 +21,11 @@ import {
   insertAttendance,
   isUuid,
   json,
+  MOSQUE_COLS,
   type MosqueRow,
   preflight,
   serviceClient,
+  windowConfigOf,
 } from '../_shared/http.ts';
 
 const MAX_BATCH = 100;
@@ -80,7 +82,11 @@ function parseScan(raw: unknown): ScanIn | null {
   };
 }
 
-const reject = (id: string | null, reason: Reason): ScanResult => ({ id, status: 'rejected', reason });
+const reject = (id: string | null, reason: Reason): ScanResult => ({
+  id,
+  status: 'rejected',
+  reason,
+});
 
 Deno.serve(async (req: Request): Promise<Response> => {
   const early = preflight(req);
@@ -112,17 +118,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ? admin.from('children').select('id, guardian_id').in('id', childIds)
       : Promise.resolve({ data: [], error: null }),
     mosqueIds.length
-      ? admin.from('mosques').select('id, status, time_zone, fajr_time').in('id', mosqueIds)
+      ? admin.from('mosques').select(MOSQUE_COLS).in('id', mosqueIds)
       : Promise.resolve({ data: [], error: null }),
     mosqueIds.length
       ? admin.from('mosque_secrets').select('mosque_id, secret').in('mosque_id', mosqueIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
   if (childrenRes.error || mosquesRes.error || secretsRes.error) {
-    console.error('submit-scans lookup failed', childrenRes.error ?? mosquesRes.error ?? secretsRes.error);
+    console.error(
+      'submit-scans lookup failed',
+      childrenRes.error ?? mosquesRes.error ?? secretsRes.error,
+    );
     return json({ error: 'server_error' }, 500);
   }
-  const ownerOf = new Map((childrenRes.data ?? []).map((c) => [c.id as string, c.guardian_id as string]));
+  const ownerOf = new Map(
+    (childrenRes.data ?? []).map((c) => [c.id as string, c.guardian_id as string]),
+  );
   const mosques = new Map((mosquesRes.data ?? []).map((m) => [m.id as string, m as MosqueRow]));
   const secrets = new Map<string, Uint8Array | null>(
     (secretsRes.data ?? []).map((s) => [s.mosque_id as string, byteaToBytes(s.secret)]),
@@ -173,7 +184,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         results.push(reject(scan.id, check.reason));
         continue;
       }
-      const cfg = { timeZone: mosque.time_zone, fajrTime: mosque.fajr_time };
+      const cfg = windowConfigOf(mosque); // daily Fajr of the evaluated date (D35)
       const scannedAt = new Date(scan.scannedAtMs);
       if (!isInWindow(scannedAt, cfg)) {
         results.push(reject(scan.id, 'outside_window'));
@@ -208,7 +219,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         results.push(reject(scan.id, 'server_error'));
       }
     } catch (err) {
-      // Only bad stored data (secret length, time zone, fajr time) can throw here.
+      // Only bad stored data (secret length, time zone, fajr time / daily-Fajr settings) can throw.
       console.error('submit-scans row failed', err);
       results.push(reject(scan.id, 'server_error'));
     }

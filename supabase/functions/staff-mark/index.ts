@@ -21,12 +21,15 @@ import {
   insertAttendance,
   isUuid,
   json,
+  MOSQUE_COLS,
   type MosqueRow,
   preflight,
   serviceClient,
+  windowConfigOf,
 } from '../_shared/http.ts';
 
-const rejected = (reason: string, status: number): Response => json({ status: 'rejected', reason }, status);
+const rejected = (reason: string, status: number): Response =>
+  json({ status: 'rejected', reason }, status);
 
 Deno.serve(async (req: Request): Promise<Response> => {
   const early = preflight(req);
@@ -49,7 +52,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!isUuid(mosqueId)) return rejected('malformed', 400);
   if (source !== 'card_scan' && source !== 'manual') return rejected('malformed', 400);
   if (body.id !== undefined && !isUuid(body.id)) return rejected('malformed', 400);
-  if (requestedDate !== undefined && typeof requestedDate !== 'string') return rejected('malformed', 400);
+  if (requestedDate !== undefined && typeof requestedDate !== 'string')
+    return rejected('malformed', 400);
 
   let childId: string;
   if (source === 'card_scan') {
@@ -65,9 +69,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const mosque_id = mosqueId.toLowerCase();
 
   const [staffRes, mosqueRes, childRes] = await Promise.all([
-    admin.from('mosque_staff').select('role').eq('mosque_id', mosque_id).eq('user_id', callerId).maybeSingle(),
-    admin.from('mosques').select('id, status, time_zone, fajr_time').eq('id', mosque_id).maybeSingle(),
-    admin.from('children').select('id, first_name, father_name, age').eq('id', childId).maybeSingle(),
+    admin
+      .from('mosque_staff')
+      .select('role')
+      .eq('mosque_id', mosque_id)
+      .eq('user_id', callerId)
+      .maybeSingle(),
+    admin.from('mosques').select(MOSQUE_COLS).eq('id', mosque_id).maybeSingle(),
+    admin
+      .from('children')
+      .select('id, first_name, father_name, age')
+      .eq('id', childId)
+      .maybeSingle(),
   ]);
   if (staffRes.error || mosqueRes.error || childRes.error) {
     console.error('staff-mark lookup failed', staffRes.error ?? mosqueRes.error ?? childRes.error);
@@ -82,7 +95,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!child) return rejected('unknown_child', 404);
 
   const now = new Date();
-  const cfg = { timeZone: mosque.time_zone, fajrTime: mosque.fajr_time };
+  const cfg = windowConfigOf(mosque); // daily Fajr of the evaluated date (D35)
   let today: string;
   let open: boolean;
   try {
@@ -108,7 +121,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   });
   const childOut = { firstName: child.first_name, fatherName: child.father_name, age: child.age };
   if (outcome.kind === 'inserted') {
-    return json({ status: 'confirmed', attendanceId: id, date: today, duplicate: false, child: childOut });
+    return json({
+      status: 'confirmed',
+      attendanceId: id,
+      date: today,
+      duplicate: false,
+      child: childOut,
+    });
   }
   if (outcome.kind === 'duplicate') {
     return json({

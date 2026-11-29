@@ -19,6 +19,7 @@ export async function childView(child: ChildRow, nowMs: number): Promise<ChildVi
     const last = rows.reduce((a, b) => (a.scannedAt >= b.scannedAt ? a : b));
     mosque = await db.mosques.get(last.mosqueId);
   }
+  // The cached MosqueRow is a full WindowConfig (daily Fajr, D35); without a mosque, a fixed default.
   const cfg = mosque ?? { timeZone: deviceTimeZone(), fajrTime: '05:00' };
   const today = windowStatus(new Date(nowMs), cfg);
   const streak = computeStreak(rows, today);

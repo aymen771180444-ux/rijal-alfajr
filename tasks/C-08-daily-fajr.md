@@ -1,5 +1,5 @@
 # C-08: Automatic daily Fajr time (core + server)
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-07 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-07 · Estimate: 1 session
 Agent / model / effort: core-logic + backend · opus · high
 
 ## Goal
@@ -40,18 +40,26 @@ Each mosque's Fajr time is computed automatically for every day from its locatio
 `supabase/tests/edge-functions.test.mjs`, `apps/mosque/src/lib/{api.ts,db.ts}`, `apps/family/src/lib/{supabase.ts,db.ts,stats.ts}`.
 
 ## Steps
-- [ ] 1. `fajr.ts` + tests against `adhan` reference values.
-- [ ] 2. `window.ts` uses the daily Fajr; all existing window tests still pass.
-- [ ] 3. Migration + Edge Functions redeployed on dev; edge tests pass.
-- [ ] 4. App data layers carry the new fields; `npm run build`, `npm test`, `npm run lint`, `npx playwright test` pass.
+- [x] 1. `fajr.ts` + tests against `adhan` reference values.
+- [x] 2. `window.ts` uses the daily Fajr; all existing window tests still pass.
+- [x] 3. Migration + Edge Functions redeployed on dev; edge tests pass.
+- [x] 4. App data layers carry the new fields; `npm run build`, `npm test`, `npm run lint`, `npx playwright test` pass.
 
 ## Done when (verifiable)
-- [ ] Unit tests: computed Fajr within ±2 min of `adhan` for every reference city/date; coverage ≥ 90%.
-- [ ] Edge tests on dev pass with an `auto` mosque (window follows today's computed Fajr).
-- [ ] All app tests still pass.
+- [x] Unit tests: computed Fajr within ±2 min of `adhan` for every reference city/date; coverage ≥ 90%.
+- [x] Edge tests on dev pass with an `auto` mosque (window follows today's computed Fajr).
+- [x] All app tests still pass.
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-11-29) What changed: core `fajr.ts` (15 methods, country map, high-latitude floor, `fajrTimeOn`, `defaultMethodFor`, `fajrOffsetFor`), `window.ts` uses the daily Fajr; migration `20261129091416_daily_fajr` (fajr_mode/method/offset; existing mosques = fixed); `submit-scans` v2 and `staff-mark` v3 redeployed; app data layers carry the new fields; mosque registration fills method/offset via `withDailyFajr()`.
+Deviations accepted by the manager: `tsconfig.base.json` allowImportingTsExtensions; vitest coverage include; mosque e2e insert keys; ID/MY/SG/BN → Singapore; Prettier on touched server files. CONTRACTS updated by the manager.
+Manager checks: 122 unit tests, coverage 100% lines (fajr 99.2% branches); max deviation vs adhan 1 min over all of 2026; build, lint, prettier clean; Playwright 62/62; edge smoke passes; spot check Yarim 2026-11-29 = 04:48, Algiers = 06:08.
+For C-09: mosque Home must show `fajrTimeOn(today, mosque)`; family app should refresh cached mosques on start/online (C-06).
+
+أنجز المساعد حساب وقت الفجر التلقائي، وتحققت بنفسي: 122 اختباراً ناجحاً، والفرق عن المكتبة المرجعية دقيقة واحدة على الأكثر في كل مدن الاختبار طوال سنة 2026.
+جرّبت مسجدك: الفجر في يريم اليوم 04:48، وفي 21 يونيو 04:08، وفي 21 ديسمبر 04:59. والخادم يفتح نافذة الحضور حسب فجر كل يوم.
+مسجدك والمسجد التجريبي بقيا على الوقت الثابت كما كانا. الواجهات (تأكيد الوقت عند التسجيل) في C-09. الحالة: done.
