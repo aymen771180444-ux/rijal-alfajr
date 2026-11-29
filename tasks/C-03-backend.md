@@ -1,5 +1,5 @@
 # C-03: Supabase schema, RLS, Edge Functions
-Lane: C · Status: blocked · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
 Agent / model / effort: backend · opus · high
 
 ## Goal
@@ -27,9 +27,9 @@ For the demo, mosques can be set to `approved` by a seed script; the admin appro
 - [x] 5. Apply to the dev project; put the URL and anon key names in `.env.example` (values only in the owner's `.env`).
 
 ## Done when (verifiable)
-- [x] All SQL policy tests pass (69/69 by the backend agent; manager re-checked key rules on dev).
-- [ ] (blocked on U-05) `submit-scans` confirms a valid code, rejects a forged one, and is idempotent for a repeated scan.
-- [ ] Supabase advisors show no security warnings. (One WARN left: leaked password protection, a dashboard toggle; see U-05 step 4.)
+- [x] All SQL policy tests pass (74/74 by the backend agent; manager re-checked key rules on dev).
+- [x] `submit-scans` confirms a valid code, rejects a forged one, and is idempotent for a repeated scan.
+- [x] Supabase advisors show no security warnings, except the two accepted in D30 (anonymous sign-ins by design; leaked-password toggle in the dashboard).
 
 ## Owner notes
 
@@ -46,3 +46,7 @@ For the demo, mosques can be set to `approved` by a seed script; the admin appro
 2. طفل بلا هاتف (D13): الجدول يشترط وليّ أمر لكل طفل.
 3. صلاحيات المساعدين (D15)، ونقل دور الإمام، وموافقة المسجد من الإدارة: لم تُبنَ بعد.
 الحالة: blocked بانتظار U-05.
+(2026-11-29، تحديث) بعد أن فعّلت الدخول المجهول شغّلت الاختبار الكامل، فظهر خلل: حساب الخادم لم تكن عنده صلاحية قراءة الجداول. أصلحه المساعد بملف ترحيل جديد يعطي هذا الحساب أقل صلاحية تلزمه فقط: قراءة الجداول، وإضافة الحضور دون تعديله أو حذفه.
+ثم أعدت تشغيل الاختبارات بنفسي: 19 من 19 للاختبار الكامل و8 من 8 للاختبار السريع، كلها ناجحة. الرمز الصحيح يُقبل، والمزوّر يُرفض، والمسح المكرر لا يُنشئ يوماً ثانياً، وغير المشرف لا يستطيع تسجيل حضور.
+حذفت مستخدمي الاختبار، وأعدت وقت الفجر إلى 06:05. قاعدة البيانات الآن فيها المسجد التجريبي وإمامه فقط.
+تحذير «الدخول المجهول» من Supabase مقبول؛ هو مقصود في تصميم التطبيق، وسجّلته في D30. الحالة: review.

@@ -1,5 +1,5 @@
 # U-05: Enable anonymous sign-ins in Supabase
-Lane: U · Status: todo · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
+Lane: U · Status: done · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
 
 ## Goal
 تفعيل «الدخول المجهول» في مشروع Supabase، حتى يُنشأ حساب الطفل فوراً بلا بريد ولا كلمة مرور.
@@ -12,11 +12,11 @@ Lane: U · Status: todo · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
 - لا تكتب أي مفتاح أو كلمة مرور في هذا الملف.
 
 ## Steps
-- [ ] 1. افتح https://supabase.com/dashboard/project/dsnjvvddxfoytzvjrjpc
-- [ ] 2. من القائمة الجانبية: Authentication ← Sign In / Providers.
-- [ ] 3. فعّل الخيار «Allow anonymous sign-ins»، ثم اضغط Save.
+- [x] 1. افتح https://supabase.com/dashboard/project/dsnjvvddxfoytzvjrjpc
+- [x] 2. من القائمة الجانبية: Authentication ← Sign In / Providers.
+- [x] 3. فعّل الخيار «Allow anonymous sign-ins»، ثم اضغط Save.
 - [ ] 4. اختياري: إن ظهر لك خيار «Leaked password protection» في Authentication ← Passwords وكان متاحاً في خطتك المجانية، ففعّله أيضاً. إن لم يكن متاحاً فاتركه.
-- [ ] 5. اكتب «تم» في Owner notes، أو أخبر المدير في المحادثة.
+- [x] 5. اكتب «تم» في Owner notes، أو أخبر المدير في المحادثة.
 
 ## Done when (verifiable)
 - [ ] المدير يتحقق أن الرابط `/auth/v1/settings` في مشروع dev يُظهر أن الدخول المجهول مفعّل، ثم تنجح اختبارات `submit-scans` و`staff-mark`.
@@ -24,3 +24,4 @@ Lane: U · Status: todo · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
 ## Owner notes
 
 ## Manager reply
+(2026-11-29) تحققت بنفسي: الدخول المجهول مفعّل في مشروع dev، والتطبيق صار يستطيع إنشاء حساب فوراً. شكراً. الحالة: done.

@@ -11,8 +11,8 @@ begin;
 -- Harness
 -- ---------------------------------------------------------------------------
 create temp table _t (n serial, name text not null, pass boolean not null, detail text) on commit drop;
-grant all on _t to anon, authenticated;
-grant usage on sequence _t_n_seq to anon, authenticated;
+grant all on _t to anon, authenticated, service_role;
+grant usage on sequence _t_n_seq to anon, authenticated, service_role;
 
 -- Act as an authenticated (e.g. anonymous sign-in) user.
 create function pg_temp.login(p_uid uuid) returns void language plpgsql as $$
@@ -79,7 +79,7 @@ begin
   end;
 end $$;
 
-grant execute on all functions in schema pg_temp to anon, authenticated;
+grant execute on all functions in schema pg_temp to anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres). Fixed ids with a recognizable 'eeee' prefix.
@@ -135,6 +135,35 @@ select pg_temp.expect_error('constraint: invalid time zone rejected',
   $q$insert into public.mosques (name, city, country, region, type, lat, lng, time_zone, fajr_time) values ('X','X','DZ','X','masjid',0,0,'Mars/Olympus','06:00')$q$);
 select pg_temp.expect_error('constraint: second attendance same child same day rejected by unique key',
   $q$insert into public.attendance (id, child_id, mosque_id, date, source, scanned_at, recorded_by) values (gen_random_uuid(), 'eeee0000-0000-4000-8000-0000000d0001', 'eeee0000-0000-4000-8000-00000000000a', '2026-11-27', 'manual', now(), 'eeee0000-0000-4000-8000-000000000b01')$q$);
+
+-- ---------------------------------------------------------------------------
+-- service_role (Edge Functions): exactly the privileges submit-scans / staff-mark need, nothing more.
+-- ---------------------------------------------------------------------------
+select pg_temp.expect_count('service_role: SELECT on lookup tables + SELECT/INSERT on attendance',
+  $q$select count(*) from (values
+      (has_table_privilege('service_role', 'public.children', 'SELECT')),
+      (has_table_privilege('service_role', 'public.mosques', 'SELECT')),
+      (has_table_privilege('service_role', 'public.mosque_secrets', 'SELECT')),
+      (has_table_privilege('service_role', 'public.mosque_staff', 'SELECT')),
+      (has_table_privilege('service_role', 'public.attendance', 'SELECT')),
+      (has_table_privilege('service_role', 'public.attendance', 'INSERT'))) v(ok) where ok$q$, 6);
+select pg_temp.expect_count('service_role: no UPDATE/DELETE on attendance, no writes to secrets, no guardians access',
+  $q$select count(*) from (values
+      (has_table_privilege('service_role', 'public.attendance', 'UPDATE')),
+      (has_table_privilege('service_role', 'public.attendance', 'DELETE')),
+      (has_table_privilege('service_role', 'public.mosque_secrets', 'INSERT,UPDATE,DELETE')),
+      (has_table_privilege('service_role', 'public.guardians', 'SELECT,INSERT,UPDATE,DELETE'))) v(ok) where ok$q$, 0);
+select set_config('role', 'service_role', true);
+select pg_temp.expect_count('service_role reads secret + mosque + child + staff (RLS bypassed)',
+  $q$select (select count(*) from public.mosque_secrets where mosque_id = 'eeee0000-0000-4000-8000-00000000000a')
+          + (select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000c')
+          + (select count(*) from public.children where id = 'eeee0000-0000-4000-8000-0000000d0003')
+          + (select count(*) from public.mosque_staff where mosque_id = 'eeee0000-0000-4000-8000-00000000000a')$q$, 4);
+select pg_temp.expect_ok('service_role inserts attendance',
+  $q$insert into public.attendance (id, child_id, mosque_id, date, source, scanned_at, recorded_by) values ('eeee0000-0000-4000-8000-0000000e0009', 'eeee0000-0000-4000-8000-0000000d0003', 'eeee0000-0000-4000-8000-00000000000b', '2026-11-26', 'manual', now(), 'eeee0000-0000-4000-8000-000000000b02')$q$);
+select pg_temp.expect_error('service_role cannot update attendance (no editing past days)',
+  $q$update public.attendance set status = 'rejected' where id = 'eeee0000-0000-4000-8000-0000000e0009'$q$);
+select pg_temp.logout();
 
 -- ---------------------------------------------------------------------------
 -- anon (no sign-in): nothing at all.
@@ -273,8 +302,8 @@ select pg_temp.expect_count('imamB cannot read staff of A',
   $q$select count(*) from public.mosque_staff where mosque_id = 'eeee0000-0000-4000-8000-00000000000a'$q$, 0);
 select pg_temp.expect_count('imamB sees his own pending mosque C',
   $q$select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000c'$q$, 1);
-select pg_temp.expect_count('imamB sees children who attended B (Ali, Musa) only',
-  $q$select count(*) from public.children$q$, 2);
+select pg_temp.expect_count('imamB sees children who attended B (Ali, Musa, Isa) only, not Zaid',
+  $q$select count(*) from public.children$q$, 3);
 select pg_temp.logout();
 
 -- ---------------------------------------------------------------------------
