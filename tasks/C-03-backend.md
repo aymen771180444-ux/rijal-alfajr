@@ -1,5 +1,5 @@
 # C-03: Supabase schema, RLS, Edge Functions
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
+Lane: C · Status: blocked · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
 Agent / model / effort: backend · opus · high
 
 ## Goal
@@ -20,17 +20,29 @@ For the demo, mosques can be set to `approved` by a seed script; the admin appro
 `supabase/migrations/*`, `supabase/functions/{time,submit-scans,staff-mark}/*`, `supabase/seed.sql`, `supabase/tests/*`.
 
 ## Steps
-- [ ] 1. Migrations with RLS deny-by-default and policies above.
-- [ ] 2. SQL tests: a guardian cannot read another guardian's child; a guardian cannot read any secret; staff of mosque A cannot read mosque B.
-- [ ] 3. Edge Functions importing logic from `packages/core` (no duplicated TOTP code).
-- [ ] 4. Seed: one approved demo mosque (Africa/Algiers) with one imam user.
-- [ ] 5. Apply to the dev project; put the URL and anon key names in `.env.example` (values only in the owner's `.env`).
+- [x] 1. Migrations with RLS deny-by-default and policies above.
+- [x] 2. SQL tests: a guardian cannot read another guardian's child; a guardian cannot read any secret; staff of mosque A cannot read mosque B.
+- [x] 3. Edge Functions importing logic from `packages/core` (no duplicated TOTP code).
+- [x] 4. Seed: one approved demo mosque (Africa/Algiers) with one imam user.
+- [x] 5. Apply to the dev project; put the URL and anon key names in `.env.example` (values only in the owner's `.env`).
 
 ## Done when (verifiable)
-- [ ] All SQL policy tests pass.
-- [ ] `submit-scans` confirms a valid code, rejects a forged one, and is idempotent for a repeated scan.
-- [ ] Supabase advisors show no security warnings.
+- [x] All SQL policy tests pass (69/69 by the backend agent; manager re-checked key rules on dev).
+- [ ] (blocked on U-05) `submit-scans` confirms a valid code, rejects a forged one, and is idempotent for a repeated scan.
+- [ ] Supabase advisors show no security warnings. (One WARN left: leaked password protection, a dashboard toggle; see U-05 step 4.)
 
 ## Owner notes
 
 ## Manager reply
+(2026-11-29) أنجز المساعد backend الجزء الأكبر، وتحققت بنفسي من الآتي:
+- ✅ الجداول الستة في مشروع dev، وكلها محمية بقواعد خصوصية (RLS).
+- ✅ جرّبت بنفسي: مستخدم غريب لا يرى أي رمز سري ولا أي طفل ولا بيانات أي وليّ أمر. إمام المسجد التجريبي يرى رمز مسجده فقط، ولا يرى بيانات التواصل مع أولياء الأمور.
+- ✅ دالة `time` تعمل وتعيد وقت الخادم.
+- ✅ الدالتان `submit-scans` و`staff-mark` منشورتان، وتستعملان كود C-02 نفسه دون نسخه.
+- ✅ لا أسرار في الكود؛ ملف `.env` مستثنى من git.
+- ⛔ متوقف: الاختبار الكامل للدالتين يحتاج تفعيل «الدخول المجهول» في Supabase. هذه مهمتك U-05، وتستغرق 3 دقائق.
+أسئلة مفتوحة سأقررها في مهام التطبيقين (C-04 وC-05)، ولا تحتاج منك شيئاً الآن:
+1. الإضافة اليدوية بالاسم: المشرف لا يرى إلا الأطفال الذين حضروا مسجده من قبل، فيلزم بحث محدود للطفل الجديد.
+2. طفل بلا هاتف (D13): الجدول يشترط وليّ أمر لكل طفل.
+3. صلاحيات المساعدين (D15)، ونقل دور الإمام، وموافقة المسجد من الإدارة: لم تُبنَ بعد.
+الحالة: blocked بانتظار U-05.

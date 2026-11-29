@@ -73,7 +73,7 @@ Remove tashkeel and tatweel, unify أ/إ/آ→ا, ى→ي, ة→ه for compariso
 
 ## Sync
 Family app keeps `Attendance` rows in Dexie with `status: 'pending'`. On reconnect: POST batch to Edge Function `submit-scans`.
-Response per row: `confirmed` | `rejected` (with reason). Retry with backoff; never delete a pending row until the server answers.
+Response per row: `confirmed` | `rejected` (with reason). Reason `server_error` is transient: keep the row pending and retry; every other reason is final. Retry with backoff; never delete a pending row until the server answers.
 If last successful sync > 7 days: still store scans? **No** — show "connect to the internet" and do not accept new scans until synced.
 
 ## Database (Supabase) — minimum for v0.1

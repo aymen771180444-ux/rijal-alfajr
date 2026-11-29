@@ -1,0 +1,19 @@
+# Supabase CLI config (local dev + function deploy settings). No secrets here.
+project_id = "rijal-alfajr"
+
+# Edge Functions import shared logic straight from packages/core/src/{totp,qr,window}.ts (no copies).
+# Deploy (MCP deploy_edge_function or Management API) uploads files with REPO-ROOT paths, e.g.
+#   entrypoint: supabase/functions/submit-scans/index.ts
+#   files:      supabase/functions/submit-scans/index.ts, supabase/functions/_shared/http.ts,
+#               packages/core/src/totp.ts, packages/core/src/window.ts   (+ qr.ts for staff-mark)
+# so the relative imports ('../../../packages/core/src/totp.ts') resolve exactly as in the repo.
+
+# Public: returns only the server clock, must work before sign-in.
+[functions.time]
+verify_jwt = false
+
+[functions.submit-scans]
+verify_jwt = true
+
+[functions.staff-mark]
+verify_jwt = true

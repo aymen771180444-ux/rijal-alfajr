@@ -7,7 +7,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it.
 |---|---|---|---|---|---|
 | C-01 | Repo, workspaces, two PWA shells, i18n + RTL, test setup | C | manager · sonnet · low | U-01 | done |
 | C-02 | Core logic: TOTP, window, streak, normalize (+ tests) | C | core-logic · opus · high | C-01 | review |
-| C-03 | Supabase schema, RLS, Edge Functions `time`, `submit-scans`, `staff-mark` | C | backend · opus · high | C-01, U-01 | doing |
+| C-03 | Supabase schema, RLS, Edge Functions `time`, `submit-scans`, `staff-mark` | C | backend · opus · high | C-01, U-01, U-05 | blocked |
 | C-04 | Family app: create child, pocket card, scan, streak, celebration | C | ui-builder · sonnet · medium | C-02 | todo |
 | C-05 | Mosque app: register mosque, rotating code + countdown, list, card scan, manual add | C | ui-builder · sonnet · medium | C-02 | todo |
 | C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, U-01 | todo |
@@ -15,6 +15,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it.
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook, X | U | — | none | todo |
 | U-03 | Record the first intro video | U | — | U-02 | todo |
 | U-04 | Send the ready message to the campaign organizers | U | — | U-02 | todo |
+| U-05 | Enable anonymous sign-ins in Supabase (dev) | U | — | U-01 | todo |
 | O-01 | Review the Arabic app text | O | — | C-04 | todo |
 | O-02 | Design the pocket card and the mosque poster in Canva | O | — | none | todo |
 | O-03 | Collect replies from organizers and imams in one file | O | — | U-04 | todo |
