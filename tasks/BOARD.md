@@ -11,7 +11,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-04 | Family app: create child, pocket card, scan, streak, celebration | C | ui-builder · sonnet · medium | C-02 | review |
 | C-05 | Mosque app: register mosque, rotating code + countdown, list, card scan, manual add | C | ui-builder · sonnet · medium | C-02 | review |
 | C-07 | Apple-quality design pass: fonts, iOS pickers, flags, shared `packages/ui` (D34) | C | ui-builder · opus · high | C-04, C-05 | done |
-| C-08 | Automatic daily Fajr time: core calc + server columns + edge functions (D35) | C | core-logic + backend · opus · high | C-07 | todo |
+| C-08 | Automatic daily Fajr time: core calc + server columns + edge functions (D35) | C | core-logic + backend · opus · high | C-07 | doing |
 | C-09 | Step-by-step wizards, Fajr confirmation, all-country regions, Saturday week, language badges, A4 cards (D36–D38) | C | ui-builder · opus · high | C-08 | todo |
 | C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, C-07, C-09, U-01 | todo |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |

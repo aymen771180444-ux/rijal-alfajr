@@ -1,5 +1,5 @@
 # C-08: Automatic daily Fajr time (core + server)
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-07 · Estimate: 1 session
+Lane: C · Status: doing · Plan: v1.4 · Depends on: C-07 · Estimate: 1 session
 Agent / model / effort: core-logic + backend · opus · high
 
 ## Goal

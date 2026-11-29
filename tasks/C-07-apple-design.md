@@ -57,6 +57,9 @@ new shared i18n keys in `packages/core/src/i18n/*.json` (only if a string is use
 وبالنسبه لوقت الفجر فنحن اتفقنا ان التطبيق سيحدد وقت صلاة الفجر في تاريخ الاشتراك من البيانات المتوفره لديه من قبل وبعد تحديد موقع الشخص او دولته او منطقته الزمنيه وللتأكد يظهر مربع حوار يسأل هل وقت صلاة الفجر هو كذا واذا كان صحيح يضغط موافق واذا كان خاطئ يضغط ادخال الوقت الصحيح والمنطقه الزمنيه تكون تلقائيه ولكن متاح خيار تغييرها لا اريد ان اجعل التسجيل معقد فنحن نتعامل مع اناس ليسو من الاشخاص الغارقين في التكنولوجيا 
 وبالنسبه للمنطقه الزمنيه فهي معقده جدا بالنسبه لهم ولا داعي ان ندخلهم في التعقيدات ونكتفي بتحديدها من وقت الهاتف او الدوله والمحافظه المحدده او الموفع
 وعند ضغط زر تحقق مرة اخرى ولم تتم الموافقه بعد يظهر مربع حوار يخبر المستخدم انه جاري معالجه طلبك وسيتم فتح حساب للمسجد في اقرب وقت
+عند الموافقه على المسجد يصل الى الامام اشعار يخبره بذلك 
+في تطبيق الاطفال اجعل الايقونات والموز اكبر قليلا لتكون جذابة لهم يعني لو تستخدم معايير ابل لتصميم تطبيقات الاطفال سيكون ذلك جيدا بأعتقادي
+
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
 (2026-11-29) What changed: new `packages/ui` (fonts.css, tokens.css, Sheet, Button, List, NavBar, SegmentedControl, PickerList, PickerField, CountryPicker + 63-country list with SVG flags, AgePicker, TimePicker, TimeZonePicker); both apps restyled on it; workbox precaches the 5 woff2 fonts; shared `ui.*` i18n keys; e2e updated (+ font check via DevTools: Arabic = IBM Plex Sans Arabic, Latin = Inter, never Segoe/Arial). Manager added `@rijal/core` to `packages/ui` dependencies.
