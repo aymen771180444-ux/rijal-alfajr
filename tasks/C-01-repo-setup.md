@@ -21,7 +21,7 @@ Root: `package.json`, `tsconfig.base.json`, `.gitignore`, `.env.example`, `playw
 - [x] 4. Home placeholder screen in each app: app name + language switch.
 - [x] 5. Vitest in `packages/core` with one sample test; Playwright with one smoke test per app on Chromium and WebKit.
 - [x] 6. Scripts: `dev:family`, `dev:mosque`, `build`, `test`, `e2e`.
-- [ ] 7. Push to the GitHub repo from U-01.
+- [x] 7. Push to the GitHub repo from U-01.
 
 ## Done when (verifiable)
 - [x] `npm test` (3 tests) and `npm run e2e` (4 tests: 2 apps x Chromium/WebKit) pass.
@@ -33,4 +33,4 @@ Root: `package.json`, `tsconfig.base.json`, `.gitignore`, `.env.example`, `playw
 
 ## Manager reply
 (2026-11-29) تم بناء الهيكل والتحقق منه: الاختبارات الوحدوية وبناء التطبيقين واختبارات المتصفح (Chromium وWebKit) ومراجعة الكود (lint) كلها نجحت.
-غير مكتمل: (1) لم أشغّل Lighthouse؛ تأكدت فقط أن ملف manifest وservice worker والأيقونات موجودة، فالقابلية للتثبيت محتملة وغير مؤكدة. (2) الأيقونات مؤقتة (دائرة ذهبية على أزرق ليلي). (3) الخطوة 7 (الرفع إلى GitHub) لم تتم بعد، بانتظار موافقتك. الحالة: review.
+غير مكتمل: (1) لم أشغّل Lighthouse؛ تأكدت فقط أن ملف manifest وservice worker والأيقونات موجودة، فالقابلية للتثبيت محتملة وغير مؤكدة. (2) الأيقونات مؤقتة (دائرة ذهبية على أزرق ليلي). (3) الخطوة 7 تمت: الكود مرفوع إلى GitHub على الفرع main. الحالة: review.
