@@ -3,7 +3,8 @@
 Owner-facing marketing notes. The manager keeps this file. Decisions: D26 (channels), D27 (posters), D32 (core message).
 
 ## Channels (D26)
-- Now: Instagram and TikTok (`@rijal.al.fajr`), Facebook page «رجال الفجر | Rijal Al-Fajr».
+- Now: Instagram (instagram.com/rijal.al.fajr), TikTok (tiktok.com/@rijal.al.fajr),
+  Facebook page «رجال الفجر | Rijal Al-Fajr» (facebook.com/profile.php?id=61597112097778).
 - Later, with growth: X, then WhatsApp. No Snapchat.
 - Demo first; progress never depends on anyone else agreeing.
 

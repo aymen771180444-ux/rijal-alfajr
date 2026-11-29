@@ -1,5 +1,5 @@
 # C-04: Family app screens
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
+Lane: C · Status: doing · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
 Agent / model / effort: ui-builder · sonnet · medium
 
 ## Goal
