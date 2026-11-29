@@ -32,3 +32,5 @@ If a task, comment or older text disagrees with this file, this file wins. Only 
 | D25 | Open source with no secrets in the repo. |
 | D26 | Marketing: Instagram, TikTok, Facebook, X first; WhatsApp second; no Snapchat. Demo first; progress never depends on anyone else agreeing. |
 | D27 | Posters: an A4 sheet with a QR to the app, designed in Canva, printed by the imam. |
+| D28 | Streak break rule (2026-11-29, C-02): a missed day breaks `current` only once that day's window has closed with no attendance. Before or during today's window the run ending yesterday stays alive. No grace day: if yesterday's window closed with no attendance, `current` is already 0. |
+| D29 | Attendance date near midnight (2026-11-29, C-02): the date is the local date of the Fajr whose window contains the scan, so one Fajr never yields two dates (e.g. Fajr 00:30, scan at 23:45 the evening before belongs to the next date). |

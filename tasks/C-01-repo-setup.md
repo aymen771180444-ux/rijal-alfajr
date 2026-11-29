@@ -1,5 +1,5 @@
 # C-01: Repo, workspaces, two PWA shells, i18n + RTL, test setup
-Lane: C · Status: review · Plan: v1.4 · Depends on: U-01 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: U-01 · Estimate: 1 session
 Agent / model / effort: manager (main session) · sonnet · low
 
 ## Goal
@@ -30,7 +30,9 @@ Root: `package.json`, `tsconfig.base.json`, `.gitignore`, `.env.example`, `playw
 - [x] No secrets in the repo; `.env.example` exists.
 
 ## Owner notes
+اوكيه استمر بالعمل عندما فتحت اللوكال هوست وجدت صفحة فيها قائمة منسدلة لتغيير اللفات واسم التطبيق وكل شي ظهر لي يعمل 
 
 ## Manager reply
 (2026-11-29) تم بناء الهيكل والتحقق منه: الاختبارات الوحدوية وبناء التطبيقين واختبارات المتصفح (Chromium وWebKit) ومراجعة الكود (lint) كلها نجحت.
 غير مكتمل: (1) لم أشغّل Lighthouse؛ تأكدت فقط أن ملف manifest وservice worker والأيقونات موجودة، فالقابلية للتثبيت محتملة وغير مؤكدة. (2) الأيقونات مؤقتة (دائرة ذهبية على أزرق ليلي). (3) الخطوة 7 تمت: الكود مرفوع إلى GitHub على الفرع main. الحالة: review.
+(2026-11-29) شكراً على المراجعة يا أيمن. بما أن التطبيق فتح عندك وتغيير اللغة يعمل، أغلقت المهمة. الحالة: done.

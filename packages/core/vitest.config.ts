@@ -1,0 +1,12 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/{types,totp,qr,window,streak,normalize}.ts'],
+      reporter: ['text'],
+      thresholds: { lines: 90 },
+    },
+  },
+});

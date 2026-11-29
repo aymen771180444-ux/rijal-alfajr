@@ -1,5 +1,5 @@
 # C-03: Supabase schema, RLS, Edge Functions
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
+Lane: C · Status: doing · Plan: v1.4 · Depends on: C-01, U-01 · Estimate: 1 session
 Agent / model / effort: backend · opus · high
 
 ## Goal

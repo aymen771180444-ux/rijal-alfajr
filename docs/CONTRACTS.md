@@ -60,12 +60,13 @@ Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm.
 
 ## Window (packages/core/src/window.ts)
 `isInWindow(nowUtc, mosque)` → true when local time in `mosque.timeZone` is within [fajr − 60 min, fajr + 60 min].
-`localDateFor(nowUtc, mosque)` → the attendance date. Use `Intl.DateTimeFormat` with `timeZone`; no hand-written DST logic.
+`localDateFor(nowUtc, mosque)` → the attendance date: the local date of the Fajr whose window contains `nowUtc` (D29). Use `Intl.DateTimeFormat` with `timeZone`; no hand-written DST logic.
 
 ## Streak (packages/core/src/streak.ts)
 Input: sorted confirmed + pending dates (and approved excuse dates later). Output: `{ current, longest, total, pendingCount }`.
-A day counts toward `current` if pending or confirmed. Missing yesterday (in the child's primary mosque zone) breaks `current` only
-once the window for today has closed with no attendance.
+A day counts toward `current` if pending or confirmed. A missed day (in the child's primary mosque zone) breaks `current` only once
+that day's window has closed with no attendance (D28). Today with no attendance yet does not break the run while the window is before/open.
+If the child has no primary mosque, the caller uses the zone of the mosque of his last attendance.
 
 ## Name normalization (packages/core/src/normalize.ts)
 Remove tashkeel and tatweel, unify أ/إ/آ→ا, ى→ي, ة→ه for comparisons only (never for display). Trim and collapse spaces.

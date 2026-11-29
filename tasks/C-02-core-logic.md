@@ -1,5 +1,5 @@
 # C-02: Core logic — TOTP, window, streak, normalize
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-01 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-01 · Estimate: 1 session
 Agent / model / effort: core-logic · opus · high
 
 ## Goal
@@ -20,18 +20,24 @@ Correct, fully tested pure functions that both apps and the server share.
 `packages/core/src/{types,totp,qr,window,streak,normalize}.ts` and matching `*.test.ts`; export from `packages/core/src/index.ts`.
 
 ## Steps
-- [ ] 1. Types exactly as in the contracts (Child, Mosque, Attendance, LocalDate).
-- [ ] 2. `generateCode`, `verifyCode`, `encodeMosqueQR`, `parseQR` (returns typed result or error, never throws on bad input).
-- [ ] 3. `isInWindow`, `nextWindowStart`, `localDateFor`.
-- [ ] 4. `computeStreak`, `dedupeAttendance`.
-- [ ] 5. `normalizeName`.
-- [ ] 6. Tests: clock skew ±1 step accepted, ±2 rejected; DST days for Europe/Paris and America/New_York; mosque near midnight;
+- [x] 1. Types exactly as in the contracts (Child, Mosque, Attendance, LocalDate).
+- [x] 2. `generateCode`, `verifyCode`, `encodeMosqueQR`, `parseQR` (returns typed result or error, never throws on bad input).
+- [x] 3. `isInWindow`, `nextWindowStart`, `localDateFor`.
+- [x] 4. `computeStreak`, `dedupeAttendance`.
+- [x] 5. `normalizeName`.
+- [x] 6. Tests: clock skew ±1 step accepted, ±2 rejected; DST days for Europe/Paris and America/New_York; mosque near midnight;
       double scan same day; streak break rules; Arabic name pairs (محمد/محمّد, أحمد/احمد, مصطفى/مصطفي).
 
 ## Done when (verifiable)
-- [ ] `npm test` passes with ≥ 90% line coverage on these files.
-- [ ] No use of `Date.now()` inside logic (time is a parameter).
+- [x] `npm test` passes (77 tests); line coverage 100% on all five logic files (manager re-ran it).
+- [x] No use of `Date.now()` inside logic (manager grep: none).
 
 ## Owner notes
 
 ## Manager reply
+(2026-11-29) أنجز المساعد core-logic هذه المهمة، وأعدت أنا تشغيل كل الفحوص بنفسي: 77 اختباراً ناجحاً، وتغطية 100% للأسطر، ولا أخطاء في الأنواع ولا في lint، ولا استعمال لـ Date.now داخل المنطق.
+ما يفعله الكود ببساطة: يولّد رمز المسجد كل 30 ثانية ويتحقق منه، ويقرأ رموز QR، ويحسب نافذة الحضور (ساعة قبل الفجر وساعة بعده بتوقيت المسجد)، ويحسب المواظبة، ويقارن الأسماء العربية (محمد = محمّد).
+قراران سجّلتهما في DECISIONS (D28 وD29):
+- D28: يوم الغياب لا يكسر المواظبة إلا بعد أن تُغلق نافذة ذلك اليوم دون حضور. لا يوجد يوم سماح.
+- D29: إذا كان الفجر قرب منتصف الليل، فالمسح قبل منتصف الليل يُحسب لتاريخ الفجر نفسه، فلا يُنتج فجر واحد تاريخين.
+لم يُختبر بعد على Deno (بيئة خوادم Supabase)؛ سيتحقق منه مساعد C-03 عند نشر الدوال. الحالة: review.
