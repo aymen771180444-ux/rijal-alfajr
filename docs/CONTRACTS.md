@@ -63,6 +63,11 @@ Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm.
 `isInWindow(nowUtc, mosque)` → true when local time in `mosque.timeZone` is within [fajr − 60 min, fajr + 60 min].
 `localDateFor(nowUtc, mosque)` → the attendance date: the local date of the Fajr whose window contains `nowUtc` (D29). Use `Intl.DateTimeFormat` with `timeZone`; no hand-written DST logic.
 
+### Daily Fajr (D35, from C-08)
+`fajrTimeOn(localDate, mosque)` → 'HH:mm': `fajrMode === 'fixed'` → `fajrTime`; `'auto'` → astronomical Fajr for `lat/lng` on that local date
+with `fajrMethod` (twilight angle, e.g. MWL 18°, Egypt 19.5°, Umm al-Qura 18.5°, ISNA 15°), rounded to the minute, plus `fajrOffsetMin`.
+Every window function uses the Fajr of the date it evaluates. Pure TS, no imports (Deno loads it directly).
+
 ## Streak (packages/core/src/streak.ts)
 Input: sorted confirmed + pending dates (and approved excuse dates later). Output: `{ current, longest, total, pendingCount }`.
 A day counts toward `current` if pending or confirmed. A missed day (in the child's primary mosque zone) breaks `current` only once

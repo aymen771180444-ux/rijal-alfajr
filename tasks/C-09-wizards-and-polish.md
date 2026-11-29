@@ -1,0 +1,56 @@
+# C-09: Step-by-step wizards and owner polish (both apps)
+Lane: C · Status: todo · Plan: v1.4 · Depends on: C-08 · Estimate: 1 session
+Agent / model / effort: ui-builder · opus · high
+
+## Goal
+Registering a child or a mosque feels effortless and fun: one question per screen, Fajr time proposed automatically, no technical words, plus the owner's polish items.
+
+## Context (self-contained)
+- Owner feedback after C-07 (2026-11-29), decisions D35–D38. The apps already use the shared UI kit `packages/ui` (Apple-style, Inter + IBM Plex Sans Arabic,
+  sheets, pickers, SVG flags). Keep that look. All text via i18n (ar/en/fr, Arabic first, RTL).
+- Family onboarding wizard (D37): one question per screen — 1) first name, 2) father's name, 3) age (big chips 4–15), 4) country (flag picker,
+  preselected from the phone locale), 5) done screen with celebration. Progress dots, back button, big "Next" at the bottom, auto-focus the input,
+  playful copy and a small friendly illustration/animation per step (SVG/CSS, no photos of children). Language choice is the very first screen.
+  "Add child" from the guardian area reuses the same wizard.
+- Mosque registration wizard (D35–D37): one step per screen — 1) country (flag picker), 2) province/state (list for every country, D38),
+  3) mosque name + city (two fields on the same screen; shown together as «name – city»), 4) type (jami / masjid / musalla as three big cards),
+  5) location on the map (pin; "use my location"), 6) Fajr confirmation: "Fajr today at your mosque is HH:mm — is that right?" → "Yes" or
+  "Enter the correct time" (wheel picker; the difference is saved as `fajr_offset_min`), using `fajrTimeOn` and `defaultMethodFor(country)` from core
+  (built in C-08). Time zone is never asked (D36): take it from the phone (`Intl.DateTimeFormat().resolvedOptions().timeZone`); show it only under
+  an "Advanced" row on the review screen. 7) review + submit. No "photo" or "WhatsApp" step in v0.1.
+- Pending screen: pressing "Check again" while still pending opens a friendly dialog: "Your request is being processed; the mosque account will open
+  as soon as possible." (D37).
+- Regions for every country (D38): generate `packages/core/src/data/regions/<CC>.json` for all ISO countries from Unicode CLDR subdivision names
+  (`cldr-json`, Unicode license) with `en`, `ar`, `fr` names where available (fallback en). Generate with a script in `scripts/` (committed), not by hand.
+  Store the English name in the database (unchanged); show the localized one.
+- Week strip (D38): Saturday → Friday in every language; weekday letters localized (ar: س ح ن ث ر خ ج).
+- Language control (D38): fixed order العربية · English · Français in both RTL and LTR (the Arabic segment must not jump sides), each with a small
+  letter badge (ع · EN · FR); no flags. Same control in both apps.
+- Pocket cards on A4 (D38): in the mosque app, a "Print cards" screen lets the imam select children (today's list / his registered children) and prints
+  an A4 sheet: 3 columns × N rows, each card QR `RAFC1|<childId>` (error correction H, ≥ 3 cm) + first name only, light cut marks; `@page { size: A4; margin: 10mm }`.
+  The family app's single-card print stays.
+- E2E rules (CONTRACTS): Supabase mocked with `page.route`; `E2E_APP=family|mosque npx playwright test`; screenshots ar/en/fr of every wizard step.
+
+## Files to touch
+`apps/family/src/**`, `apps/family/e2e/**`, `apps/mosque/src/**`, `apps/mosque/e2e/**`, `packages/ui/**`, `packages/core/src/data/regions/*.json`,
+`packages/core/src/i18n/*.json` (shared strings only), `scripts/gen-regions.mjs` (new). No changes to `supabase/` or core logic files.
+
+## Steps
+- [ ] 1. Language control fixed order + badges; week strip Saturday-first.
+- [ ] 2. Family onboarding wizard.
+- [ ] 3. Regions for all countries (script + JSON).
+- [ ] 4. Mosque registration wizard with Fajr confirmation; pending dialog.
+- [ ] 5. A4 cards sheet in the mosque app.
+- [ ] 6. E2E + screenshots for all wizard steps (ar/en/fr).
+
+## Done when (verifiable)
+- [ ] Each wizard shows exactly one question per screen (mosque name + city together) and can be completed with only taps on a phone-size screen.
+- [ ] Switching language never moves the Arabic segment; the week strip starts on Saturday.
+- [ ] A4 print preview shows 3 columns of cards with cut marks.
+- [ ] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages`, `npx playwright test` pass.
+
+## Owner notes
+(اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
+
+## Manager reply
+(The manager answers here, in Arabic, at the next session.)
