@@ -48,13 +48,21 @@ export function setLanguage(lang: Language) {
   void i18next.changeLanguage(lang);
 }
 
-export function initI18n() {
+/** Per-app strings, merged over the shared ones (app keys use a prefix: `family.*` or `mosque.*`). */
+export type AppResources = Record<Language, Record<string, string>>;
+
+export function initI18n(appResources?: AppResources) {
   const lang = loadSavedLanguage();
+  const merged = appResources
+    ? Object.fromEntries(
+        LANGUAGES.map((l) => [l, { translation: { ...resources[l].translation, ...appResources[l] } }]),
+      )
+    : resources;
   i18next.on('languageChanged', (l) => {
     if (isLanguage(l)) applyToDocument(l);
   });
   void i18next.use(initReactI18next).init({
-    resources,
+    resources: merged,
     lng: lang,
     fallbackLng: 'ar',
     interpolation: { escapeValue: false },

@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // The single .env (git-ignored) lives at the repo root.
+  envDir: '../..',
   plugins: [
     react(),
     VitePWA({

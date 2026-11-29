@@ -76,6 +76,13 @@ Family app keeps `Attendance` rows in Dexie with `status: 'pending'`. On reconne
 Response per row: `confirmed` | `rejected` (with reason). Reason `server_error` is transient: keep the row pending and retry; every other reason is final. Retry with backoff; never delete a pending row until the server answers.
 If last successful sync > 7 days: still store scans? **No** — show "connect to the internet" and do not accept new scans until synced.
 
+## App i18n and e2e (v0.1)
+Shared strings: `packages/core/src/i18n/*.json`. App strings: `apps/<app>/src/i18n/{ar,en,fr}.json`, keys prefixed `family.` / `mosque.`,
+passed to `initI18n(appResources)`. Each app reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` from the root `.env` (`envDir: '../..'`).
+E2E never writes to the real dev project: Supabase calls are mocked with `page.route`. Camera scans are simulated through
+`window.__rijalScan(text)`, which feeds the same handler as the camera (safe: the server still verifies every scan).
+`E2E_APP=family|mosque npx playwright test` builds and tests one app only.
+
 ## Database (Supabase) — minimum for v0.1
 Tables: `guardians`, `children`, `mosques`, `mosque_staff (mosque_id, user_id, role: 'imam'|'assistant')`, `mosque_secrets`, `attendance`.
 RLS on every table. Guardians see only their children. Staff see children who attended their mosque (first name, father's name, age, streak).
