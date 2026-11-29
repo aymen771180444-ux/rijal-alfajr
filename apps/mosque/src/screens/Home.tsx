@@ -159,7 +159,8 @@ export function Home({
   }, [handleScan]);
 
   const markManual = useCallback(
-    async (childId: string) => report(await staffMark({ mosqueId: mosque.id, source: 'manual', childId })),
+    async (childId: string) =>
+      report(await staffMark({ mosqueId: mosque.id, source: 'manual', childId })),
     [mosque.id, report],
   );
 
@@ -194,7 +195,12 @@ export function Home({
             <h2>{t('mosque.code.title')}</h2>
             <div className="qr-wrap">
               {payload && <QrSvg text={payload} ecc="M" testId="code-qr" className="qr" />}
-              <svg className="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <svg
+                className="ring"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
                 <rect
                   x="1.5"
                   y="1.5"
@@ -229,10 +235,20 @@ export function Home({
 
       {open && (
         <div className="actions">
-          <button type="button" className="btn-primary" data-testid="scan-btn" onClick={() => setSheet('scan')}>
+          <button
+            type="button"
+            className="btn-primary"
+            data-testid="scan-btn"
+            onClick={() => setSheet('scan')}
+          >
             📷 {t('mosque.scan.btn')}
           </button>
-          <button type="button" className="btn-secondary" data-testid="add-btn" onClick={() => setSheet('add')}>
+          <button
+            type="button"
+            className="btn-secondary"
+            data-testid="add-btn"
+            onClick={() => setSheet('add')}
+          >
             ➕ {t('mosque.add.btn')}
           </button>
         </div>
@@ -257,7 +273,8 @@ export function Home({
                     {r.firstName} {r.fatherName}
                   </strong>
                   <div className="muted">
-                    {t('mosque.today.age', { age: r.age })} · {timeInZone(Date.parse(r.scannedAt), mosque.timeZone)}
+                    {t('mosque.today.age', { age: r.age })} ·{' '}
+                    {timeInZone(Date.parse(r.scannedAt), mosque.timeZone)}
                   </div>
                 </div>
                 <div className="streak" title={t('mosque.today.streak')}>
@@ -270,12 +287,19 @@ export function Home({
       </section>
 
       {toast && (
-        <div className={`toast toast-${toast.kind}`} role="status" data-testid="toast" key={toast.n}>
+        <div
+          className={`toast toast-${toast.kind}`}
+          role="status"
+          data-testid="toast"
+          key={toast.n}
+        >
           {toast.text}
         </div>
       )}
 
-      {open && sheet === 'scan' && <ScanSheet onScan={(text) => void handleScan(text)} onClose={() => setSheet(null)} />}
+      {open && sheet === 'scan' && (
+        <ScanSheet onScan={(text) => void handleScan(text)} onClose={() => setSheet(null)} />
+      )}
       {open && sheet === 'add' && (
         <AddSheet
           userId={userId}

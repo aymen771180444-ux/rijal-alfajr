@@ -1,234 +1,234 @@
 [
- {
-  "en": "Adrar",
-  "ar": "أدرار"
- },
- {
-  "en": "Chlef",
-  "ar": "الشلف"
- },
- {
-  "en": "Laghouat",
-  "ar": "الأغواط"
- },
- {
-  "en": "Oum El Bouaghi",
-  "ar": "أم البواقي"
- },
- {
-  "en": "Batna",
-  "ar": "باتنة"
- },
- {
-  "en": "Béjaïa",
-  "ar": "بجاية"
- },
- {
-  "en": "Biskra",
-  "ar": "بسكرة"
- },
- {
-  "en": "Béchar",
-  "ar": "بشار"
- },
- {
-  "en": "Blida",
-  "ar": "البليدة"
- },
- {
-  "en": "Bouira",
-  "ar": "البويرة"
- },
- {
-  "en": "Tamanrasset",
-  "ar": "تمنراست"
- },
- {
-  "en": "Tébessa",
-  "ar": "تبسة"
- },
- {
-  "en": "Tlemcen",
-  "ar": "تلمسان"
- },
- {
-  "en": "Tiaret",
-  "ar": "تيارت"
- },
- {
-  "en": "Tizi Ouzou",
-  "ar": "تيزي وزو"
- },
- {
-  "en": "Algiers",
-  "ar": "الجزائر"
- },
- {
-  "en": "Djelfa",
-  "ar": "الجلفة"
- },
- {
-  "en": "Jijel",
-  "ar": "جيجل"
- },
- {
-  "en": "Sétif",
-  "ar": "سطيف"
- },
- {
-  "en": "Saïda",
-  "ar": "سعيدة"
- },
- {
-  "en": "Skikda",
-  "ar": "سكيكدة"
- },
- {
-  "en": "Sidi Bel Abbès",
-  "ar": "سيدي بلعباس"
- },
- {
-  "en": "Annaba",
-  "ar": "عنابة"
- },
- {
-  "en": "Guelma",
-  "ar": "قالمة"
- },
- {
-  "en": "Constantine",
-  "ar": "قسنطينة"
- },
- {
-  "en": "Médéa",
-  "ar": "المدية"
- },
- {
-  "en": "Mostaganem",
-  "ar": "مستغانم"
- },
- {
-  "en": "M'Sila",
-  "ar": "المسيلة"
- },
- {
-  "en": "Mascara",
-  "ar": "معسكر"
- },
- {
-  "en": "Ouargla",
-  "ar": "ورقلة"
- },
- {
-  "en": "Oran",
-  "ar": "وهران"
- },
- {
-  "en": "El Bayadh",
-  "ar": "البيض"
- },
- {
-  "en": "Illizi",
-  "ar": "إليزي"
- },
- {
-  "en": "Bordj Bou Arréridj",
-  "ar": "برج بوعريريج"
- },
- {
-  "en": "Boumerdès",
-  "ar": "بومرداس"
- },
- {
-  "en": "El Tarf",
-  "ar": "الطارف"
- },
- {
-  "en": "Tindouf",
-  "ar": "تندوف"
- },
- {
-  "en": "Tissemsilt",
-  "ar": "تيسمسيلت"
- },
- {
-  "en": "El Oued",
-  "ar": "الوادي"
- },
- {
-  "en": "Khenchela",
-  "ar": "خنشلة"
- },
- {
-  "en": "Souk Ahras",
-  "ar": "سوق أهراس"
- },
- {
-  "en": "Tipaza",
-  "ar": "تيبازة"
- },
- {
-  "en": "Mila",
-  "ar": "ميلة"
- },
- {
-  "en": "Aïn Defla",
-  "ar": "عين الدفلى"
- },
- {
-  "en": "Naâma",
-  "ar": "النعامة"
- },
- {
-  "en": "Aïn Témouchent",
-  "ar": "عين تموشنت"
- },
- {
-  "en": "Ghardaïa",
-  "ar": "غرداية"
- },
- {
-  "en": "Relizane",
-  "ar": "غليزان"
- },
- {
-  "en": "Timimoun",
-  "ar": "تيميمون"
- },
- {
-  "en": "Bordj Badji Mokhtar",
-  "ar": "برج باجي مختار"
- },
- {
-  "en": "Ouled Djellal",
-  "ar": "أولاد جلال"
- },
- {
-  "en": "Béni Abbès",
-  "ar": "بني عباس"
- },
- {
-  "en": "In Salah",
-  "ar": "عين صالح"
- },
- {
-  "en": "In Guezzam",
-  "ar": "عين قزام"
- },
- {
-  "en": "Touggourt",
-  "ar": "تقرت"
- },
- {
-  "en": "Djanet",
-  "ar": "جانت"
- },
- {
-  "en": "El M'Ghair",
-  "ar": "المغير"
- },
- {
-  "en": "El Meniaa",
-  "ar": "المنيعة"
- }
+  {
+    "en": "Adrar",
+    "ar": "أدرار"
+  },
+  {
+    "en": "Chlef",
+    "ar": "الشلف"
+  },
+  {
+    "en": "Laghouat",
+    "ar": "الأغواط"
+  },
+  {
+    "en": "Oum El Bouaghi",
+    "ar": "أم البواقي"
+  },
+  {
+    "en": "Batna",
+    "ar": "باتنة"
+  },
+  {
+    "en": "Béjaïa",
+    "ar": "بجاية"
+  },
+  {
+    "en": "Biskra",
+    "ar": "بسكرة"
+  },
+  {
+    "en": "Béchar",
+    "ar": "بشار"
+  },
+  {
+    "en": "Blida",
+    "ar": "البليدة"
+  },
+  {
+    "en": "Bouira",
+    "ar": "البويرة"
+  },
+  {
+    "en": "Tamanrasset",
+    "ar": "تمنراست"
+  },
+  {
+    "en": "Tébessa",
+    "ar": "تبسة"
+  },
+  {
+    "en": "Tlemcen",
+    "ar": "تلمسان"
+  },
+  {
+    "en": "Tiaret",
+    "ar": "تيارت"
+  },
+  {
+    "en": "Tizi Ouzou",
+    "ar": "تيزي وزو"
+  },
+  {
+    "en": "Algiers",
+    "ar": "الجزائر"
+  },
+  {
+    "en": "Djelfa",
+    "ar": "الجلفة"
+  },
+  {
+    "en": "Jijel",
+    "ar": "جيجل"
+  },
+  {
+    "en": "Sétif",
+    "ar": "سطيف"
+  },
+  {
+    "en": "Saïda",
+    "ar": "سعيدة"
+  },
+  {
+    "en": "Skikda",
+    "ar": "سكيكدة"
+  },
+  {
+    "en": "Sidi Bel Abbès",
+    "ar": "سيدي بلعباس"
+  },
+  {
+    "en": "Annaba",
+    "ar": "عنابة"
+  },
+  {
+    "en": "Guelma",
+    "ar": "قالمة"
+  },
+  {
+    "en": "Constantine",
+    "ar": "قسنطينة"
+  },
+  {
+    "en": "Médéa",
+    "ar": "المدية"
+  },
+  {
+    "en": "Mostaganem",
+    "ar": "مستغانم"
+  },
+  {
+    "en": "M'Sila",
+    "ar": "المسيلة"
+  },
+  {
+    "en": "Mascara",
+    "ar": "معسكر"
+  },
+  {
+    "en": "Ouargla",
+    "ar": "ورقلة"
+  },
+  {
+    "en": "Oran",
+    "ar": "وهران"
+  },
+  {
+    "en": "El Bayadh",
+    "ar": "البيض"
+  },
+  {
+    "en": "Illizi",
+    "ar": "إليزي"
+  },
+  {
+    "en": "Bordj Bou Arréridj",
+    "ar": "برج بوعريريج"
+  },
+  {
+    "en": "Boumerdès",
+    "ar": "بومرداس"
+  },
+  {
+    "en": "El Tarf",
+    "ar": "الطارف"
+  },
+  {
+    "en": "Tindouf",
+    "ar": "تندوف"
+  },
+  {
+    "en": "Tissemsilt",
+    "ar": "تيسمسيلت"
+  },
+  {
+    "en": "El Oued",
+    "ar": "الوادي"
+  },
+  {
+    "en": "Khenchela",
+    "ar": "خنشلة"
+  },
+  {
+    "en": "Souk Ahras",
+    "ar": "سوق أهراس"
+  },
+  {
+    "en": "Tipaza",
+    "ar": "تيبازة"
+  },
+  {
+    "en": "Mila",
+    "ar": "ميلة"
+  },
+  {
+    "en": "Aïn Defla",
+    "ar": "عين الدفلى"
+  },
+  {
+    "en": "Naâma",
+    "ar": "النعامة"
+  },
+  {
+    "en": "Aïn Témouchent",
+    "ar": "عين تموشنت"
+  },
+  {
+    "en": "Ghardaïa",
+    "ar": "غرداية"
+  },
+  {
+    "en": "Relizane",
+    "ar": "غليزان"
+  },
+  {
+    "en": "Timimoun",
+    "ar": "تيميمون"
+  },
+  {
+    "en": "Bordj Badji Mokhtar",
+    "ar": "برج باجي مختار"
+  },
+  {
+    "en": "Ouled Djellal",
+    "ar": "أولاد جلال"
+  },
+  {
+    "en": "Béni Abbès",
+    "ar": "بني عباس"
+  },
+  {
+    "en": "In Salah",
+    "ar": "عين صالح"
+  },
+  {
+    "en": "In Guezzam",
+    "ar": "عين قزام"
+  },
+  {
+    "en": "Touggourt",
+    "ar": "تقرت"
+  },
+  {
+    "en": "Djanet",
+    "ar": "جانت"
+  },
+  {
+    "en": "El M'Ghair",
+    "ar": "المغير"
+  },
+  {
+    "en": "El Meniaa",
+    "ar": "المنيعة"
+  }
 ]

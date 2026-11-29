@@ -21,9 +21,12 @@ export function MapPicker({ center, value, onChange }: Props) {
     const m = L.map(el.current, { zoomControl: true }).setView([center[0], center[1]], center[2]);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(m);
-    m.on('click', (e: L.LeafletMouseEvent) => onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
+    m.on('click', (e: L.LeafletMouseEvent) =>
+      onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng }),
+    );
     map.current = m;
     return () => {
       m.remove();
@@ -43,7 +46,12 @@ export function MapPicker({ center, value, onChange }: Props) {
     if (!m || !value) return;
     if (!marker.current) {
       marker.current = L.marker([value.lat, value.lng], {
-        icon: L.divIcon({ className: 'map-pin', html: '<span>📍</span>', iconSize: [32, 32], iconAnchor: [16, 30] }),
+        icon: L.divIcon({
+          className: 'map-pin',
+          html: '<span>📍</span>',
+          iconSize: [32, 32],
+          iconAnchor: [16, 30],
+        }),
       }).addTo(m);
     } else {
       marker.current.setLatLng([value.lat, value.lng]);

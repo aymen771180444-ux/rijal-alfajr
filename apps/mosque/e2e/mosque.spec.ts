@@ -1,5 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
-import { BEFORE_WINDOW, CHILD_ID, IN_WINDOW, mockSupabase, newState, setLang, type MockState } from './helpers';
+import {
+  BEFORE_WINDOW,
+  CHILD_ID,
+  IN_WINDOW,
+  mockSupabase,
+  newState,
+  setLang,
+  type MockState,
+} from './helpers';
 
 // Every test mocks all Supabase traffic: nothing here can write to the real project.
 test.use({ serviceWorkers: 'block' });
@@ -65,7 +73,11 @@ test('card scan: success, duplicate and the gentle outside_window message', asyn
 
   state.staffMark = () => ({
     status: 200,
-    body: { status: 'confirmed', duplicate: true, child: { firstName: 'Yusuf', fatherName: 'Ali', age: 9 } },
+    body: {
+      status: 'confirmed',
+      duplicate: true,
+      child: { firstName: 'Yusuf', fatherName: 'Ali', age: 9 },
+    },
   });
   await page.evaluate((id) => window.__rijalScan?.(`RAFC1|${id}`), CHILD_ID);
   await expect(page.getByTestId('toast')).toHaveText('Yusuf Ali is already counted today');
@@ -85,7 +97,13 @@ test('manual add finds "محمّد" when typing "محمد" and marks him present
   const state = newState({
     children: [
       { id: CHILD_ID, first_name: 'محمّد', father_name: 'علي', age: 9, country: 'DZ' },
-      { id: '44444444-4444-4444-8444-444444444444', first_name: 'أحمد', father_name: 'علي', age: 9, country: 'DZ' },
+      {
+        id: '44444444-4444-4444-8444-444444444444',
+        first_name: 'أحمد',
+        father_name: 'علي',
+        age: 9,
+        country: 'DZ',
+      },
     ],
   });
   await open(page, state, IN_WINDOW, 'ar');
@@ -103,7 +121,9 @@ test('manual add finds "محمّد" when typing "محمد" and marks him present
   expect(state.calls.staffMark[0]).toMatchObject({ source: 'manual', childId: CHILD_ID });
 });
 
-test('register a child without a phone: guardian row, child row, mark and printable card', async ({ page }) => {
+test('register a child without a phone: guardian row, child row, mark and printable card', async ({
+  page,
+}) => {
   const state = newState();
   await open(page, state, IN_WINDOW);
   await page.getByTestId('add-btn').click();
@@ -130,7 +150,10 @@ test('register a child without a phone: guardian row, child row, mark and printa
   expect(state.calls.staffMark[0]).toMatchObject({ source: 'manual', childId: child.id });
 
   await page.getByTestId('print-card-btn').click();
-  await expect(page.getByTestId('card-qr')).toHaveAttribute('data-payload', `RAFC1|${String(child.id)}`);
+  await expect(page.getByTestId('card-qr')).toHaveAttribute(
+    'data-payload',
+    `RAFC1|${String(child.id)}`,
+  );
   await expect(page.getByTestId('print-card')).toContainText('Omar');
   await expect(page.getByTestId('print-card')).not.toContainText('Khaled');
 });
@@ -159,7 +182,18 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
   await expect(page.getByTestId('pending-screen')).toBeVisible();
   const sent = state.calls.mosquesInsert[0]!;
   expect(Object.keys(sent).sort()).toEqual(
-    ['city', 'country', 'fajr_time', 'id', 'lat', 'lng', 'name', 'region', 'time_zone', 'type'].sort(),
+    [
+      'city',
+      'country',
+      'fajr_time',
+      'id',
+      'lat',
+      'lng',
+      'name',
+      'region',
+      'time_zone',
+      'type',
+    ].sort(),
   );
   expect(sent).toMatchObject({
     name: 'Masjid Al-Nour',
@@ -173,7 +207,8 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
 
 for (const lang of ['ar', 'en', 'fr'] as const) {
   test(`screenshots in ${lang}: code screen and countdown`, async ({ page }, info) => {
-    const shot = (name: string) => `apps/mosque/e2e/screenshots/${name}-${lang}-${info.project.name}.png`;
+    const shot = (name: string) =>
+      `apps/mosque/e2e/screenshots/${name}-${lang}-${info.project.name}.png`;
     await page.setViewportSize({ width: 430, height: 900 });
     await open(page, newState(), IN_WINDOW, lang);
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');

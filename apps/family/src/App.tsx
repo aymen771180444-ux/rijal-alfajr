@@ -1,27 +1,229 @@
-import { useTranslation } from 'react-i18next';
-import { LANGUAGES, setLanguage, type Language } from '@rijal/core';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { db, deleteAllLocalData, type ChildRow } from './lib/db';
+import { nowMs, refreshClock } from './lib/clock';
+import { childView, type ChildView } from './lib/stats';
+import { commitScan, prepareScan, type ReadyScan } from './lib/scan';
+import { ensureUserId, pushUnsyncedChildren, signOutLocal } from './lib/supabase';
+import {
+  AddChildScreen,
+  AlreadyScreen,
+  CardScreen,
+  DoneScreen,
+  GuardianScreen,
+  HomeScreen,
+  OutsideScreen,
+  ScanScreen,
+  WhoScreen,
+  type DoneItem,
+  type NewChild,
+} from './components/Screens';
 
-const LABELS: Record<Language, string> = { ar: 'العربية', en: 'English', fr: 'Français' };
+declare global {
+  interface Window {
+    /** Test hook: feeds the same handler as the camera. Safe: the server verifies every scan. */
+    __rijalScan?: (text: string) => void;
+  }
+}
+
+type Screen =
+  | { name: 'loading' }
+  | { name: 'home' }
+  | { name: 'add' }
+  | { name: 'guardian' }
+  | { name: 'card'; childId: string }
+  | { name: 'scan'; notice: 'invalid' | 'card' | null }
+  | { name: 'who'; scan: ReadyScan }
+  | { name: 'outside' }
+  | { name: 'done'; items: DoneItem[]; already: ChildRow[] }
+  | { name: 'already'; names: string[] };
 
 export function App() {
-  const { t, i18n } = useTranslation();
-  return (
-    <main className="home">
-      <h1 data-testid="app-name">{t('appName.family')}</h1>
-      <label className="lang">
-        <span>{t('language')}</span>
-        <select
-          data-testid="lang-switch"
-          value={i18n.language}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l} value={l}>
-              {LABELS[l]}
-            </option>
-          ))}
-        </select>
-      </label>
-    </main>
+  const [screen, setScreen] = useState<Screen>({ name: 'loading' });
+  const [kids, setKids] = useState<ChildRow[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [view, setView] = useState<ChildView | null>(null);
+
+  const kidsRef = useRef<ChildRow[]>([]);
+  kidsRef.current = kids;
+  const busy = useRef(false);
+
+  const reload = useCallback(async () => {
+    const rows = (await db.children.toArray()).sort((a, b) =>
+      a.firstName.localeCompare(b.firstName),
+    );
+    setKids(rows);
+    return rows;
+  }, []);
+
+  // Start-up: load children, sign in anonymously, sync the clock, retry unsynced children.
+  useEffect(() => {
+    void (async () => {
+      const rows = await reload();
+      setScreen(rows.length === 0 ? { name: 'add' } : { name: 'home' });
+    })();
+    const sync = () => {
+      void refreshClock();
+      void ensureUserId().then(() => pushUnsyncedChildren());
+    };
+    sync();
+    window.addEventListener('online', sync);
+    return () => window.removeEventListener('online', sync);
+  }, [reload]);
+
+  const selected = kids.find((k) => k.id === selectedId) ?? kids[0] ?? null;
+
+  // Streak view of the selected child, refreshed whenever we land on the home screen.
+  const onHome = screen.name === 'home';
+  useEffect(() => {
+    if (!selected || !onHome) return;
+    let live = true;
+    void childView(selected, nowMs()).then((v) => {
+      if (live) setView(v);
+    });
+    return () => {
+      live = false;
+    };
+  }, [selected, onHome]);
+
+  const finishScan = useCallback(
+    async (scan: ReadyScan, chosen: ChildRow[]) => {
+      const { added, already } = await commitScan(scan, chosen);
+      const rows = await reload();
+      if (added.length === 0) {
+        setScreen({ name: 'already', names: already.map((c) => c.firstName) });
+        return;
+      }
+      const items: DoneItem[] = [];
+      for (const c of added) {
+        const fresh = rows.find((r) => r.id === c.id) ?? c;
+        const v = await childView(fresh, nowMs());
+        items.push({ child: fresh, current: v.streak.current });
+      }
+      setSelectedId(added[0]!.id);
+      setScreen({ name: 'done', items, already });
+    },
+    [reload],
   );
+
+  // The one handler for every decoded QR text (camera and test hook).
+  const handleText = useCallback(
+    async (text: string) => {
+      if (busy.current || kidsRef.current.length === 0) return;
+      busy.current = true;
+      try {
+        const prep = await prepareScan(text);
+        if (prep.kind === 'invalid' || prep.kind === 'card') {
+          setScreen({ name: 'scan', notice: prep.kind });
+        } else if (prep.kind === 'outside') {
+          setScreen({ name: 'outside' });
+        } else if (kidsRef.current.length === 1) {
+          await finishScan(prep, kidsRef.current);
+        } else {
+          setScreen({ name: 'who', scan: prep });
+        }
+      } finally {
+        busy.current = false;
+      }
+    },
+    [finishScan],
+  );
+
+  useEffect(() => {
+    window.__rijalScan = (text: string) => void handleText(text);
+    return () => {
+      delete window.__rijalScan;
+    };
+  }, [handleText]);
+
+  async function addChild(c: NewChild) {
+    const row: ChildRow = {
+      id: crypto.randomUUID(),
+      ...c,
+      primaryMosqueId: null,
+      guardianId: '', // filled once the anonymous session exists (see pushUnsyncedChildren)
+      synced: false,
+    };
+    await db.children.add(row);
+    await reload();
+    setSelectedId(row.id);
+    setScreen({ name: 'home' });
+    void ensureUserId().then(() => pushUnsyncedChildren());
+  }
+
+  async function wipe() {
+    await deleteAllLocalData();
+    await signOutLocal();
+    setKids([]);
+    setSelectedId(null);
+    setView(null);
+    setScreen({ name: 'add' });
+  }
+
+  switch (screen.name) {
+    case 'loading':
+      return <main className="screen" />;
+    case 'add':
+      return (
+        <AddChildScreen
+          first={kids.length === 0}
+          onSave={(c) => void addChild(c)}
+          onCancel={() => setScreen({ name: 'guardian' })}
+        />
+      );
+    case 'guardian':
+      return (
+        <GuardianScreen
+          children={kids}
+          onAdd={() => setScreen({ name: 'add' })}
+          onCard={(id) => setScreen({ name: 'card', childId: id })}
+          onDelete={() => void wipe()}
+          onBack={() => setScreen({ name: 'home' })}
+        />
+      );
+    case 'card': {
+      const child = kids.find((k) => k.id === screen.childId);
+      if (!child) return null;
+      return <CardScreen child={child} onBack={() => setScreen({ name: 'guardian' })} />;
+    }
+    case 'scan':
+      return (
+        <ScanScreen
+          notice={screen.notice}
+          onText={(t) => void handleText(t)}
+          onBack={() => setScreen({ name: 'home' })}
+        />
+      );
+    case 'who':
+      return (
+        <WhoScreen
+          children={kids}
+          onConfirm={(chosen) => void finishScan(screen.scan, chosen)}
+          onBack={() => setScreen({ name: 'home' })}
+        />
+      );
+    case 'outside':
+      return <OutsideScreen onBack={() => setScreen({ name: 'home' })} />;
+    case 'done':
+      return (
+        <DoneScreen
+          items={screen.items}
+          already={screen.already}
+          onHome={() => setScreen({ name: 'home' })}
+        />
+      );
+    case 'already':
+      return <AlreadyScreen names={screen.names} onHome={() => setScreen({ name: 'home' })} />;
+    case 'home':
+      if (!selected) return null;
+      return (
+        <HomeScreen
+          children={kids}
+          selected={selected}
+          view={view}
+          onSelect={setSelectedId}
+          onScan={() => setScreen({ name: 'scan', notice: null })}
+          onGuardian={() => setScreen({ name: 'guardian' })}
+        />
+      );
+  }
 }

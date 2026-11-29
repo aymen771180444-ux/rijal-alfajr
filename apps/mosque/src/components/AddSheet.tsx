@@ -35,7 +35,10 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
   useEffect(load, []);
 
   const countries = useMemo(
-    () => [...COUNTRIES].sort((a, b) => countryName(a, i18n.language).localeCompare(countryName(b, i18n.language))),
+    () =>
+      [...COUNTRIES].sort((a, b) =>
+        countryName(a, i18n.language).localeCompare(countryName(b, i18n.language)),
+      ),
     [i18n.language],
   );
 
@@ -88,11 +91,19 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
         <div className="stack">
           <label className="field">
             <span>{t('mosque.add.first')}</span>
-            <input data-testid="find-first" value={first} onChange={(e) => setFirst(e.target.value)} />
+            <input
+              data-testid="find-first"
+              value={first}
+              onChange={(e) => setFirst(e.target.value)}
+            />
           </label>
           <label className="field">
             <span>{t('mosque.add.father')}</span>
-            <input data-testid="find-father" value={father} onChange={(e) => setFather(e.target.value)} />
+            <input
+              data-testid="find-father"
+              value={father}
+              onChange={(e) => setFather(e.target.value)}
+            />
           </label>
           <div className="two-col">
             <label className="field">
@@ -106,7 +117,11 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
             </label>
             <label className="field">
               <span>{t('mosque.add.country')}</span>
-              <select data-testid="find-country" value={country} onChange={(e) => setCountry(e.target.value)}>
+              <select
+                data-testid="find-country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+              >
                 <option value="">{t('mosque.add.anyCountry')}</option>
                 {countries.map((c) => (
                   <option key={c} value={c}>
@@ -146,7 +161,8 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
                       {c.firstName} {c.fatherName}
                     </strong>
                     <div className="muted">
-                      {t('mosque.today.age', { age: c.age })} · {countryName(c.country, i18n.language)}
+                      {t('mosque.today.age', { age: c.age })} ·{' '}
+                      {countryName(c.country, i18n.language)}
                     </div>
                   </div>
                   {marked.has(c.id) ? (
@@ -206,14 +222,19 @@ function NewChild({
   const [country, setCountry] = useState(defaultCountry);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [created, setCreated] = useState<{ id: string; firstName: string; fatherName: string } | null>(null);
+  const [created, setCreated] = useState<{
+    id: string;
+    firstName: string;
+    fatherName: string;
+  } | null>(null);
   const [marked, setMarked] = useState(false);
   const [printing, setPrinting] = useState(false);
 
   const submit = async () => {
     if (busy) return;
     const ageN = Number(age);
-    if (!first.trim() || !father.trim() || !country || age === '') return setError('mosque.add.needAll');
+    if (!first.trim() || !father.trim() || !country || age === '')
+      return setError('mosque.add.needAll');
     if (!Number.isInteger(ageN) || ageN < 3 || ageN > 18) return setError('mosque.add.ageRange');
     setError('');
     setBusy(true);
@@ -237,7 +258,9 @@ function NewChild({
         <div className="big-icon" aria-hidden="true">
           ✅
         </div>
-        <h3>{t('mosque.add.registered', { name: `${created.firstName} ${created.fatherName}` })}</h3>
+        <h3>
+          {t('mosque.add.registered', { name: `${created.firstName} ${created.fatherName}` })}
+        </h3>
         {marked ? (
           <span className="chip-ok">✓ {t('mosque.add.marked')}</span>
         ) : (
@@ -250,14 +273,23 @@ function NewChild({
             {t('mosque.add.markNow')}
           </button>
         )}
-        <button type="button" className="btn-secondary" data-testid="print-card-btn" onClick={() => setPrinting(true)}>
+        <button
+          type="button"
+          className="btn-secondary"
+          data-testid="print-card-btn"
+          onClick={() => setPrinting(true)}
+        >
           🖨️ {t('mosque.add.printCard')}
         </button>
         <button type="button" className="btn-ghost" onClick={onDone}>
           {t('mosque.done')}
         </button>
         {printing && (
-          <PrintCard childId={created.id} firstName={created.firstName} onClose={() => setPrinting(false)} />
+          <PrintCard
+            childId={created.id}
+            firstName={created.firstName}
+            onClose={() => setPrinting(false)}
+          />
         )}
       </div>
     );
@@ -275,11 +307,21 @@ function NewChild({
       <p className="muted">{t('mosque.add.newIntro')}</p>
       <label className="field">
         <span>{t('mosque.add.first')}</span>
-        <input data-testid="new-first" value={first} maxLength={50} onChange={(e) => setFirst(e.target.value)} />
+        <input
+          data-testid="new-first"
+          value={first}
+          maxLength={50}
+          onChange={(e) => setFirst(e.target.value)}
+        />
       </label>
       <label className="field">
         <span>{t('mosque.add.father')}</span>
-        <input data-testid="new-father" value={father} maxLength={50} onChange={(e) => setFather(e.target.value)} />
+        <input
+          data-testid="new-father"
+          value={father}
+          maxLength={50}
+          onChange={(e) => setFather(e.target.value)}
+        />
       </label>
       <div className="two-col">
         <label className="field">
@@ -293,7 +335,11 @@ function NewChild({
         </label>
         <label className="field">
           <span>{t('mosque.add.country')}</span>
-          <select data-testid="new-country" value={country} onChange={(e) => setCountry(e.target.value)}>
+          <select
+            data-testid="new-country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+          >
             {countries.map((c) => (
               <option key={c} value={c}>
                 {countryName(c, i18n.language)}

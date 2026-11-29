@@ -83,7 +83,13 @@ export function Sheet({
   }, [onClose]);
   return (
     <div className="sheet-backdrop">
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} data-testid={testId}>
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        data-testid={testId}
+      >
         <div className="sheet-head">
           <h2>{title}</h2>
           <button type="button" className="btn-ghost" onClick={onClose} data-testid="sheet-close">

@@ -31,12 +31,10 @@ export default defineConfig({
       use: { ...devices['Desktop Safari'], baseURL: 'http://localhost:4174' },
     },
   ].filter((p) => want(p.name.split('-')[0]!)),
-  webServer: (['family', 'mosque'] as const)
-    .filter(want)
-    .map((app) => ({
-      command: `npm run build -w apps/${app} && npm run preview -w apps/${app}`,
-      url: `http://localhost:${app === 'family' ? 4173 : 4174}`,
-      reuseExistingServer: true,
-      timeout: 120_000,
-    })),
+  webServer: (['family', 'mosque'] as const).filter(want).map((app) => ({
+    command: `npm run build -w apps/${app} && npm run preview -w apps/${app}`,
+    url: `http://localhost:${app === 'family' ? 4173 : 4174}`,
+    reuseExistingServer: true,
+    timeout: 120_000,
+  })),
 });

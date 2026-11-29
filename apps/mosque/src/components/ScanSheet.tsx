@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Sheet } from './ui';
 
 /** Camera scanner for pocket cards. Results go to `onScan`, the same handler as window.__rijalScan. */
-export function ScanSheet({ onScan, onClose }: { onScan: (text: string) => void; onClose: () => void }) {
+export function ScanSheet({
+  onScan,
+  onClose,
+}: {
+  onScan: (text: string) => void;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'starting' | 'running' | 'nocamera'>('starting');
@@ -28,7 +34,11 @@ export function ScanSheet({ onScan, onClose }: { onScan: (text: string) => void;
             last = { text: result.data, at: now };
             onScanRef.current(result.data);
           },
-          { returnDetailedScanResult: true, preferredCamera: 'environment', highlightScanRegion: true },
+          {
+            returnDetailedScanResult: true,
+            preferredCamera: 'environment',
+            highlightScanRegion: true,
+          },
         );
         scanner = s;
         await s.start();

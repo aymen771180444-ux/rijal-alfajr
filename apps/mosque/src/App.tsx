@@ -7,7 +7,14 @@ import { NeedSecret, Pending, Rejected } from './screens/Waiting';
 import { Home } from './screens/Home';
 import { ensureSession } from './lib/supabase';
 import { fetchClockOffset, fetchMyMosque, fetchSecret } from './lib/api';
-import { loadOffset, loadSecret, loadStoredMosque, storeMosque, storeOffset, storeSecret } from './lib/db';
+import {
+  loadOffset,
+  loadSecret,
+  loadStoredMosque,
+  storeMosque,
+  storeOffset,
+  storeSecret,
+} from './lib/db';
 
 type View =
   | { name: 'loading' }
@@ -122,7 +129,12 @@ export function App() {
         {view.name === 'error' && (
           <div className="screen center stack" data-testid="boot-error">
             <p className="muted">{t('mosque.boot.failed')}</p>
-            <button type="button" className="btn-primary" onClick={() => void resolve()} disabled={busy}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void resolve()}
+              disabled={busy}
+            >
               {t('mosque.retry')}
             </button>
           </div>

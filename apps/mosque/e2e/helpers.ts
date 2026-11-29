@@ -48,7 +48,13 @@ function b64url(s: string): string {
 }
 
 function fakeJwt(): string {
-  const payload = { sub: USER_ID, role: 'authenticated', aud: 'authenticated', exp: 4102444800, is_anonymous: true };
+  const payload = {
+    sub: USER_ID,
+    role: 'authenticated',
+    aud: 'authenticated',
+    exp: 4102444800,
+    is_anonymous: true,
+  };
   return `${b64url('{"alg":"HS256","typ":"JWT"}')}.${b64url(JSON.stringify(payload))}.sig`;
 }
 
@@ -82,7 +88,13 @@ export function newState(overrides: Partial<MockState> = {}): MockState {
         child: { firstName: 'Yusuf', fatherName: 'Ali', age: 9 },
       },
     }),
-    calls: { staffMark: [], mosquesInsert: [], childrenInsert: [], guardiansInsert: 0, outbound: [] },
+    calls: {
+      staffMark: [],
+      mosquesInsert: [],
+      childrenInsert: [],
+      guardiansInsert: 0,
+      outbound: [],
+    },
     ...overrides,
   };
 }
@@ -146,7 +158,8 @@ export async function mockSupabase(page: Page, state: MockState): Promise<void> 
     const method = req.method();
     state.calls.outbound.push(`${method} /rest/v1/${path}`);
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-    const body = (): Record<string, unknown> => JSON.parse(req.postData() ?? '{}') as Record<string, unknown>;
+    const body = (): Record<string, unknown> =>
+      JSON.parse(req.postData() ?? '{}') as Record<string, unknown>;
 
     if (path === 'mosque_staff' && method === 'GET') {
       return json(route, 200, state.mosque ? [{ role: 'imam', mosques: state.mosque }] : []);

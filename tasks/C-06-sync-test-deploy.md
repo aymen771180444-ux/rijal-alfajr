@@ -13,6 +13,9 @@ Pending days reliably reach the server, the whole demo survives an independent t
   daily reminder banner.
 - Service worker update must not lose pending rows (prompt to reload; never clear IndexedDB).
 - Deploy: two Vercel projects (family, mosque) from the GitHub repo; env vars set in Vercel by the owner (names from `.env.example`).
+- Carried over from C-04/C-05 (manager, 2026-11-29): dedupe the two i18next copies in node_modules (core declares ^25, react-i18next pulled 27);
+  split the large bundles (family ~693 kB, mosque ~832 kB: lazy-load Leaflet + register screen, qr-scanner already split);
+  family `lastSyncAt` meta key is ready but unused; children with `synced:false` already retry on start/online.
 - Tester checks every row of the blind-spot table: wrong clock, Safari 7-day eviction prompt, double scan, failed sync, update with pending days,
   DST/day boundary, denied camera, folded card, Arabic names, RTL, siblings.
 

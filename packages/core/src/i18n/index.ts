@@ -55,7 +55,10 @@ export function initI18n(appResources?: AppResources) {
   const lang = loadSavedLanguage();
   const merged = appResources
     ? Object.fromEntries(
-        LANGUAGES.map((l) => [l, { translation: { ...resources[l].translation, ...appResources[l] } }]),
+        LANGUAGES.map((l) => [
+          l,
+          { translation: { ...resources[l].translation, ...appResources[l] } },
+        ]),
       )
     : resources;
   i18next.on('languageChanged', (l) => {

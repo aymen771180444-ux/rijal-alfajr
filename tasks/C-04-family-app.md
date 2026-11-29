@@ -1,5 +1,5 @@
 # C-04: Family app screens
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
 Agent / model / effort: ui-builder · sonnet · medium
 
 ## Goal
@@ -23,18 +23,27 @@ A child (with his guardian) can register, print his pocket card, scan the mosque
 `apps/family/src/**`, `apps/family/e2e/**`, new keys in `packages/core/src/i18n/*.json`.
 
 ## Steps
-- [ ] 1. Onboarding + add child.
-- [ ] 2. Child home with streak from `computeStreak`.
-- [ ] 3. Scanner + sibling chooser + celebration + pending storage.
-- [ ] 4. Pocket card print view.
-- [ ] 5. Camera-denied and iOS-install helpers.
-- [ ] 6. Playwright: full flow with a fake camera feed; screenshots in ar/en/fr.
+- [x] 1. Onboarding + add child.
+- [x] 2. Child home with streak from `computeStreak`.
+- [x] 3. Scanner + sibling chooser + celebration + pending storage.
+- [x] 4. Pocket card print view.
+- [x] 5. Camera-denied and iOS-install helpers.
+- [x] 6. Playwright: full flow with a fake camera feed; screenshots in ar/en/fr.
 
 ## Done when (verifiable)
-- [ ] Playwright flow passes on Chromium and WebKit.
-- [ ] Screenshots show correct RTL in Arabic.
-- [ ] Scanning works with no network (pending shown).
+- [x] Playwright flow passes on Chromium and WebKit (manager re-run: 28/28 family, 50/50 both apps).
+- [x] Screenshots show correct RTL in Arabic (`apps/family/e2e/screenshots/`; manager checked).
+- [x] Scanning works with no network (pending shown) — e2e with `setOffline(true)`.
 
 ## Owner notes
 
 ## Manager reply
+(2026-11-29) What changed: `apps/family/src/{App.tsx,styles.css,i18n/*,lib/*,components/*}`, `apps/family/e2e/{helpers,family.spec,screenshots.spec}.ts`.
+Manager fixes: Arabic plural forms for the streak text (i18next `_zero/_one/_two/_few/_many/_other`: «يوم واحد / يومان / 3 أيام / 11 يوماً / 100 يوم»), en/fr singular; Prettier on all files.
+Agent notes: a local `useTranslation` (useSyncExternalStore) replaces react-i18next's hook to fix a WebKit race; two i18next copies in node_modules (dedupe in C-06);
+primary mosque = mosque of the first scan; "delete local data" signs out locally (server rows stay under the old anonymous account); attendance sync and the 7-day rule are C-06.
+
+أنجز المساعد تطبيق العائلة، وتحققت بنفسي: البناء سليم، وlint نظيف، و28 اختباراً من 28 ناجحة، ومع تطبيق المسجد 50 من 50.
+رأيت الصور بالعربية: الشعلة الكبيرة 🔥 والرقم بداخلها، وزر «امسح» كبير في الأسفل، والأيام بانتظار التأكيد عليها سحابة صغيرة، والاتجاه صحيح من اليمين لليسار.
+أصلحت بنفسي خطأً لغوياً: كان التطبيق يكتب «1 أيام متتالية»، وصار يكتب العدد بصيغته الصحيحة: يوم واحد، يومان، 3 أيام، 11 يوماً، 100 يوم.
+الأيام تبقى «بانتظار التأكيد» على الهاتف حتى نبني الإرسال إلى الخادم في C-06، وبعدها تجرّبه على هاتفك. الحالة: review.

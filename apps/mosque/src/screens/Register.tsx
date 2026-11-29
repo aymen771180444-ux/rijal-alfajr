@@ -2,7 +2,14 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseFajrTime, type Mosque } from '@rijal/core';
 import { MapPicker } from '../components/MapPicker';
-import { COUNTRIES, countryName, deviceTimeZone, mapCenterFor, timeZoneList, useRegions } from '../lib/geo';
+import {
+  COUNTRIES,
+  countryName,
+  deviceTimeZone,
+  mapCenterFor,
+  timeZoneList,
+  useRegions,
+} from '../lib/geo';
 import { insertMosque } from '../lib/api';
 
 const TYPES: Mosque['type'][] = ['jami', 'masjid', 'musalla'];
@@ -23,7 +30,8 @@ export function Register({ onSent }: { onSent: () => void }) {
 
   const regions = useRegions(country);
   const countries = useMemo(
-    () => [...COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang)),
+    () =>
+      [...COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang)),
     [lang],
   );
   const zones = useMemo(() => timeZoneList(deviceTimeZone()), []);
@@ -39,7 +47,8 @@ export function Register({ onSent }: { onSent: () => void }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!country || !region.trim() || !name.trim() || !city.trim()) return setError('mosque.reg.err.fields');
+    if (!country || !region.trim() || !name.trim() || !city.trim())
+      return setError('mosque.reg.err.fields');
     if (!pin) return setError('mosque.reg.err.pin');
     if (parseFajrTime(fajr) === null) return setError('mosque.reg.err.fajr');
     setError('');
@@ -94,7 +103,11 @@ export function Register({ onSent }: { onSent: () => void }) {
         <label className="field">
           <span>{regions ? t('mosque.reg.region') : t('mosque.reg.regionFree')}</span>
           {regions ? (
-            <select data-testid="reg-region" value={region} onChange={(e) => setRegion(e.target.value)}>
+            <select
+              data-testid="reg-region"
+              value={region}
+              onChange={(e) => setRegion(e.target.value)}
+            >
               <option value="">{t('mosque.reg.regionPick')}</option>
               {regions.map((r) => (
                 <option key={r.en} value={r.en}>
@@ -116,11 +129,21 @@ export function Register({ onSent }: { onSent: () => void }) {
 
       <label className="field">
         <span>{t('mosque.reg.name')}</span>
-        <input data-testid="reg-name" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+        <input
+          data-testid="reg-name"
+          value={name}
+          maxLength={120}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       <label className="field">
         <span>{t('mosque.reg.city')}</span>
-        <input data-testid="reg-city" value={city} maxLength={80} onChange={(e) => setCity(e.target.value)} />
+        <input
+          data-testid="reg-city"
+          value={city}
+          maxLength={80}
+          onChange={(e) => setCity(e.target.value)}
+        />
       </label>
 
       <fieldset className="field">
@@ -157,7 +180,12 @@ export function Register({ onSent }: { onSent: () => void }) {
 
       <label className="field">
         <span>{t('mosque.reg.fajr')}</span>
-        <input data-testid="reg-fajr" type="time" value={fajr} onChange={(e) => setFajr(e.target.value)} />
+        <input
+          data-testid="reg-fajr"
+          type="time"
+          value={fajr}
+          onChange={(e) => setFajr(e.target.value)}
+        />
         <small className="muted">{t('mosque.reg.fajrHint')}</small>
       </label>
 

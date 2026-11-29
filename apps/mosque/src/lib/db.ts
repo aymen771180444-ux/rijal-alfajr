@@ -65,6 +65,10 @@ export async function loadTodayCache(mosqueId: string, date: string): Promise<To
   const rec = await db.today.get('list');
   return rec && rec.mosqueId === mosqueId && rec.date === date ? rec.rows : null;
 }
-export async function storeTodayCache(mosqueId: string, date: string, rows: TodayRow[]): Promise<void> {
+export async function storeTodayCache(
+  mosqueId: string,
+  date: string,
+  rows: TodayRow[],
+): Promise<void> {
   await db.today.put({ key: 'list', mosqueId, date, rows });
 }

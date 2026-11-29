@@ -122,7 +122,13 @@ export async function fetchToday(mosqueId: string, date: string): Promise<TodayR
   for (const r of (data ?? []) as unknown as AttendanceJoin[]) {
     const c = Array.isArray(r.children) ? r.children[0] : r.children;
     if (!c) continue;
-    rows.push({ id: r.id, scannedAt: r.scanned_at, firstName: c.first_name, fatherName: c.father_name, age: c.age });
+    rows.push({
+      id: r.id,
+      scannedAt: r.scanned_at,
+      firstName: c.first_name,
+      fatherName: c.father_name,
+      age: c.age,
+    });
   }
   return rows;
 }
@@ -174,7 +180,8 @@ export async function registerChildWithoutPhone(
   return id;
 }
 
-export type MarkResult = { ok: true; duplicate: boolean; name: string } | { ok: false; reason: string };
+export type MarkResult =
+  { ok: true; duplicate: boolean; name: string } | { ok: false; reason: string };
 
 /** Calls the staff-mark Edge Function with the user JWT. Network failures become reason 'network'. */
 export async function staffMark(body: {
@@ -207,7 +214,12 @@ export async function staffMark(body: {
       const name = [c?.firstName, c?.fatherName].filter(Boolean).join(' ');
       return { ok: true, duplicate: json.duplicate === true, name };
     }
-    const reason = typeof json.reason === 'string' ? json.reason : res.status >= 500 ? 'server_error' : 'generic';
+    const reason =
+      typeof json.reason === 'string'
+        ? json.reason
+        : res.status >= 500
+          ? 'server_error'
+          : 'generic';
     return { ok: false, reason };
   } catch {
     return { ok: false, reason: 'network' };

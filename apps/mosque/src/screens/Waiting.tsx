@@ -9,7 +9,13 @@ export function Pending({ onCheck, busy }: { onCheck: () => void; busy: boolean 
       </div>
       <h2>{t('mosque.pending.title')}</h2>
       <p className="muted">{t('mosque.pending.body')}</p>
-      <button type="button" className="btn-primary" onClick={onCheck} disabled={busy} data-testid="pending-check">
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={onCheck}
+        disabled={busy}
+        data-testid="pending-check"
+      >
         {t('mosque.pending.check')}
       </button>
     </div>

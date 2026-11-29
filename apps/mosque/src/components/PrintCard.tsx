@@ -4,7 +4,15 @@ import { encodeCardQR } from '@rijal/core';
 import { QrSvg } from './ui';
 
 /** Printable pocket card: `RAFC1|<childId>`, error correction H, 4 cm wide, first name only. */
-export function PrintCard({ childId, firstName, onClose }: { childId: string; firstName: string; onClose: () => void }) {
+export function PrintCard({
+  childId,
+  firstName,
+  onClose,
+}: {
+  childId: string;
+  firstName: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return createPortal(
     <div className="print-layer" data-testid="print-card">
@@ -16,7 +24,12 @@ export function PrintCard({ childId, firstName, onClose }: { childId: string; fi
           <div className="card-name">{firstName}</div>
         </div>
         <div className="row-between no-print">
-          <button type="button" className="btn-primary" onClick={() => window.print()} data-testid="print-btn">
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => window.print()}
+            data-testid="print-btn"
+          >
             {t('mosque.print.btn')}
           </button>
           <button type="button" className="btn-ghost" onClick={onClose} data-testid="print-close">
