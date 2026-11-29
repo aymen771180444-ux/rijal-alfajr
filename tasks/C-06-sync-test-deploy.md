@@ -16,6 +16,8 @@ Pending days reliably reach the server, the whole demo survives an independent t
 - Carried over from C-04/C-05 (manager, 2026-11-29): dedupe the two i18next copies in node_modules (core declares ^25, react-i18next pulled 27);
   split the large bundles (family ~693 kB, mosque ~832 kB: lazy-load Leaflet + register screen, qr-scanner already split);
   family `lastSyncAt` meta key is ready but unused; children with `synced:false` already retry on start/online.
+- From C-08 (manager): the family app must refresh cached mosques (time zone, Fajr mode/method/offset) on start/online, not only on first scan.
+  Dev has ~35 anonymous users from local testing (every fresh browser signs in); consider an automatic cleanup of empty anonymous accounts later.
 - Tester checks every row of the blind-spot table: wrong clock, Safari 7-day eviction prompt, double scan, failed sync, update with pending days,
   DST/day boundary, denied camera, folded card, Arabic names, RTL, siblings.
 

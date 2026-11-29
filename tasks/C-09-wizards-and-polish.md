@@ -18,6 +18,9 @@ Registering a child or a mosque feels effortless and fun: one question per scree
   "Enter the correct time" (wheel picker; the difference is saved as `fajr_offset_min`), using `fajrTimeOn` and `defaultMethodFor(country)` from core
   (built in C-08). Time zone is never asked (D36): take it from the phone (`Intl.DateTimeFormat().resolvedOptions().timeZone`); show it only under
   an "Advanced" row on the review screen. 7) review + submit. No "photo" or "WhatsApp" step in v0.1.
+- From C-08: core exports `fajrTimeOn(localDate, cfg)`, `defaultMethodFor(country)`, `fajrOffsetFor(confirmedTime, localDate, cfg)`; the mosque
+  `insertMosque` already fills `fajr_mode/fajr_method/fajr_offset_min` via `withDailyFajr()`. The mosque Home screen must show today's Fajr with
+  `fajrTimeOn(today, mosque)` (not the stored `fajrTime`).
 - Pending screen: pressing "Check again" while still pending opens a friendly dialog: "Your request is being processed; the mosque account will open
   as soon as possible." (D37).
 - Regions for every country (D38): generate `packages/core/src/data/regions/<CC>.json` for all ISO countries from Unicode CLDR subdivision names
