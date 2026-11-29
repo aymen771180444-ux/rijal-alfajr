@@ -1,5 +1,5 @@
 # C-05: Mosque app screens
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
 Agent / model / effort: ui-builder · sonnet · medium
 
 ## Goal
@@ -23,16 +23,24 @@ An imam can register his mosque, show the rotating code at Fajr, and see who att
 `apps/mosque/src/**`, `apps/mosque/e2e/**`, new keys in `packages/core/src/i18n/*.json`, `packages/core/src/data/regions/*.json`.
 
 ## Steps
-- [ ] 1. Registration flow with dropdowns and map pin.
-- [ ] 2. Code screen with countdown and wake lock.
-- [ ] 3. Today list, card scan, manual search/add.
-- [ ] 4. Playwright with a mocked clock: before window → countdown; inside → code changes every 30 s.
+- [x] 1. Registration flow with dropdowns and map pin.
+- [x] 2. Code screen with countdown and wake lock.
+- [x] 3. Today list, card scan, manual search/add.
+- [x] 4. Playwright with a mocked clock: before window → countdown; inside → code changes every 30 s.
 
 ## Done when (verifiable)
-- [ ] Playwright passes on Chromium and WebKit, including the mocked-clock test.
-- [ ] Code works with the network off.
-- [ ] Screenshots correct in ar/en/fr.
+- [x] Playwright passes on Chromium and WebKit, including the mocked-clock test (manager re-run: 22/22).
+- [x] Code works with the network off (e2e with `setOffline(true)`).
+- [x] Screenshots correct in ar/en/fr (`apps/mosque/e2e/screenshots/`; manager checked Arabic RTL).
 
 ## Owner notes
 
 ## Manager reply
+(2026-11-29) What changed: `apps/mosque/src/{App.tsx,styles.css,i18n/*,lib/*,components/*,screens/*}`, `apps/mosque/e2e/*` (smoke now mocked), `packages/core/src/data/regions/*.json` (23 countries).
+Not built in v0.1: mosque photo and imam WhatsApp (no columns yet; shown as "coming soon"); streak column in the today list shows "—" (needs a server view later); region stored in English. Main bundle 832 kB (250 kB gzip) — split later in C-06.
+Manager checks on dev (rolled back): registering a mosque sets `created_by` = caller, status `pending`, creator becomes imam, no secret until approval; the `attendance → children` embed resolves (single FK).
+
+أنجز المساعد تطبيق المسجد، وتحققت بنفسي: البناء سليم، وlint نظيف، و22 اختباراً من 22 ناجحة على متصفحي Chrome وSafari. رأيت الصور بالعربية: الاتجاه من اليمين لليسار صحيح، والرمز يظهر داخل النافذة فقط، وخارجها عدّاد تنازلي دون أزرار.
+تحققت أيضاً على قاعدة البيانات الحقيقية (بتجربة أُلغيت بعدها): تسجيل مسجد يجعل صاحبه إماماً، ويبقى «بانتظار الموافقة»، ولا يُنشأ الرمز السري إلا بعد الموافقة.
+لم يُبنَ بعد: صورة المسجد ورقم واتساب الإمام (لا مكان لهما في قاعدة البيانات الآن)، وعمود المواظبة في قائمة اليوم يظهر «—» مؤقتاً.
+التجربة على هاتفك ستكون بعد C-06 (رفع التطبيق على رابط). الحالة: review.

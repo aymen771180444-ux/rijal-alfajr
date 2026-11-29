@@ -1,43 +1,445 @@
 :root {
   --night: #0b1d3a;
+  --night-2: #1f3a68;
   --dawn: #f2c14e;
+  --card: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.16);
+  --muted: rgba(255, 255, 255, 0.72);
+  --ok: #4cc38a;
+  --warn: #ffb84d;
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', system-ui,
+    -apple-system, BlinkMacSystemFont, 'SF Arabic', 'Segoe UI', Roboto, 'Noto Sans Arabic', system-ui,
     sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--night), #1f3a68);
+  background: linear-gradient(180deg, var(--night), var(--night-2)) fixed;
   color: #fff;
+  font-size: 17px;
+  line-height: 1.45;
 }
 
-.home {
-  min-height: 100vh;
+.app {
+  max-inline-size: 560px;
+  margin-inline: auto;
+  padding-block-start: env(safe-area-inset-top);
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: 16px;
+}
+
+.topbar {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 56px;
 }
 
 h1 {
   color: var(--dawn);
-  font-size: 2.2rem;
+  font-size: 1.1rem;
+  margin: 0;
+}
+h2 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+h3 {
+  font-size: 1.1rem;
   margin: 0;
 }
 
-.lang {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.lang-select,
+.field input,
+.field select {
+  font: inherit;
+  font-size: 16px;
+  min-block-size: 48px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background-color: #fff;
+  color: var(--night);
+  color-scheme: light;
+  inline-size: 100%;
+}
+.lang-select {
+  inline-size: auto;
+  min-block-size: 44px;
 }
 
-.lang select {
-  font: inherit;
-  padding: 8px 12px;
-  border-radius: 12px;
+.screen {
+  padding-block: 12px 40px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.center {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  min-block-size: 60vh;
+}
+.center-text {
+  text-align: center;
+}
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+.soon {
+  font-size: 0.9rem;
+}
+.big-icon {
+  font-size: 3.2rem;
+}
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.field > span,
+.field > legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.seg button {
+  min-block-size: 48px;
+  border-radius: 14px;
+  border: 0;
+  padding-inline: 18px;
+  font-weight: 700;
+}
+.btn-primary {
+  background: var(--dawn);
+  color: var(--night);
+}
+.btn-secondary {
+  background: var(--card);
+  color: #fff;
+  border: 1px solid var(--line);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--dawn);
+}
+.btn-primary.small {
+  min-block-size: 48px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.seg {
+  display: flex;
+  gap: 6px;
+  background: var(--card);
+  padding: 4px;
+  border-radius: 16px;
+}
+.seg button {
+  flex: 1;
+  background: transparent;
+  color: #fff;
+  padding-inline: 6px;
+}
+.seg .seg-on {
+  background: var(--dawn);
+  color: var(--night);
+}
+
+.error {
+  color: #ffb4a8;
+  margin: 0;
+}
+
+.map {
+  block-size: 260px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #cfd8e3;
+}
+.map-pin {
+  background: none;
+  border: 0;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.mosque-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.code-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.qr-wrap {
+  position: relative;
+  inline-size: min(78vw, 360px);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+}
+.qr {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.ring rect {
+  transition: stroke-dashoffset 0.5s linear;
+}
+.countdown {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--dawn);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.chip,
+.chip-ok,
+.chip-warn {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.chip {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.chip-ok {
+  background: rgba(76, 195, 138, 0.2);
+  color: var(--ok);
+}
+.chip-warn {
+  background: rgba(255, 184, 77, 0.18);
+  color: var(--warn);
+}
+
+.today {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  min-block-size: 56px;
+}
+.streak {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.toast {
+  position: fixed;
+  inset-inline: 16px;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom));
+  max-inline-size: 528px;
+  margin-inline: auto;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-weight: 700;
+  text-align: center;
+  z-index: 50;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.toast-ok {
+  background: var(--ok);
+  color: #06281a;
+}
+.toast-warn {
+  background: var(--warn);
+  color: #3a2300;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 10, 24, 0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+.sheet {
+  background: var(--night);
+  border: 1px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  inline-size: 100%;
+  max-inline-size: 560px;
+  max-block-size: 92vh;
+  overflow-y: auto;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.scan-box {
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 1;
+}
+.scan-box video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Printable pocket card */
+.print-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--night);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.print-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  text-align: center;
+  inline-size: 100%;
+  max-inline-size: 420px;
+}
+.card-print {
+  background: #fff;
+  color: #0b1d3a;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.card-qr {
+  inline-size: 4cm;
+  block-size: 4cm;
+  display: block;
+}
+.card-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.print-panel .row-between {
+  inline-size: 100%;
+}
+
+@media print {
+  #root {
+    display: none;
+  }
+  body {
+    background: #fff;
+  }
+  .print-layer {
+    position: static;
+    background: #fff;
+    padding: 0;
+    display: block;
+  }
+  .print-panel {
+    max-inline-size: none;
+    align-items: flex-start;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .card-print {
+    border: 1px dashed #000;
+    border-radius: 0;
+  }
+}
+
+.leaflet-container {
+  font-family: inherit;
 }
