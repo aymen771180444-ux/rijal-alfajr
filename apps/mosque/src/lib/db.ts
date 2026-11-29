@@ -3,6 +3,8 @@ import type { Mosque } from '@rijal/core';
 
 export interface TodayRow {
   id: string;
+  /** Missing in lists cached before C-09. */
+  childId?: string;
   scannedAt: string;
   firstName: string;
   fatherName: string;

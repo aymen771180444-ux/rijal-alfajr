@@ -11,5 +11,10 @@
   "ui.hours": "الساعات",
   "ui.minutes": "الدقائق",
   "ui.country": "البلد",
-  "ui.countryPick": "اختر البلد"
+  "ui.countryPick": "اختر البلد",
+  "ui.next": "التالي",
+  "ui.back": "رجوع",
+  "ui.stepOf": "الخطوة {{step}} من {{total}}",
+  "ui.edit": "تعديل",
+  "ui.change": "تغيير"
 }

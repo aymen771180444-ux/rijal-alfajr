@@ -443,3 +443,309 @@
     box-shadow: none;
   }
 }
+
+/* ---- registration wizard (D35-D37) -------------------------------------------------------- */
+.reg-wiz {
+  --wiz-chrome: calc(56px + var(--safe-top) + var(--safe-bottom));
+}
+.flag-hero {
+  display: grid;
+  place-items: center;
+  inline-size: 176px;
+  block-size: 132px;
+}
+.flag-hero .ui-flag {
+  inline-size: 126px;
+  block-size: 84px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.4),
+    0 0 70px rgba(242, 193, 78, 0.25);
+  animation: ui-wiz-pop 520ms var(--ease-out) both;
+}
+/* The region list sits on the page, not in a sheet: a plain search field above it. */
+.reg-region .ui-picker-search {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.reg-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.reg-label {
+  padding-inline: 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--label-2);
+}
+.reg-label:not(:first-child) {
+  margin-block-start: 8px;
+}
+.reg-fields .ui-big-input {
+  font-size: 22px;
+  line-height: 28px;
+  padding-block: 14px;
+}
+.reg-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--gold-tint);
+  color: var(--gold);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+  text-align: center;
+}
+.reg-preview.empty {
+  background: var(--fill-2);
+  color: var(--label-3);
+  font-weight: 500;
+}
+.reg-preview svg {
+  flex: none;
+}
+.fajr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 16px 20px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(80% 90% at 50% 120%, rgba(242, 154, 46, 0.28), transparent 70%), var(--surface);
+  border-color: rgba(242, 193, 78, 0.35);
+}
+.fajr-label {
+  color: var(--label-2);
+}
+.fajr-time {
+  font-size: 64px;
+  line-height: 72px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(242, 193, 78, 0.35);
+}
+.fajr-wheel {
+  padding: 8px 12px 0;
+  border-radius: var(--radius-l);
+}
+.fajr-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--label-2);
+  text-align: center;
+}
+.fajr-note svg {
+  flex: none;
+  color: var(--gold);
+  margin-block-start: 2px;
+}
+
+/* ---- home: «name – city» and today's Fajr ------------------------------------------------- */
+.mosque-city {
+  color: var(--label-2);
+  font-weight: 600;
+}
+.fajr-chip {
+  color: var(--gold);
+  font-weight: 600;
+}
+.pending-mosque {
+  min-block-size: 32px;
+  padding-inline: 14px;
+  font-size: 15px;
+  white-space: normal;
+}
+.pending-note .hero-icon {
+  inline-size: 72px;
+  block-size: 72px;
+}
+
+/* ---- print cards (A4, D38) ---------------------------------------------------------------- */
+.cards-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: var(--night);
+  animation: ui-fade-in 220ms var(--ease) both;
+}
+.cards-scroll {
+  block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-inline-size: 600px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.cards-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 56px;
+  padding-block-start: var(--safe-top);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  background: rgba(11, 29, 58, 0.86);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.cards-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-block: 8px 24px;
+}
+.cards-body > .ui-group + .ui-group {
+  margin-block-start: 0;
+}
+.cards-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.cards-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cards-all {
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  min-block-size: 32px;
+  padding-inline: 4px;
+}
+.cards-dock {
+  position: sticky;
+  inset-block-end: 0;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 14px var(--gutter) calc(var(--safe-bottom) + 16px);
+  background: linear-gradient(to bottom, rgba(11, 29, 58, 0), rgba(11, 29, 58, 0.94) 30%);
+}
+.a4-preview {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+}
+.a4-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  inline-size: 210mm;
+}
+.a4-page {
+  inline-size: 210mm;
+  block-size: 297mm;
+  padding: 10mm;
+  background: #fff;
+  color: #0b1d3a;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.a4-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 55mm;
+  border-block-start: 0.3mm dashed #b9c2d0;
+  border-inline-start: 0.3mm dashed #b9c2d0;
+}
+.a4-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5mm;
+  border-block-end: 0.3mm dashed #b9c2d0;
+  border-inline-end: 0.3mm dashed #b9c2d0;
+  break-inside: avoid;
+}
+.a4-brand {
+  font-size: 7.5pt;
+  line-height: 1;
+  font-weight: 600;
+  color: #a77b12;
+}
+.a4-qr {
+  display: block;
+  inline-size: 35mm;
+  block-size: 35mm;
+}
+.a4-name {
+  max-inline-size: 58mm;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14pt;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .cards-layer,
+  .cards-scroll,
+  .cards-body,
+  .a4-group,
+  .a4-preview {
+    position: static;
+    display: block;
+    inset: auto;
+    block-size: auto;
+    max-inline-size: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    animation: none;
+  }
+  .a4-sheet {
+    zoom: 1 !important;
+    display: block;
+    inline-size: auto;
+  }
+  .a4-page {
+    inline-size: 190mm;
+    block-size: 277mm;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+  .a4-page:last-child {
+    break-after: auto;
+  }
+  .a4-qr,
+  .a4-card {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

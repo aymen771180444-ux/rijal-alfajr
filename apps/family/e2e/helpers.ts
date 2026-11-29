@@ -91,12 +91,27 @@ export async function mockSupabase(page: Page, mosques: MockMosque[] = []): Prom
   return mocks;
 }
 
+/** Leaves the first-run language screen when it is showing (fresh install). */
+export async function passLanguage(page: Page) {
+  const start = page.getByTestId('wiz-start');
+  await expect(start.or(page.getByTestId('first-name'))).toBeVisible();
+  if (await start.isVisible()) await start.click();
+  await expect(page.getByTestId('first-name')).toBeVisible();
+}
+
+/** Runs the whole onboarding wizard (D37) and lands on the home screen. */
 export async function addChild(page: Page, firstName: string, fatherName = 'Ahmed', age = '7') {
+  await passLanguage(page);
   await page.getByTestId('first-name').fill(firstName);
+  await page.getByTestId('wiz-next').click();
   await page.getByTestId('father-name').fill(fatherName);
+  await page.getByTestId('wiz-next').click();
   await page.getByTestId(`age-${age}`).click();
+  await page.getByTestId('wiz-next').click();
   await pickCountry(page, 'DZ');
-  await page.getByTestId('save-child').click();
+  await page.getByTestId('wiz-next').click();
+  await expect(page.getByTestId('welcome-done')).toBeVisible();
+  await page.getByTestId('welcome-go').click();
 }
 
 /** Opens the country sheet, picks a country and waits for the sheet to slide away. */

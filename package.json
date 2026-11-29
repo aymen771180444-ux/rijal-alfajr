@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:family": "npm run dev -w apps/family",
     "dev:mosque": "npm run dev -w apps/mosque",
@@ -16,6 +19,8 @@
   "devDependencies": {
     "@eslint/js": "^9.0.0",
     "@playwright/test": "^1.50.0",
+    "cldr-core": "^49.0.0",
+    "cldr-subdivisions-full": "^49.0.0",
     "eslint": "^9.0.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "prettier": "^3.0.0",

@@ -22,7 +22,7 @@ async function renderedFonts(page: Page, selector: string): Promise<string[]> {
 const SEARCH = { ar: 'جزا', en: 'alg', fr: 'alg' } as const;
 
 for (const lang of ['ar', 'en', 'fr'] as const) {
-  test(`screenshots: onboarding, country sheet, home and success in ${lang}`, async ({
+  test(`screenshots: every onboarding step, home and success in ${lang}`, async ({
     page,
     browserName,
   }) => {
@@ -44,11 +44,34 @@ for (const lang of ['ar', 'en', 'fr'] as const) {
       expect(fonts.join()).not.toMatch(/Segoe|Arial|Tahoma|Times/);
     }
 
-    await page.getByTestId('first-name').fill(lang === 'ar' ? 'يوسف' : 'Yusuf');
-    await page.getByTestId('father-name').fill(lang === 'ar' ? 'أحمد' : 'Ahmed');
-    await page.getByTestId('age-7').click();
-    await shot('onboarding', true);
+    const ar = lang === 'ar';
+    const settle = () => page.waitForTimeout(650); // let the step slide in
+    await settle();
+    await shot('wizard-0-language');
+    await page.getByTestId('wiz-start').click();
 
+    await expect(page.getByTestId('first-name')).toBeFocused();
+    await page.getByTestId('wiz-next').click();
+    await expect(page.getByTestId('wiz-error')).toBeVisible();
+    await settle();
+    await shot('wizard-1-name-error');
+    await page.getByTestId('first-name').fill(ar ? 'يوسف' : 'Yusuf');
+    await shot('wizard-1-name');
+    await page.getByTestId('wiz-next').click();
+
+    await page.getByTestId('father-name').fill(ar ? 'أحمد' : 'Ahmed');
+    await settle();
+    await shot('wizard-2-father');
+    await page.getByTestId('wiz-next').click();
+
+    await page.getByTestId('age-7').click();
+    await settle();
+    await shot('wizard-3-age');
+    await page.getByTestId('wiz-next').click();
+
+    await expect(page.getByTestId('onboarding')).toHaveAttribute('data-step', 'country');
+    await settle();
+    await shot('wizard-4-country');
     await page.getByTestId('country').click();
     await expect(page.getByTestId('country-sheet')).toBeVisible();
     await page.waitForTimeout(400); // let the sheet finish sliding up
@@ -59,7 +82,11 @@ for (const lang of ['ar', 'en', 'fr'] as const) {
     await page.getByTestId('country-option-DZ').click();
     await expect(page.getByTestId('country-sheet')).toHaveCount(0);
 
-    await page.getByTestId('save-child').click();
+    await page.getByTestId('wiz-next').click();
+    await expect(page.getByTestId('welcome-done')).toBeVisible();
+    await page.waitForTimeout(1000); // confetti
+    await shot('wizard-5-done');
+    await page.getByTestId('welcome-go').click();
     await expect(page.getByTestId('child-name')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await shot('home-start');

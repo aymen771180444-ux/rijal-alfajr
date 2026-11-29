@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encodeMosqueQR,
+  fajrTimeOn,
   generateCode,
   isInWindow,
   localDateFor,
@@ -16,6 +17,7 @@ import {
   Flame,
   MapPin,
   MoonStar,
+  Printer,
   RefreshCw,
   ScanLine,
   Sunrise,
@@ -27,6 +29,7 @@ import { Button, ListGroup, ListRow } from '@rijal/ui';
 import { HeroIcon, Initial, QrSvg } from '../components/ui';
 import { ScanSheet } from '../components/ScanSheet';
 import { AddSheet } from '../components/AddSheet';
+import { PrintCards } from '../components/PrintCards';
 import { formatCountdown, timeInZone, useNow, useOnline } from '../lib/clock';
 import { useWakeLock } from '../lib/wakelock';
 import { fetchToday, staffMark, type MarkResult } from '../lib/api';
@@ -77,6 +80,13 @@ export function Home({
   const open = isInWindow(nowDate, mosque);
   const step = stepFor(now);
   const date = localDateFor(nowDate, mosque);
+  // D35: today's Fajr (computed daily in 'auto' mode), not the stored registration time.
+  let fajrToday = mosque.fajrTime;
+  try {
+    fajrToday = fajrTimeOn(date, mosque);
+  } catch {
+    fajrToday = mosque.fajrTime;
+  }
 
   // ---- rotating code -------------------------------------------------------------------------
   const [payload, setPayload] = useState<string | null>(null);
@@ -179,6 +189,7 @@ export function Home({
   );
 
   const [sheet, setSheet] = useState<'scan' | 'add' | null>(null);
+  const [printing, setPrinting] = useState(false);
   // D31: outside the window there is no scanner and no manual add.
   useEffect(() => {
     if (!open) setSheet(null);
@@ -192,17 +203,18 @@ export function Home({
   return (
     <div className="screen stack" data-testid="home-screen">
       <section className="mosque-head">
-        <h2 className="t-title1" data-testid="mosque-name">
+        <h2 className="t-title1 mosque-title" data-testid="mosque-name">
           {mosque.name}
+          <span className="mosque-city"> – {mosque.city}</span>
         </h2>
         <p className="mosque-meta t-subhead">
           <span>
             <MapPin size={15} strokeWidth={2} aria-hidden="true" />
-            {mosque.city}
+            {mosque.region}
           </span>
-          <span>
+          <span className="fajr-chip" data-testid="fajr-today">
             <Sunrise size={15} strokeWidth={2} aria-hidden="true" />
-            {t('mosque.code.fajr', { time: mosque.fajrTime })}
+            {t('mosque.code.fajr', { time: fajrToday })}
           </span>
           {!online && (
             <span className="ui-badge ui-badge-orange" data-testid="offline-chip">
@@ -316,6 +328,17 @@ export function Home({
         )}
       </ListGroup>
 
+      <ListGroup>
+        <ListRow
+          icon={<Printer size={18} strokeWidth={2} />}
+          title={t('mosque.cards.open')}
+          subtitle={t('mosque.cards.openSub')}
+          chevron
+          onClick={() => setPrinting(true)}
+          testId="print-cards-btn"
+        />
+      </ListGroup>
+
       {toast && (
         <div
           className={`toast toast-${toast.kind}`}
@@ -332,6 +355,7 @@ export function Home({
         </div>
       )}
 
+      {printing && <PrintCards userId={userId} today={rows} onClose={() => setPrinting(false)} />}
       {open && sheet === 'scan' && (
         <ScanSheet onScan={(text) => void handleScan(text)} onClose={() => setSheet(null)} />
       )}

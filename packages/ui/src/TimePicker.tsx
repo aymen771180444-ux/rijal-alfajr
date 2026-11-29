@@ -111,6 +111,46 @@ function Wheel({
 }
 
 /**
+ * Inline hour and minute wheels (24 h). `value` is 'HH:mm'.
+ * Test ids: `${testId}-wheel`, `${testId}-h-05`, `${testId}-m-30`.
+ */
+export function TimeWheel({
+  value,
+  onChange,
+  labels,
+  testId = 'time',
+}: {
+  value: string;
+  onChange: (hhmm: string) => void;
+  labels: { hours: string; minutes: string };
+  testId?: string;
+}) {
+  const [h, m] = (/^\d\d:\d\d$/.test(value) ? value : '05:00').split(':') as [string, string];
+  return (
+    <div className="ui-wheel" data-testid={`${testId}-wheel`}>
+      <div className="ui-wheel-band" aria-hidden="true" />
+      <Wheel
+        values={HOURS}
+        value={h}
+        onChange={(v) => onChange(`${v}:${m}`)}
+        label={labels.hours}
+        testId={`${testId}-h`}
+      />
+      <span className="ui-wheel-colon" aria-hidden="true">
+        :
+      </span>
+      <Wheel
+        values={MINUTES}
+        value={m}
+        onChange={(v) => onChange(`${h}:${v}`)}
+        label={labels.minutes}
+        testId={`${testId}-m`}
+      />
+    </div>
+  );
+}
+
+/**
  * Time row (24 h "HH:mm") that opens a sheet with hour and minute wheels.
  * Test ids: row `${testId}`, sheet `${testId}-sheet`, wheels `${testId}-h-05` / `${testId}-m-30`,
  * confirm `${testId}-done`.
@@ -174,26 +214,7 @@ export function TimePicker({
             />
           }
         >
-          <div className="ui-wheel">
-            <div className="ui-wheel-band" aria-hidden="true" />
-            <Wheel
-              values={HOURS}
-              value={h}
-              onChange={(v) => setDraft((d) => `${v}:${d.slice(3, 5) || '00'}`)}
-              label={labels.hours}
-              testId={`${testId}-h`}
-            />
-            <span className="ui-wheel-colon" aria-hidden="true">
-              :
-            </span>
-            <Wheel
-              values={MINUTES}
-              value={m}
-              onChange={(v) => setDraft((d) => `${d.slice(0, 2) || '05'}:${v}`)}
-              label={labels.minutes}
-              testId={`${testId}-m`}
-            />
-          </div>
+          <TimeWheel value={`${h}:${m}`} onChange={setDraft} labels={labels} testId={testId} />
         </Sheet>
       )}
     </>

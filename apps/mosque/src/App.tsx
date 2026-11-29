@@ -22,7 +22,7 @@ type View =
   | { name: 'loading' }
   | { name: 'error' }
   | { name: 'register' }
-  | { name: 'pending' }
+  | { name: 'pending'; mosque: Mosque | null }
   | { name: 'rejected' }
   | { name: 'secret'; mosque: Mosque }
   | { name: 'home'; mosque: Mosque; secret: Uint8Array };
@@ -36,65 +36,73 @@ export function App() {
   const started = useRef(false);
 
   /** Resolve the state from the server (needs network) or fall back to what is stored on the device. */
-  const resolve = useCallback(async () => {
-    setBusy(true);
-    try {
-      const stored = await loadStoredMosque();
-      const storedSecret = stored ? await loadSecret(stored.id) : null;
-      setOffsetMs(await loadOffset());
-
-      // Offline-first: an approved mosque with its secret on the device opens right away.
-      if (stored && stored.status === 'approved' && storedSecret) {
-        setView({ name: 'home', mosque: stored, secret: storedSecret });
-      }
-
-      let uid: string;
+  const resolve = useCallback(async (): Promise<View['name']> => {
+    let last: View['name'] = 'loading';
+    const show = (v: View) => {
+      last = v.name;
+      setView(v);
+    };
+    await (async () => {
+      setBusy(true);
       try {
-        uid = await ensureSession();
-      } catch {
-        if (!(stored && storedSecret)) setView({ name: 'error' });
-        return;
-      }
-      setUserId(uid);
+        const stored = await loadStoredMosque();
+        const storedSecret = stored ? await loadSecret(stored.id) : null;
+        setOffsetMs(await loadOffset());
 
-      void fetchClockOffset().then(
-        (o) => {
-          setOffsetMs(o);
-          void storeOffset(o);
-        },
-        () => undefined,
-      );
-
-      let mosque: Mosque | null;
-      try {
-        mosque = await fetchMyMosque(uid);
-      } catch {
-        if (!(stored && storedSecret)) {
-          if (stored?.status === 'pending') setView({ name: 'pending' });
-          else if (stored?.status === 'approved') setView({ name: 'secret', mosque: stored });
-          else setView({ name: 'error' });
+        // Offline-first: an approved mosque with its secret on the device opens right away.
+        if (stored && stored.status === 'approved' && storedSecret) {
+          show({ name: 'home', mosque: stored, secret: storedSecret });
         }
-        return;
-      }
-      if (!mosque) return setView({ name: 'register' });
-      await storeMosque(mosque);
-      if (mosque.status === 'pending') return setView({ name: 'pending' });
-      if (mosque.status === 'rejected') return setView({ name: 'rejected' });
 
-      let secret = await loadSecret(mosque.id);
-      if (!secret) {
+        let uid: string;
         try {
-          secret = await fetchSecret(mosque.id);
+          uid = await ensureSession();
         } catch {
-          secret = null;
+          if (!(stored && storedSecret)) show({ name: 'error' });
+          return;
         }
-        if (secret) await storeSecret(mosque.id, secret);
+        setUserId(uid);
+
+        void fetchClockOffset().then(
+          (o) => {
+            setOffsetMs(o);
+            void storeOffset(o);
+          },
+          () => undefined,
+        );
+
+        let mosque: Mosque | null;
+        try {
+          mosque = await fetchMyMosque(uid);
+        } catch {
+          if (!(stored && storedSecret)) {
+            if (stored?.status === 'pending') show({ name: 'pending', mosque: stored });
+            else if (stored?.status === 'approved') show({ name: 'secret', mosque: stored });
+            else show({ name: 'error' });
+          }
+          return;
+        }
+        if (!mosque) return show({ name: 'register' });
+        await storeMosque(mosque);
+        if (mosque.status === 'pending') return show({ name: 'pending', mosque });
+        if (mosque.status === 'rejected') return show({ name: 'rejected' });
+
+        let secret = await loadSecret(mosque.id);
+        if (!secret) {
+          try {
+            secret = await fetchSecret(mosque.id);
+          } catch {
+            secret = null;
+          }
+          if (secret) await storeSecret(mosque.id, secret);
+        }
+        if (!secret) return show({ name: 'secret', mosque });
+        show({ name: 'home', mosque, secret });
+      } finally {
+        setBusy(false);
       }
-      if (!secret) return setView({ name: 'secret', mosque });
-      setView({ name: 'home', mosque, secret });
-    } finally {
-      setBusy(false);
-    }
+    })();
+    return last;
   }, []);
 
   useEffect(() => {
@@ -144,7 +152,7 @@ export function App() {
           </div>
         )}
         {view.name === 'register' && <Register onSent={() => void resolve()} />}
-        {view.name === 'pending' && <Pending onCheck={() => void resolve()} busy={busy} />}
+        {view.name === 'pending' && <Pending mosque={view.mosque} onCheck={resolve} busy={busy} />}
         {view.name === 'rejected' && <Rejected />}
         {view.name === 'secret' && <NeedSecret onRetry={() => void resolve()} busy={busy} />}
         {view.name === 'home' && (

@@ -1,5 +1,5 @@
 # C-09: Step-by-step wizards and owner polish (both apps)
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-08 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-08 · Estimate: 1 session
 Agent / model / effort: ui-builder · opus · high
 
 ## Goal
@@ -39,21 +39,28 @@ Registering a child or a mosque feels effortless and fun: one question per scree
 `packages/core/src/i18n/*.json` (shared strings only), `scripts/gen-regions.mjs` (new). No changes to `supabase/` or core logic files.
 
 ## Steps
-- [ ] 1. Language control fixed order + badges; week strip Saturday-first.
-- [ ] 2. Family onboarding wizard.
-- [ ] 3. Regions for all countries (script + JSON).
-- [ ] 4. Mosque registration wizard with Fajr confirmation; pending dialog.
-- [ ] 5. A4 cards sheet in the mosque app.
-- [ ] 6. E2E + screenshots for all wizard steps (ar/en/fr).
+- [x] 1. Language control fixed order + badges; week strip Saturday-first.
+- [x] 2. Family onboarding wizard.
+- [x] 3. Regions for all countries (script + JSON).
+- [x] 4. Mosque registration wizard with Fajr confirmation; pending dialog.
+- [x] 5. A4 cards sheet in the mosque app.
+- [x] 6. E2E + screenshots for all wizard steps (ar/en/fr).
 
 ## Done when (verifiable)
-- [ ] Each wizard shows exactly one question per screen (mosque name + city together) and can be completed with only taps on a phone-size screen.
-- [ ] Switching language never moves the Arabic segment; the week strip starts on Saturday.
-- [ ] A4 print preview shows 3 columns of cards with cut marks.
-- [ ] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages`, `npx playwright test` pass.
+- [x] Each wizard shows exactly one question per screen (mosque name + city together) and can be completed with only taps on a phone-size screen.
+- [x] Switching language never moves the Arabic segment; the week strip starts on Saturday.
+- [x] A4 print preview shows 3 columns of cards with cut marks.
+- [x] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages`, `npx playwright test` pass.
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-11-30) What changed: `packages/ui` Wizard + step art; family onboarding wizard (`Onboarding.tsx`, reused for "Add child"); mosque registration wizard (country → region → name+city → type → map → Fajr check → review, time zone only under Advanced); Fajr "yes" = auto/offset 0, wheel within −30..+60 = offset, else fixed; pending dialog; Home shows `fajrTimeOn(today, mosque)` and «name – city»; `PrintCards.tsx` A4 3×5 sheet (QR level H 35 mm, first name, dashed cut lines); language control fixed order with ع·EN·FR badges; week strip Saturday→Friday; `scripts/gen-regions.mjs` → 200 countries from CLDR 49 (root devDeps `cldr-core`, `cldr-subdivisions-full`).
+Deviations accepted by the manager: CLDR has region names almost only in English, so new countries show English names (the 23 hand-made lists keep Arabic); ~49 tiny territories get a free-text box; `ListRow` reports checked state for checkboxes; print list reads `children.guardian_id` and `attendance.child_id` (manager checked dev: column grants and RLS allow it).
+Manager checks: build, 122 unit, lint, prettier clean; no `<select>`; Playwright 82 passed / 6 skipped (Chromium-only screenshots); screenshots reviewed (Fajr question, age chips, A4 sheet). Mosque bundle 971 kB raw — split in C-06.
+
+أنجز المساعد C-09 وتحققت بنفسي: كل الاختبارات ناجحة (82 اختبار واجهة و122 اختبار منطق).
+الجديد: التسجيل في التطبيقين سؤال واحد في كل شاشة مع رسومات صغيرة؛ وتطبيق المسجد يقترح وقت الفجر ويسأل «هل هذا صحيح؟»؛ والمنطقة الزمنية مخفية تحت «متقدم»؛ ورسالة «طلبك قيد المعالجة»؛ والأسبوع من السبت؛ واللغات بترتيب ثابت؛ وطباعة بطاقات A4 بثلاثة أعمدة (15 بطاقة في الورقة).
+ملاحظة: أسماء المحافظات لمعظم الدول بالإنجليزية فقط لأن المصدر المفتوح لا يوفّر العربية؛ والدول العربية الأساسية بقيت بالعربية. جرّبه على http://localhost:5173 و http://localhost:5175. الحالة: review.

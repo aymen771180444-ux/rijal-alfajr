@@ -2,12 +2,20 @@ import { addDays, computeStreak, windowStatus, type Streak, type WindowStatus } 
 import { db, type ChildRow, type MosqueRow } from './db';
 import { deviceTimeZone } from './platform';
 
-export type DayState = 'confirmed' | 'pending' | 'none';
+export type DayState = 'confirmed' | 'pending' | 'none' | 'future';
+
+export interface WeekDay {
+  date: string;
+  state: DayState;
+  /** 0 = Saturday ... 6 = Friday (D38: the week strip runs Saturday to Friday). */
+  index: number;
+  today: boolean;
+}
 
 export interface ChildView {
   streak: Streak;
   today: WindowStatus;
-  week: { date: string; state: DayState }[]; // oldest first, last = today
+  week: WeekDay[]; // Saturday ... Friday of the current week
 }
 
 /** Zone per CONTRACTS: primary mosque, else mosque of the last attendance, else the device zone. */
@@ -28,9 +36,18 @@ export async function childView(child: ChildRow, nowMs: number): Promise<ChildVi
     if (r.status === 'rejected') continue;
     if (r.status === 'confirmed' || !byDate.has(r.date)) byDate.set(r.date, r.status);
   }
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(today.date, i - 6);
-    return { date, state: byDate.get(date) ?? 'none' };
+  // Days since Saturday: getUTCDay() is 0 = Sunday ... 6 = Saturday.
+  const sinceSaturday = (new Date(`${today.date}T12:00:00Z`).getUTCDay() + 1) % 7;
+  const saturday = addDays(today.date, -sinceSaturday);
+  const week = Array.from({ length: 7 }, (_, i): WeekDay => {
+    const date = addDays(saturday, i);
+    const future = i > sinceSaturday;
+    return {
+      date,
+      index: i,
+      today: i === sinceSaturday,
+      state: future ? 'future' : (byDate.get(date) ?? 'none'),
+    };
   });
   return { streak, today, week };
 }

@@ -11,5 +11,10 @@
   "ui.hours": "Heures",
   "ui.minutes": "Minutes",
   "ui.country": "Pays",
-  "ui.countryPick": "Choisir un pays"
+  "ui.countryPick": "Choisir un pays",
+  "ui.next": "Suivant",
+  "ui.back": "Retour",
+  "ui.stepOf": "Étape {{step}} sur {{total}}",
+  "ui.edit": "Modifier",
+  "ui.change": "Changer"
 }

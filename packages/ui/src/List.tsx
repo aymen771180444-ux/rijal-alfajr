@@ -117,7 +117,7 @@ export function ListRow({
         data-testid={testId}
         role={role}
         aria-selected={role === 'option' ? !!selected : undefined}
-        aria-checked={role === 'radio' ? !!checked : undefined}
+        aria-checked={role === 'radio' || role === 'checkbox' ? !!checked : undefined}
         aria-label={ariaLabel}
       >
         {content}

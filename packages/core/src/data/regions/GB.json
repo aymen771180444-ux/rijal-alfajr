@@ -1,12 +1,18 @@
 [
   {
-    "en": "England"
+    "en": "England",
+    "ar": "إنجلترا",
+    "fr": "Angleterre"
   },
   {
-    "en": "Scotland"
+    "en": "Scotland",
+    "ar": "اسكتلندا",
+    "fr": "Écosse"
   },
   {
-    "en": "Wales"
+    "en": "Wales",
+    "ar": "ويلز",
+    "fr": "Pays de Galles"
   },
   {
     "en": "Northern Ireland"

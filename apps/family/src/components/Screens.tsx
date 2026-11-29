@@ -20,13 +20,9 @@ import {
 } from 'lucide-react';
 import { CARD_QR_ECC, encodeCardQR } from '@rijal/core';
 import {
-  AgePicker,
   BackButton,
   BlockRow,
   Button,
-  COUNTRIES,
-  CountryPicker,
-  FieldRow,
   IconButton,
   LanguageControl,
   ListGroup,
@@ -34,25 +30,13 @@ import {
   NavBar,
   Sheet,
   useSheetClose,
-  type PickerLabels,
 } from '@rijal/ui';
 import { useTranslation } from '../lib/useTranslation';
 import type { ChildRow } from '../lib/db';
-import type { ChildView } from '../lib/stats';
+import type { ChildView, DayState } from '../lib/stats';
 import { isIOS, isStandalone } from '../lib/platform';
 import { Avatar, Cloud, Flame } from './icons';
 import { Scanner } from './Scanner';
-
-type T = ReturnType<typeof useTranslation>['t'];
-
-function pickerLabels(t: T): PickerLabels {
-  return {
-    search: t('ui.search'),
-    empty: t('ui.noResults'),
-    clear: t('ui.clear'),
-    close: t('ui.close'),
-  };
-}
 
 /** Big round icon tile used as the picture of a screen (instead of emoji). */
 function HeroIcon({
@@ -72,134 +56,6 @@ function HeroIcon({
 export function LangSwitch() {
   const { t, i18n } = useTranslation();
   return <LanguageControl value={i18n.language} ariaLabel={t('language')} />;
-}
-
-export interface NewChild {
-  firstName: string;
-  fatherName: string;
-  age: number;
-  country: string;
-}
-
-export function AddChildScreen({
-  first,
-  onSave,
-  onCancel,
-}: {
-  first: boolean;
-  onSave: (c: NewChild) => void;
-  onCancel: () => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const [firstName, setFirstName] = useState('');
-  const [fatherName, setFatherName] = useState('');
-  const [age, setAge] = useState<number | null>(null);
-  const [country, setCountry] = useState(() => {
-    const region = navigator.language.split('-')[1]?.toUpperCase();
-    return region && COUNTRIES.includes(region) ? region : 'DZ';
-  });
-  const [error, setError] = useState<'name' | 'age' | null>(null);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const f = firstName.trim().replace(/\s+/g, ' ');
-    const d = fatherName.trim().replace(/\s+/g, ' ');
-    const a = Number(age);
-    if (!f || !d || f.length > 50 || d.length > 50) return setError('name');
-    if (!Number.isInteger(a) || a < 4 || a > 15) return setError('age');
-    onSave({ firstName: f, fatherName: d, age: a, country });
-  }
-
-  return (
-    <main className="screen form-screen">
-      {first ? (
-        <>
-          <p className="brand" data-testid="app-name">
-            <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
-            {t('appName.family')}
-          </p>
-          <div className="hero">
-            <HeroIcon>
-              <MoonStar size={46} strokeWidth={1.75} />
-            </HeroIcon>
-            <h1 className="t-title1 t-center">{t('family.welcome.title')}</h1>
-            <p className="t-callout t-secondary t-center">{t('family.welcome.subtitle')}</p>
-          </div>
-          <ListGroup header={t('language')}>
-            <BlockRow>
-              <LangSwitch />
-            </BlockRow>
-          </ListGroup>
-        </>
-      ) : (
-        <NavBar
-          className="bleed"
-          leading={
-            <BackButton label={t('family.form.cancel')} onClick={onCancel} testId="add-cancel" />
-          }
-          title={t('family.addChild.title')}
-        />
-      )}
-      <form className="form" onSubmit={submit} noValidate>
-        <ListGroup>
-          <FieldRow label={t('family.form.firstName')}>
-            <input
-              className="ui-input"
-              data-testid="first-name"
-              value={firstName}
-              maxLength={50}
-              autoComplete="off"
-              placeholder={t('family.form.firstNamePh')}
-              onChange={(e) => setFirstName(e.target.value)}
-            />
-          </FieldRow>
-          <FieldRow label={t('family.form.fatherName')}>
-            <input
-              className="ui-input"
-              data-testid="father-name"
-              value={fatherName}
-              maxLength={50}
-              autoComplete="off"
-              placeholder={t('family.form.fatherNamePh')}
-              onChange={(e) => setFatherName(e.target.value)}
-            />
-          </FieldRow>
-        </ListGroup>
-        <ListGroup header={t('family.form.age')}>
-          <BlockRow>
-            <AgePicker
-              value={age}
-              onChange={setAge}
-              min={4}
-              max={15}
-              ariaLabel={t('family.form.age')}
-              testId="age"
-            />
-          </BlockRow>
-        </ListGroup>
-        <ListGroup>
-          <CountryPicker
-            value={country}
-            onChange={setCountry}
-            lang={i18n.language}
-            label={t('family.form.country')}
-            placeholder={t('ui.countryPick')}
-            labels={pickerLabels(t)}
-            testId="country"
-          />
-        </ListGroup>
-        {error && (
-          <p className="form-error" role="alert" data-testid="form-error">
-            <CircleExclamationPoint size={18} strokeWidth={2} aria-hidden="true" />
-            <span>{t(error === 'name' ? 'family.form.errorName' : 'family.form.errorAge')}</span>
-          </p>
-        )}
-        <Button type="submit" testId="save-child">
-          {t('family.form.save')}
-        </Button>
-      </form>
-    </main>
-  );
 }
 
 function IosBanner() {
@@ -240,15 +96,12 @@ function IosBanner() {
   );
 }
 
-function weekdayLetter(date: string, lang: string): string {
-  try {
-    return new Intl.DateTimeFormat(lang, { weekday: 'narrow', timeZone: 'UTC' }).format(
-      new Date(`${date}T12:00:00Z`),
-    );
-  } catch {
-    return '';
-  }
-}
+const DAY_STATE_KEY: Record<DayState, string> = {
+  confirmed: 'family.home.dayDone',
+  pending: 'family.home.dayPending',
+  none: 'family.home.dayEmpty',
+  future: 'family.home.dayFuture',
+};
 
 export function HomeScreen({
   children,
@@ -265,7 +118,7 @@ export function HomeScreen({
   onScan: () => void;
   onGuardian: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const streak = view?.streak;
   const current = streak?.current ?? 0;
   const broken = !!streak && streak.current === 0 && streak.longest > 0;
@@ -334,14 +187,16 @@ export function HomeScreen({
       </div>
 
       {view && (
-        <ul className="week ui-card">
-          {view.week.map((d, i) => (
+        <ul className="week ui-card" data-testid="week">
+          {view.week.map((d) => (
             <li
               key={d.date}
-              className={`day ${d.state}${i === view.week.length - 1 ? ' today' : ''}`}
+              className={`day ${d.state}${d.today ? ' today' : ''}`}
               data-testid={`day-${d.state}`}
+              data-date={d.date}
+              data-weekday={d.index}
               title={d.date}
-              aria-label={`${d.date}: ${t(d.state === 'confirmed' ? 'family.home.dayDone' : d.state === 'pending' ? 'family.home.dayPending' : 'family.home.dayEmpty')}`}
+              aria-label={`${t(`family.week.name${d.index}`)}: ${t(DAY_STATE_KEY[d.state])}`}
             >
               <span className="day-dot">
                 {d.state === 'pending' ? (
@@ -351,7 +206,7 @@ export function HomeScreen({
                 ) : null}
               </span>
               <span className="day-name" aria-hidden="true">
-                {weekdayLetter(d.date, i18n.language)}
+                {t(`family.week.d${d.index}`)}
               </span>
             </li>
           ))}

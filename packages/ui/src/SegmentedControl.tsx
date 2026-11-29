@@ -5,6 +5,10 @@ export interface Segment<T extends string> {
   value: T;
   label: string;
   testId?: string;
+  /** Small letter badge before the label (e.g. the language code). */
+  badge?: string;
+  /** BCP 47 language of the label, when it differs from the page. */
+  lang?: string;
 }
 
 /**
@@ -19,6 +23,7 @@ export function SegmentedControl<T extends string>({
   testId,
   kind = 'radio',
   large,
+  dir,
 }: {
   segments: Segment<T>[];
   value: T;
@@ -27,6 +32,8 @@ export function SegmentedControl<T extends string>({
   testId?: string;
   kind?: 'radio' | 'tab';
   large?: boolean;
+  /** Force a direction (keeps the segment order fixed in RTL and LTR). */
+  dir?: 'ltr' | 'rtl';
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const index = Math.max(
@@ -54,6 +61,7 @@ export function SegmentedControl<T extends string>({
       role={kind === 'tab' ? 'tablist' : 'radiogroup'}
       aria-label={ariaLabel}
       data-testid={testId}
+      dir={dir}
       style={style}
       onKeyDown={onKey}
     >
@@ -72,7 +80,14 @@ export function SegmentedControl<T extends string>({
             data-testid={s.testId ?? (testId ? `${testId}-${s.value}` : undefined)}
             onClick={() => onChange(s.value)}
           >
-            {s.label}
+            {s.badge && (
+              <span className="ui-seg-badge" aria-hidden="true" lang={s.lang}>
+                {s.badge}
+              </span>
+            )}
+            <span className="ui-seg-label" lang={s.lang} dir="auto">
+              {s.label}
+            </span>
           </button>
         );
       })}
@@ -87,7 +102,17 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   fr: 'Français',
 };
 
-/** Language switch shared by both apps: العربية · English · Français. */
+/** Letter badges of the language control (D38): no flags, a language is not a country. */
+export const LANGUAGE_BADGES: Record<Language, string> = {
+  ar: 'ع',
+  en: 'EN',
+  fr: 'FR',
+};
+
+/**
+ * Language switch shared by both apps (D38): always العربية · English · Français from left to right,
+ * in RTL and LTR alike, so the Arabic segment never jumps sides when the page direction flips.
+ */
 export function LanguageControl({
   value,
   ariaLabel,
@@ -99,11 +124,17 @@ export function LanguageControl({
 }) {
   return (
     <SegmentedControl
-      segments={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
+      segments={LANGUAGES.map((l) => ({
+        value: l,
+        label: LANGUAGE_NAMES[l],
+        badge: LANGUAGE_BADGES[l],
+        lang: l,
+      }))}
       value={value as Language}
       onChange={(l) => setLanguage(l)}
       ariaLabel={ariaLabel}
       testId={testId}
+      dir="ltr"
       large
     />
   );

@@ -4,8 +4,8 @@ import { nowMs, refreshClock } from './lib/clock';
 import { childView, type ChildView } from './lib/stats';
 import { commitScan, prepareScan, type ReadyScan } from './lib/scan';
 import { ensureUserId, pushUnsyncedChildren, signOutLocal } from './lib/supabase';
+import { Onboarding, type NewChild } from './components/Onboarding';
 import {
-  AddChildScreen,
   AlreadyScreen,
   CardScreen,
   DoneScreen,
@@ -15,7 +15,6 @@ import {
   ScanScreen,
   WhoScreen,
   type DoneItem,
-  type NewChild,
 } from './components/Screens';
 
 declare global {
@@ -28,7 +27,7 @@ declare global {
 type Screen =
   | { name: 'loading' }
   | { name: 'home' }
-  | { name: 'add' }
+  | { name: 'add'; first: boolean; n: number }
   | { name: 'guardian' }
   | { name: 'card'; childId: string }
   | { name: 'scan'; notice: 'invalid' | 'card' | null }
@@ -59,7 +58,7 @@ export function App() {
   useEffect(() => {
     void (async () => {
       const rows = await reload();
-      setScreen(rows.length === 0 ? { name: 'add' } : { name: 'home' });
+      setScreen(rows.length === 0 ? { name: 'add', first: true, n: Date.now() } : { name: 'home' });
     })();
     const sync = () => {
       void refreshClock();
@@ -146,7 +145,6 @@ export function App() {
     await db.children.add(row);
     await reload();
     setSelectedId(row.id);
-    setScreen({ name: 'home' });
     void ensureUserId().then(() => pushUnsyncedChildren());
   }
 
@@ -156,7 +154,7 @@ export function App() {
     setKids([]);
     setSelectedId(null);
     setView(null);
-    setScreen({ name: 'add' });
+    setScreen({ name: 'add', first: true, n: Date.now() });
   }
 
   switch (screen.name) {
@@ -164,17 +162,19 @@ export function App() {
       return <main className="screen" />;
     case 'add':
       return (
-        <AddChildScreen
-          first={kids.length === 0}
-          onSave={(c) => void addChild(c)}
+        <Onboarding
+          key={screen.n}
+          withLanguage={screen.first}
+          onSave={addChild}
           onCancel={() => setScreen({ name: 'guardian' })}
+          onFinish={() => setScreen({ name: 'home' })}
         />
       );
     case 'guardian':
       return (
         <GuardianScreen
           children={kids}
-          onAdd={() => setScreen({ name: 'add' })}
+          onAdd={() => setScreen({ name: 'add', first: false, n: Date.now() })}
           onCard={(id) => setScreen({ name: 'card', childId: id })}
           onDelete={() => void wipe()}
           onBack={() => setScreen({ name: 'home' })}

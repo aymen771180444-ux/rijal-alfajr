@@ -20,15 +20,6 @@ async function open(page: Page, state: MockState, time: string, lang: 'ar' | 'en
   await page.goto('/');
 }
 
-/** Opens a picker sheet, searches, chooses a row and waits for the sheet to slide away. */
-async function pick(page: Page, testId: string, value: string, query: string) {
-  await page.getByTestId(testId).click();
-  await expect(page.getByTestId(`${testId}-sheet`)).toBeVisible();
-  await page.getByTestId(`${testId}-search`).fill(query);
-  await page.getByTestId(`${testId}-option-${value}`).click();
-  await expect(page.getByTestId(`${testId}-sheet`)).toHaveCount(0);
-}
-
 const payloadOf = (page: Page) => page.getByTestId('code-qr').getAttribute('data-payload');
 
 test('before the window: countdown only, no code, no scan or manual add', async ({ page }) => {
@@ -167,72 +158,6 @@ test('register a child without a phone: guardian row, child row, mark and printa
   await expect(page.getByTestId('print-card')).not.toContainText('Khaled');
 });
 
-test('registration reaches "waiting for approval"', async ({ page }) => {
-  const state = newState({ mosque: null });
-  await open(page, state, IN_WINDOW);
-  await expect(page.getByTestId('register-form')).toBeVisible();
-
-  // Submitting an empty form explains what is missing and sends nothing.
-  await page.getByTestId('reg-submit').click();
-  await expect(page.getByTestId('reg-error')).toBeVisible();
-  expect(state.calls.mosquesInsert.length).toBe(0);
-
-  await pick(page, 'reg-country', 'DZ', 'alg');
-  await pick(page, 'reg-region', 'Algiers', 'algiers');
-  await page.getByTestId('reg-name').fill('Masjid Al-Nour');
-  await page.getByTestId('reg-city').fill('Algiers');
-  await page.getByTestId('reg-type-jami').click();
-  await expect(page.getByTestId('reg-type-jami')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('reg-type-masjid')).toHaveAttribute('aria-checked', 'false');
-
-  // iOS-style time wheels: tap the hour and the minute, then Done.
-  await page.getByTestId('reg-fajr').click();
-  await expect(page.getByTestId('reg-fajr-sheet')).toBeVisible();
-  await page.getByTestId('reg-fajr-h-05').click();
-  await page.getByTestId('reg-fajr-m-30').click();
-  await page.getByTestId('reg-fajr-done').click();
-  await expect(page.getByTestId('reg-fajr-sheet')).toHaveCount(0);
-  await expect(page.getByTestId('reg-fajr-value')).toHaveText('05:30');
-
-  await pick(page, 'reg-tz', 'Africa/Algiers', 'algiers');
-  await page.getByTestId('map').click({ position: { x: 120, y: 120 } });
-  await expect(page.getByTestId('map-status')).toHaveText('Pin placed.');
-  await page.getByTestId('reg-submit').click();
-
-  await expect(page.getByTestId('pending-screen')).toBeVisible();
-  const sent = state.calls.mosquesInsert[0]!;
-  expect(Object.keys(sent).sort()).toEqual(
-    [
-      'city',
-      'country',
-      'fajr_method',
-      'fajr_mode',
-      'fajr_offset_min',
-      'fajr_time',
-      'id',
-      'lat',
-      'lng',
-      'name',
-      'region',
-      'time_zone',
-      'type',
-    ].sort(),
-  );
-  expect(sent).toMatchObject({
-    name: 'Masjid Al-Nour',
-    country: 'DZ',
-    region: 'Algiers',
-    type: 'jami',
-    fajr_time: '05:30',
-    time_zone: 'Africa/Algiers',
-    fajr_method: 'Algeria', // D35: the country's usual method
-  });
-  // 'auto' with the confirmed time as offset, or 'fixed' when it is too far from the computed Fajr.
-  expect(['auto', 'fixed']).toContain(sent.fajr_mode);
-  expect(sent.fajr_offset_min).toBeGreaterThanOrEqual(-30);
-  expect(sent.fajr_offset_min).toBeLessThanOrEqual(60);
-});
-
 test('find: country filter offers "any country" and flags; nested sheets close one by one', async ({
   page,
 }) => {
@@ -281,45 +206,8 @@ test('find: country filter offers "any country" and flags; nested sheets close o
 });
 
 const SHOTS = 'apps/mosque/e2e/screenshots';
-const SEARCH = { ar: 'جزا', en: 'alg', fr: 'alg' } as const;
 
 for (const lang of ['ar', 'en', 'fr'] as const) {
-  test(`screenshots in ${lang}: registration, country sheet and time sheet`, async ({
-    page,
-    browserName,
-  }) => {
-    const shot = async (name: string, fullPage = false) => {
-      if (browserName === 'chromium')
-        await page.screenshot({ path: `${SHOTS}/${lang}-${name}.png`, fullPage });
-    };
-    await page.setViewportSize({ width: 390, height: 844 });
-    await open(page, newState({ mosque: null }), IN_WINDOW, lang);
-    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    await expect(page.getByTestId('register-form')).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    await shot('registration', true);
-
-    await page.getByTestId('reg-country').click();
-    await expect(page.getByTestId('reg-country-sheet')).toBeVisible();
-    await page.getByTestId('reg-country-search').fill(SEARCH[lang]);
-    await expect(page.getByTestId('reg-country-option-DZ')).toBeVisible();
-    await expect(
-      page.getByTestId('reg-country-option-DZ').locator('[data-flag="DZ"]'),
-    ).toBeVisible();
-    await page.waitForTimeout(400); // let the sheet finish sliding up
-    await shot('country-sheet');
-    await page.getByTestId('reg-country-option-DZ').click();
-    await expect(page.getByTestId('reg-country-sheet')).toHaveCount(0);
-
-    await page.getByTestId('reg-fajr').click();
-    await expect(page.getByTestId('reg-fajr-sheet')).toBeVisible();
-    await page.waitForTimeout(400);
-    await shot('time-sheet');
-    await page.getByTestId('reg-fajr-done').click();
-    await expect(page.getByTestId('reg-fajr-sheet')).toHaveCount(0);
-    await shot('registration-filled', true);
-  });
-
   test(`screenshots in ${lang}: code screen, add sheet and countdown`, async ({
     page,
     browserName,

@@ -72,7 +72,7 @@ export interface NewMosque {
 }
 
 /** 'YYYY-MM-DD' calendar date of an instant in a time zone. */
-function dateInZone(ms: number, timeZone: string): string {
+export function dateInZone(ms: number, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
@@ -154,6 +154,7 @@ interface ChildEmbed {
 }
 interface AttendanceJoin {
   id: string;
+  child_id?: string;
   scanned_at: string;
   children: ChildEmbed | ChildEmbed[] | null;
 }
@@ -161,7 +162,7 @@ interface AttendanceJoin {
 export async function fetchToday(mosqueId: string, date: string): Promise<TodayRow[]> {
   const { data, error } = await supabase
     .from('attendance')
-    .select('id, scanned_at, children(first_name, father_name, age)')
+    .select('id, child_id, scanned_at, children(first_name, father_name, age)')
     .eq('mosque_id', mosqueId)
     .eq('date', date)
     .order('scanned_at', { ascending: false });
@@ -172,6 +173,7 @@ export async function fetchToday(mosqueId: string, date: string): Promise<TodayR
     if (!c) continue;
     rows.push({
       id: r.id,
+      ...(r.child_id && { childId: r.child_id }),
       scannedAt: r.scanned_at,
       firstName: c.first_name,
       fatherName: c.father_name,
@@ -187,22 +189,32 @@ export interface ChildLite {
   fatherName: string;
   age: number;
   country: string;
+  /** The guardian account; equal to the imam's user id for children he registered (D33). */
+  guardianId?: string;
 }
 
 /** Children this staff user can see (RLS): attended this mosque before, or registered by him. */
 export async function fetchVisibleChildren(): Promise<ChildLite[]> {
   const { data, error } = await supabase
     .from('children')
-    .select('id, first_name, father_name, age, country')
+    .select('id, first_name, father_name, age, country, guardian_id')
     .limit(1000);
   if (error) throw error;
-  type Row = { id: string; first_name: string; father_name: string; age: number; country: string };
+  type Row = {
+    id: string;
+    first_name: string;
+    father_name: string;
+    age: number;
+    country: string;
+    guardian_id?: string | null;
+  };
   return ((data ?? []) as Row[]).map((c) => ({
     id: c.id,
     firstName: c.first_name,
     fatherName: c.father_name,
     age: c.age,
     country: c.country,
+    ...(c.guardian_id && { guardianId: c.guardian_id }),
   }));
 }
 

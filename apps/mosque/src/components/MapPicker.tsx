@@ -60,6 +60,10 @@ export function MapPicker({ center, value, onChange }: Props) {
     } else {
       marker.current.setLatLng([value.lat, value.lng]);
     }
+    // A pin from "use my location" may be off screen: bring it into view.
+    if (!m.getBounds().contains([value.lat, value.lng])) {
+      m.setView([value.lat, value.lng], Math.max(m.getZoom(), 16));
+    }
   }, [value]);
 
   return <div ref={el} className="map" data-testid="map" />;

@@ -36,6 +36,12 @@ export function mapCenterFor(country: string): [number, number, number] {
 export interface Region {
   en: string;
   ar?: string;
+  fr?: string;
+}
+
+/** The region name in the UI language; the English name (stored in the database) otherwise. */
+export function regionLabel(r: Region, lang: string): string {
+  return (lang === 'ar' ? r.ar : lang === 'fr' ? r.fr : undefined) ?? r.en;
 }
 
 const regionFiles = import.meta.glob<Region[]>(

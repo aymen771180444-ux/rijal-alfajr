@@ -647,3 +647,44 @@
     break-inside: avoid;
   }
 }
+
+/* ---- onboarding wizard (D37) -------------------------------------------------------------- */
+.wiz-screen {
+  --wiz-chrome: calc(var(--safe-top) + 8px);
+  gap: 0;
+  padding-block-end: 0;
+}
+.wiz-screen .ui-wiz-head .brand {
+  margin-block-end: 4px;
+}
+.age-big .ui-age {
+  gap: 12px;
+}
+.age-big .ui-age-chip {
+  font-size: 26px;
+}
+.flag-hero {
+  display: grid;
+  place-items: center;
+  inline-size: 176px;
+  block-size: 132px;
+}
+.flag-hero .ui-flag {
+  inline-size: 126px;
+  block-size: 84px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 16px 40px rgba(0, 0, 0, 0.4),
+    0 0 70px rgba(242, 193, 78, 0.25);
+  animation: ui-wiz-pop 520ms var(--ease-out) both;
+}
+
+/* Days of this week that have not come yet (the strip runs Saturday to Friday, D38). */
+.day.future .day-dot {
+  border-style: dotted;
+  opacity: 0.5;
+}
+.day.future .day-name {
+  opacity: 0.6;
+}
