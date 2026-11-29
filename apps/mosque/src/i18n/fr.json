@@ -89,5 +89,14 @@
   "mosque.add.printCard": "Imprimer sa carte",
   "mosque.print.title": "Carte de poche",
   "mosque.print.hint": "Imprimez-la à 4 cm ou plus, découpez-la et donnez-la à l'enfant.",
-  "mosque.print.btn": "Imprimer"
+  "mosque.print.btn": "Imprimer",
+  "mosque.reg.whereHeader": "Emplacement",
+  "mosque.reg.mosqueHeader": "Mosquée",
+  "mosque.reg.timeHeader": "Prière du Fajr",
+  "mosque.reg.namePh": "ex. : Mosquée An-Nour",
+  "mosque.reg.cityPh": "ex. : Blida",
+  "mosque.reg.regionPh": "À écrire",
+  "mosque.add.optional": "Facultatif. Touchez à nouveau le nombre pour l'effacer.",
+  "mosque.add.results": "Enfants trouvés",
+  "mosque.code.rotates": "Le code change toutes les 30 secondes."
 }

@@ -89,5 +89,14 @@
   "mosque.add.printCard": "اطبع بطاقته",
   "mosque.print.title": "بطاقة الجيب",
   "mosque.print.hint": "اطبعها بحجم 4 سم أو أكبر، وقصّها وأعطها للطفل.",
-  "mosque.print.btn": "اطبع"
+  "mosque.print.btn": "اطبع",
+  "mosque.reg.whereHeader": "الموقع",
+  "mosque.reg.mosqueHeader": "المسجد",
+  "mosque.reg.timeHeader": "صلاة الفجر",
+  "mosque.reg.namePh": "مثلاً: مسجد النور",
+  "mosque.reg.cityPh": "مثلاً: البليدة",
+  "mosque.reg.regionPh": "اكتبها",
+  "mosque.add.optional": "اختياري. المس الرقم مرة أخرى لإلغائه.",
+  "mosque.add.results": "الأطفال الموجودون",
+  "mosque.code.rotates": "يتغيّر الرمز كل 30 ثانية."
 }

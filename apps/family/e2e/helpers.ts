@@ -94,9 +94,17 @@ export async function mockSupabase(page: Page, mosques: MockMosque[] = []): Prom
 export async function addChild(page: Page, firstName: string, fatherName = 'Ahmed', age = '7') {
   await page.getByTestId('first-name').fill(firstName);
   await page.getByTestId('father-name').fill(fatherName);
-  await page.getByTestId('age').selectOption(age);
-  await page.getByTestId('country').selectOption('DZ');
+  await page.getByTestId(`age-${age}`).click();
+  await pickCountry(page, 'DZ');
   await page.getByTestId('save-child').click();
+}
+
+/** Opens the country sheet, picks a country and waits for the sheet to slide away. */
+export async function pickCountry(page: Page, code: string) {
+  await page.getByTestId('country').click();
+  await expect(page.getByTestId('country-sheet')).toBeVisible();
+  await page.getByTestId(`country-option-${code}`).click();
+  await expect(page.getByTestId('country-sheet')).toHaveCount(0);
 }
 
 export const mosqueQR = (mosqueId: string, step = 1234567) => `RAF1|${mosqueId}|${step}|${CODE}`;

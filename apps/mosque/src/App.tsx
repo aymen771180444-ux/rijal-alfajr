@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Mosque } from '@rijal/core';
-import { LangSwitch } from './components/ui';
+import { MoonStar, WifiOff } from 'lucide-react';
+import { Button } from '@rijal/ui';
+import { HeroIcon, LangButton } from './components/ui';
 import { Register } from './screens/Register';
 import { NeedSecret, Pending, Rejected } from './screens/Waiting';
 import { Home } from './screens/Home';
@@ -117,26 +119,28 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1 data-testid="app-name">{t('appName.mosque')}</h1>
-        <LangSwitch />
+        <p className="brand" data-testid="app-name">
+          <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
+          {t('appName.mosque')}
+        </p>
+        <LangButton />
       </header>
       <main>
         {view.name === 'loading' && (
           <div className="screen center" data-testid="loading">
-            <p className="muted">{t('mosque.loading')}</p>
+            <span className="spinner" aria-hidden="true" />
+            <p className="t-callout t-secondary">{t('mosque.loading')}</p>
           </div>
         )}
         {view.name === 'error' && (
           <div className="screen center stack" data-testid="boot-error">
-            <p className="muted">{t('mosque.boot.failed')}</p>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => void resolve()}
-              disabled={busy}
-            >
+            <HeroIcon tone="sky">
+              <WifiOff size={44} strokeWidth={1.75} />
+            </HeroIcon>
+            <p className="t-body t-secondary">{t('mosque.boot.failed')}</p>
+            <Button onClick={() => void resolve()} disabled={busy}>
               {t('mosque.retry')}
-            </button>
+            </Button>
           </div>
         )}
         {view.name === 'register' && <Register onSent={() => void resolve()} />}

@@ -89,5 +89,14 @@
   "mosque.add.printCard": "Print his card",
   "mosque.print.title": "Pocket card",
   "mosque.print.hint": "Print it at 4 cm or larger, cut it and give it to the child.",
-  "mosque.print.btn": "Print"
+  "mosque.print.btn": "Print",
+  "mosque.reg.whereHeader": "Location",
+  "mosque.reg.mosqueHeader": "Mosque",
+  "mosque.reg.timeHeader": "Fajr prayer",
+  "mosque.reg.namePh": "e.g. Al-Nour Mosque",
+  "mosque.reg.cityPh": "e.g. Blida",
+  "mosque.reg.regionPh": "Write it",
+  "mosque.add.optional": "Optional. Tap the number again to clear it.",
+  "mosque.add.results": "Children found",
+  "mosque.code.rotates": "The code changes every 30 seconds."
 }

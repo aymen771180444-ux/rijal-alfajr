@@ -1,5 +1,15 @@
 {
   "appName.family": "رجال الفجر",
   "appName.mosque": "رجال الفجر — المسجد",
-  "language": "اللغة"
+  "language": "اللغة",
+  "ui.search": "بحث",
+  "ui.noResults": "لا توجد نتائج",
+  "ui.clear": "مسح",
+  "ui.close": "إغلاق",
+  "ui.done": "تم",
+  "ui.cancel": "إلغاء",
+  "ui.hours": "الساعات",
+  "ui.minutes": "الدقائق",
+  "ui.country": "البلد",
+  "ui.countryPick": "اختر البلد"
 }

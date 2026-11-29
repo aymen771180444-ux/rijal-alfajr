@@ -10,7 +10,21 @@ import {
   stepFor,
   type Mosque,
 } from '@rijal/core';
-import { QrSvg } from '../components/ui';
+import {
+  CircleCheck,
+  CircleExclamationPoint,
+  Flame,
+  MapPin,
+  MoonStar,
+  RefreshCw,
+  ScanLine,
+  Sunrise,
+  UserPlus,
+  Users,
+  WifiOff,
+} from 'lucide-react';
+import { Button, ListGroup, ListRow } from '@rijal/ui';
+import { HeroIcon, Initial, QrSvg } from '../components/ui';
 import { ScanSheet } from '../components/ScanSheet';
 import { AddSheet } from '../components/AddSheet';
 import { formatCountdown, timeInZone, useNow, useOnline } from '../lib/clock';
@@ -177,22 +191,32 @@ export function Home({
 
   return (
     <div className="screen stack" data-testid="home-screen">
-      <div className="mosque-line">
-        <strong data-testid="mosque-name">{mosque.name}</strong>
-        <span className="muted">
-          {mosque.city} · {t('mosque.code.fajr', { time: mosque.fajrTime })}
-        </span>
-        {!online && (
-          <span className="chip-warn" data-testid="offline-chip">
-            {t('mosque.offline')}
+      <section className="mosque-head">
+        <h2 className="t-title1" data-testid="mosque-name">
+          {mosque.name}
+        </h2>
+        <p className="mosque-meta t-subhead">
+          <span>
+            <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+            {mosque.city}
           </span>
-        )}
-      </div>
+          <span>
+            <Sunrise size={15} strokeWidth={2} aria-hidden="true" />
+            {t('mosque.code.fajr', { time: mosque.fajrTime })}
+          </span>
+          {!online && (
+            <span className="ui-badge ui-badge-orange" data-testid="offline-chip">
+              <WifiOff size={13} strokeWidth={2.25} aria-hidden="true" />
+              {t('mosque.offline')}
+            </span>
+          )}
+        </p>
+      </section>
 
-      <section className="code-card" aria-live="off">
+      <section className="code-card ui-card" aria-live="off">
         {open ? (
           <>
-            <h2>{t('mosque.code.title')}</h2>
+            <h3 className="t-title3">{t('mosque.code.title')}</h3>
             <div className="qr-wrap">
               {payload && <QrSvg text={payload} ecc="M" testId="code-qr" className="qr" />}
               <svg
@@ -206,11 +230,11 @@ export function Home({
                   y="1.5"
                   width="97"
                   height="97"
-                  rx="9"
+                  rx="7"
                   pathLength="100"
                   fill="none"
                   stroke="#f2c14e"
-                  strokeWidth="1.5"
+                  strokeWidth="1.6"
                   strokeLinecap="round"
                   strokeDasharray="100"
                   strokeDashoffset={ringOffset}
@@ -218,73 +242,79 @@ export function Home({
                 />
               </svg>
             </div>
+            <p className="t-footnote t-secondary code-note">
+              <RefreshCw size={13} strokeWidth={2.25} aria-hidden="true" />
+              {t('mosque.code.rotates')}
+            </p>
           </>
         ) : (
           <>
-            <div className="big-icon" aria-hidden="true">
-              🌙
-            </div>
-            <h2>{t('mosque.countdown.title')}</h2>
+            <HeroIcon tone="sky">
+              <MoonStar size={44} strokeWidth={1.75} />
+            </HeroIcon>
+            <h3 className="t-title3">{t('mosque.countdown.title')}</h3>
             <div className="countdown" data-testid="countdown" dir="ltr">
               {formatCountdown(untilOpen)}
             </div>
-            <p className="muted">{t('mosque.countdown.note')}</p>
+            <p className="t-subhead t-secondary">{t('mosque.countdown.note')}</p>
           </>
         )}
       </section>
 
       {open && (
         <div className="actions">
-          <button
-            type="button"
-            className="btn-primary"
-            data-testid="scan-btn"
+          <Button
+            testId="scan-btn"
+            icon={<ScanLine size={22} strokeWidth={2} aria-hidden="true" />}
             onClick={() => setSheet('scan')}
           >
-            📷 {t('mosque.scan.btn')}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            data-testid="add-btn"
+            {t('mosque.scan.btn')}
+          </Button>
+          <Button
+            variant="tinted"
+            testId="add-btn"
+            icon={<UserPlus size={22} strokeWidth={2} aria-hidden="true" />}
             onClick={() => setSheet('add')}
           >
-            ➕ {t('mosque.add.btn')}
-          </button>
+            {t('mosque.add.btn')}
+          </Button>
         </div>
       )}
 
-      <section className="today" data-testid="today">
-        <div className="row-between">
-          <h3>{t('mosque.today.title')}</h3>
-          <span className="chip" data-testid="today-count">
-            {t('mosque.today.count', { count: rows.length })}
+      <ListGroup
+        header={
+          <span className="today-head">
+            <span>{t('mosque.today.title')}</span>
+            <span className="ui-badge ui-badge-gold" data-testid="today-count">
+              {t('mosque.today.count', { count: rows.length })}
+            </span>
           </span>
-        </div>
-        {stale && <small className="muted">{t('mosque.today.offline')}</small>}
+        }
+        footer={stale ? t('mosque.today.offline') : undefined}
+        testId="today"
+      >
         {rows.length === 0 ? (
-          <p className="muted">{t('mosque.today.empty')}</p>
+          <ListRow
+            icon={<Users size={18} strokeWidth={2} />}
+            title={<span className="t-secondary">{t('mosque.today.empty')}</span>}
+          />
         ) : (
-          <ul className="list">
-            {rows.map((r) => (
-              <li key={r.id} className="list-row" data-testid="today-row">
-                <div>
-                  <strong>
-                    {r.firstName} {r.fatherName}
-                  </strong>
-                  <div className="muted">
-                    {t('mosque.today.age', { age: r.age })} ·{' '}
-                    {timeInZone(Date.parse(r.scannedAt), mosque.timeZone)}
-                  </div>
-                </div>
-                <div className="streak" title={t('mosque.today.streak')}>
-                  🔥 —
-                </div>
-              </li>
-            ))}
-          </ul>
+          rows.map((r) => (
+            <ListRow
+              key={r.id}
+              testId="today-row"
+              leading={<Initial name={r.firstName} />}
+              title={`${r.firstName} ${r.fatherName}`}
+              subtitle={`${t('mosque.today.age', { age: r.age })} · ${timeInZone(Date.parse(r.scannedAt), mosque.timeZone)}`}
+              trailing={
+                <span className="streak" title={t('mosque.today.streak')}>
+                  <Flame size={16} strokeWidth={2} aria-hidden="true" />—
+                </span>
+              }
+            />
+          ))
         )}
-      </section>
+      </ListGroup>
 
       {toast && (
         <div
@@ -293,7 +323,12 @@ export function Home({
           data-testid="toast"
           key={toast.n}
         >
-          {toast.text}
+          {toast.kind === 'ok' ? (
+            <CircleCheck size={22} strokeWidth={2.25} aria-hidden="true" />
+          ) : (
+            <CircleExclamationPoint size={22} strokeWidth={2.25} aria-hidden="true" />
+          )}
+          <span>{toast.text}</span>
         </div>
       )}
 

@@ -74,5 +74,8 @@
   "family.card.hint": "اطبعها (الرمز 3 سم على الأقل) واحتفظ بها في جيبك. يمكن للإمام مسحها.",
   "family.card.print": "طباعة",
   "family.card.qrAlt": "رمز بطاقة الجيب",
-  "family.card.back": "رجوع"
+  "family.card.back": "رجوع",
+  "family.form.firstNamePh": "مثلاً: يوسف",
+  "family.form.fatherNamePh": "مثلاً: أحمد",
+  "family.guardian.deleteTitle": "حذف البيانات؟"
 }

@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { addChild, makeMosque, mockSupabase, mosqueQR, scan, startWithChild } from './helpers';
+import {
+  addChild,
+  makeMosque,
+  mockSupabase,
+  mosqueQR,
+  pickCountry,
+  scan,
+  startWithChild,
+} from './helpers';
 
 const MOSQUE_ID = '22222222-2222-4222-8222-222222222222';
 
@@ -38,7 +46,7 @@ test('onboarding, scan, celebration, pending cloud, then "already counted"', asy
   await page.getByTestId('scan-button').click();
   await scan(page, mosqueQR(MOSQUE_ID, 1234568));
   await expect(page.getByTestId('already-counted')).toBeVisible();
-  await page.getByRole('button').first().click();
+  await page.getByTestId('already-home').click();
   await expect(page.getByTestId('streak-total')).toHaveText('1');
 
   // Backend contract: guardian row then child row were sent (best effort), without any secret
@@ -86,7 +94,7 @@ test('outside the Fajr window: gentle message and nothing stored', async ({ page
   await page.getByTestId('scan-button').click();
   await scan(page, mosqueQR(MOSQUE_ID));
   await expect(page.getByTestId('outside-window')).toBeVisible();
-  await page.getByRole('button').first().click();
+  await page.getByTestId('outside-back').click();
   await expect(page.getByTestId('streak-total')).toHaveText('0');
   await expect(page.getByTestId('pending-cloud')).toHaveCount(0);
 });
@@ -212,4 +220,57 @@ test('delete local data asks for confirmation', async ({ page }) => {
   await page.getByTestId('delete-yes').click();
   await expect(page.getByTestId('save-child')).toBeVisible();
   await expect(page.getByTestId('first-name')).toHaveValue('');
+});
+
+test('age chips: one choice at a time, validation needs an age', async ({ page }) => {
+  await mockSupabase(page);
+  await page.goto('/');
+  await page.getByTestId('first-name').fill('Yusuf');
+  await page.getByTestId('father-name').fill('Ahmed');
+  await pickCountry(page, 'DZ');
+  await page.getByTestId('save-child').click();
+  await expect(page.getByTestId('form-error')).toContainText('age');
+  await page.getByTestId('age-9').click();
+  await expect(page.getByTestId('age-9')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('age-4').click();
+  await expect(page.getByTestId('age-4')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('age-9')).toHaveAttribute('aria-checked', 'false');
+  await page.getByTestId('save-child').click();
+  await expect(page.getByTestId('child-name')).toHaveText('Yusuf');
+});
+
+test('country sheet: search in Arabic and Latin, flags, select closes and shows the choice', async ({
+  page,
+}) => {
+  await mockSupabase(page);
+  await page.goto('/');
+  await page.getByTestId('country').click();
+  const sheet = page.getByTestId('country-sheet');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveAttribute('role', 'dialog');
+  await expect(sheet).toHaveAttribute('aria-modal', 'true');
+
+  // Arabic search works from the English UI too (names in every language are searchable).
+  await page.getByTestId('country-search').fill('جزا');
+  const dz = page.getByTestId('country-option-DZ');
+  await expect(dz).toBeVisible();
+  await expect(dz.locator('[data-flag="DZ"] svg')).toBeVisible();
+  await expect(page.getByTestId('country-option-MA')).toHaveCount(0);
+
+  await page.getByTestId('country-search').fill('alg');
+  await expect(dz).toContainText('Algeria');
+  await page.getByTestId('country-search').fill('zzzz');
+  await expect(page.getByTestId('country-empty')).toBeVisible();
+  await page.getByTestId('country-search').fill('ALGÉ');
+  await dz.click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByTestId('country')).toContainText('Algeria');
+  await expect(page.getByTestId('country').locator('[data-flag="DZ"]')).toBeVisible();
+
+  // Reopen: the chosen row has the checkmark; Esc closes without changing it.
+  await page.getByTestId('country').click();
+  await expect(page.getByTestId('country-option-DZ')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByTestId('country')).toContainText('Algeria');
 });

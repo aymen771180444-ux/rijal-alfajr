@@ -10,7 +10,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 (des
 | C-03 | Supabase schema, RLS, Edge Functions `time`, `submit-scans`, `staff-mark` | C | backend · opus · high | C-01, U-01, U-05 | done |
 | C-04 | Family app: create child, pocket card, scan, streak, celebration | C | ui-builder · sonnet · medium | C-02 | review |
 | C-05 | Mosque app: register mosque, rotating code + countdown, list, card scan, manual add | C | ui-builder · sonnet · medium | C-02 | review |
-| C-07 | Apple-quality design pass: fonts, iOS pickers, flags, shared `packages/ui` (D34) | C | ui-builder · opus · high | C-04, C-05 | todo |
+| C-07 | Apple-quality design pass: fonts, iOS pickers, flags, shared `packages/ui` (D34) | C | ui-builder · opus · high | C-04, C-05 | review |
 | C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, C-07, U-01 | todo |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook (X later) | U | — | none | done |

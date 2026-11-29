@@ -22,6 +22,9 @@ Lane: U · Status: done · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
 - [ ] المدير يتحقق أن الرابط `/auth/v1/settings` في مشروع dev يُظهر أن الدخول المجهول مفعّل، ثم تنجح اختبارات `submit-scans` و`staff-mark`.
 
 ## Owner notes
+هل هو هذا الخيار الذي اردت تفعيله ؟
+Prevent use of leaked passwords
+بالنسبه لهذا الخيار فقد رد الموقع بأنه متوفر لخطه البرو فقط
 
 ## Manager reply
 (2026-11-29) تحققت بنفسي: الدخول المجهول مفعّل في مشروع dev، والتطبيق صار يستطيع إنشاء حساب فوراً. شكراً. الحالة: done.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sheet } from './ui';
+import { Camera, CameraOff } from 'lucide-react';
+import { Sheet } from '@rijal/ui';
 
 /** Camera scanner for pocket cards. Results go to `onScan`, the same handler as window.__rijalScan. */
 export function ScanSheet({
@@ -54,15 +55,32 @@ export function ScanSheet({
   }, []);
 
   return (
-    <Sheet title={t('mosque.scan.title')} onClose={onClose} testId="scan-sheet">
-      <div className="scan-box">
-        <video ref={video} muted playsInline />
+    <Sheet
+      title={t('mosque.scan.title')}
+      onClose={onClose}
+      size="large"
+      closeLabel={t('mosque.close')}
+      testId="scan-sheet"
+    >
+      <div className="sheet-stack">
+        <div className="scan-box">
+          <video ref={video} muted playsInline />
+          {state !== 'running' && (
+            <span className="scan-idle" aria-hidden="true">
+              {state === 'nocamera' ? (
+                <CameraOff size={44} strokeWidth={1.75} />
+              ) : (
+                <Camera size={44} strokeWidth={1.75} />
+              )}
+            </span>
+          )}
+        </div>
+        <p className="t-callout t-secondary center-text">
+          {state === 'starting' && t('mosque.scan.starting')}
+          {state === 'running' && t('mosque.scan.hint')}
+          {state === 'nocamera' && t('mosque.scan.noCamera')}
+        </p>
       </div>
-      <p className="muted center-text">
-        {state === 'starting' && t('mosque.scan.starting')}
-        {state === 'running' && t('mosque.scan.hint')}
-        {state === 'nocamera' && t('mosque.scan.noCamera')}
-      </p>
     </Sheet>
   );
 }

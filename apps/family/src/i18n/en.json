@@ -64,5 +64,8 @@
   "family.card.hint": "Print it (the code is at least 3 cm) and keep it in a pocket. The imam can scan it.",
   "family.card.print": "Print",
   "family.card.qrAlt": "Pocket card code",
-  "family.card.back": "Back"
+  "family.card.back": "Back",
+  "family.form.firstNamePh": "e.g. Yusuf",
+  "family.form.fatherNamePh": "e.g. Ahmed",
+  "family.guardian.deleteTitle": "Delete data?"
 }

@@ -20,6 +20,15 @@ async function open(page: Page, state: MockState, time: string, lang: 'ar' | 'en
   await page.goto('/');
 }
 
+/** Opens a picker sheet, searches, chooses a row and waits for the sheet to slide away. */
+async function pick(page: Page, testId: string, value: string, query: string) {
+  await page.getByTestId(testId).click();
+  await expect(page.getByTestId(`${testId}-sheet`)).toBeVisible();
+  await page.getByTestId(`${testId}-search`).fill(query);
+  await page.getByTestId(`${testId}-option-${value}`).click();
+  await expect(page.getByTestId(`${testId}-sheet`)).toHaveCount(0);
+}
+
 const payloadOf = (page: Page) => page.getByTestId('code-qr').getAttribute('data-payload');
 
 test('before the window: countdown only, no code, no scan or manual add', async ({ page }) => {
@@ -113,9 +122,9 @@ test('manual add finds "محمّد" when typing "محمد" and marks him present
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('محمّد');
 
-  await page.getByTestId('find-age').fill('10');
+  await page.getByTestId('find-age-10').click();
   await expect(page.getByTestId('find-none')).toBeVisible();
-  await page.getByTestId('find-age').fill('9');
+  await page.getByTestId('find-age-9').click();
   await page.getByTestId('find-mark').click();
   await expect(page.getByTestId('toast')).toBeVisible();
   expect(state.calls.staffMark[0]).toMatchObject({ source: 'manual', childId: CHILD_ID });
@@ -130,7 +139,7 @@ test('register a child without a phone: guardian row, child row, mark and printa
   await page.getByTestId('tab-new').click();
   await page.getByTestId('new-first').fill('Omar');
   await page.getByTestId('new-father').fill('Khaled');
-  await page.getByTestId('new-age').fill('7');
+  await page.getByTestId('new-age-7').click();
   await page.getByTestId('new-submit').click();
   await expect(page.getByTestId('child-created')).toBeVisible();
 
@@ -168,13 +177,24 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
   await expect(page.getByTestId('reg-error')).toBeVisible();
   expect(state.calls.mosquesInsert.length).toBe(0);
 
-  await page.getByTestId('reg-country').selectOption('DZ');
-  await page.getByTestId('reg-region').selectOption('Algiers');
+  await pick(page, 'reg-country', 'DZ', 'alg');
+  await pick(page, 'reg-region', 'Algiers', 'algiers');
   await page.getByTestId('reg-name').fill('Masjid Al-Nour');
   await page.getByTestId('reg-city').fill('Algiers');
   await page.getByTestId('reg-type-jami').click();
-  await page.getByTestId('reg-fajr').fill('05:30');
-  await page.getByTestId('reg-tz').selectOption('Africa/Algiers');
+  await expect(page.getByTestId('reg-type-jami')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('reg-type-masjid')).toHaveAttribute('aria-checked', 'false');
+
+  // iOS-style time wheels: tap the hour and the minute, then Done.
+  await page.getByTestId('reg-fajr').click();
+  await expect(page.getByTestId('reg-fajr-sheet')).toBeVisible();
+  await page.getByTestId('reg-fajr-h-05').click();
+  await page.getByTestId('reg-fajr-m-30').click();
+  await page.getByTestId('reg-fajr-done').click();
+  await expect(page.getByTestId('reg-fajr-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('reg-fajr-value')).toHaveText('05:30');
+
+  await pick(page, 'reg-tz', 'Africa/Algiers', 'algiers');
   await page.getByTestId('map').click({ position: { x: 120, y: 120 } });
   await expect(page.getByTestId('map-status')).toHaveText('Pin placed.');
   await page.getByTestId('reg-submit').click();
@@ -205,19 +225,129 @@ test('registration reaches "waiting for approval"', async ({ page }) => {
   });
 });
 
+test('find: country filter offers "any country" and flags; nested sheets close one by one', async ({
+  page,
+}) => {
+  const state = newState({
+    children: [
+      { id: CHILD_ID, first_name: 'Yusuf', father_name: 'Ali', age: 9, country: 'DZ' },
+      {
+        id: '44444444-4444-4444-8444-444444444444',
+        first_name: 'Yusuf',
+        father_name: 'Omar',
+        age: 9,
+        country: 'MA',
+      },
+    ],
+  });
+  await open(page, state, IN_WINDOW);
+  await page.getByTestId('add-btn').click();
+  await page.getByTestId('find-first').fill('Yusuf');
+  await expect(page.getByTestId('find-row')).toHaveCount(2);
+  await page.getByTestId('find-country').click();
+  await expect(page.getByTestId('find-country-option-')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('find-country-search').fill('maroc');
+  await expect(
+    page.getByTestId('find-country-option-MA').locator('[data-flag="MA"]'),
+  ).toBeVisible();
+  await page.getByTestId('find-country-option-MA').click();
+  await expect(page.getByTestId('find-country-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('add-sheet')).toBeVisible();
+  await expect(page.getByTestId('find-row')).toHaveCount(1);
+  await expect(page.getByTestId('find-row')).toContainText('Omar');
+
+  // The age filter is optional: tapping the chosen age again clears it.
+  await page.getByTestId('find-age-10').click();
+  await expect(page.getByTestId('find-none')).toBeVisible();
+  await page.getByTestId('find-age-10').click();
+  await expect(page.getByTestId('find-row')).toHaveCount(1);
+
+  // Esc closes only the top sheet.
+  await page.getByTestId('find-country').click();
+  await expect(page.getByTestId('find-country-sheet')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('find-country-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('add-sheet')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('add-sheet')).toHaveCount(0);
+});
+
+const SHOTS = 'apps/mosque/e2e/screenshots';
+const SEARCH = { ar: 'جزا', en: 'alg', fr: 'alg' } as const;
+
 for (const lang of ['ar', 'en', 'fr'] as const) {
-  test(`screenshots in ${lang}: code screen and countdown`, async ({ page }, info) => {
-    const shot = (name: string) =>
-      `apps/mosque/e2e/screenshots/${name}-${lang}-${info.project.name}.png`;
-    await page.setViewportSize({ width: 430, height: 900 });
-    await open(page, newState(), IN_WINDOW, lang);
+  test(`screenshots in ${lang}: registration, country sheet and time sheet`, async ({
+    page,
+    browserName,
+  }) => {
+    const shot = async (name: string, fullPage = false) => {
+      if (browserName === 'chromium')
+        await page.screenshot({ path: `${SHOTS}/${lang}-${name}.png`, fullPage });
+    };
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, newState({ mosque: null }), IN_WINDOW, lang);
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.getByTestId('register-form')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await shot('registration', true);
+
+    await page.getByTestId('reg-country').click();
+    await expect(page.getByTestId('reg-country-sheet')).toBeVisible();
+    await page.getByTestId('reg-country-search').fill(SEARCH[lang]);
+    await expect(page.getByTestId('reg-country-option-DZ')).toBeVisible();
+    await expect(
+      page.getByTestId('reg-country-option-DZ').locator('[data-flag="DZ"]'),
+    ).toBeVisible();
+    await page.waitForTimeout(400); // let the sheet finish sliding up
+    await shot('country-sheet');
+    await page.getByTestId('reg-country-option-DZ').click();
+    await expect(page.getByTestId('reg-country-sheet')).toHaveCount(0);
+
+    await page.getByTestId('reg-fajr').click();
+    await expect(page.getByTestId('reg-fajr-sheet')).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot('time-sheet');
+    await page.getByTestId('reg-fajr-done').click();
+    await expect(page.getByTestId('reg-fajr-sheet')).toHaveCount(0);
+    await shot('registration-filled', true);
+  });
+
+  test(`screenshots in ${lang}: code screen, add sheet and countdown`, async ({
+    page,
+    browserName,
+  }) => {
+    const shot = async (name: string) => {
+      if (browserName === 'chromium')
+        await page.screenshot({ path: `${SHOTS}/${lang}-${name}.png` });
+    };
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ar = lang === 'ar';
+    const state = newState({
+      today: [
+        {
+          id: 'a1',
+          scanned_at: '2026-11-30T04:40:00Z',
+          children: { first_name: ar ? 'يوسف' : 'Yusuf', father_name: ar ? 'علي' : 'Ali', age: 9 },
+        },
+      ],
+    });
+    await open(page, state, IN_WINDOW, lang);
+    await expect(page.locator('html')).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
     await expect(page.getByTestId('code-qr')).toBeVisible();
-    await page.screenshot({ path: shot('code') });
+    await expect(page.getByTestId('today-row')).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    await shot('code');
+
+    await page.getByTestId('add-btn').click();
+    await expect(page.getByTestId('add-sheet')).toBeVisible();
+    await page.waitForTimeout(400);
+    await shot('add-sheet');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('add-sheet')).toHaveCount(0);
 
     await page.clock.setFixedTime(new Date(BEFORE_WINDOW));
     await page.clock.fastForward(1000);
     await expect(page.getByTestId('countdown')).toBeVisible();
-    await page.screenshot({ path: shot('countdown') });
+    await shot('countdown');
   });
 }

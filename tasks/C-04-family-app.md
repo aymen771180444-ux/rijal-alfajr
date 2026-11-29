@@ -50,6 +50,10 @@ git clone https://github.com/dickwu/apple-design-skill.git ~/.claude/skills/appl
 Manager fixes: Arabic plural forms for the streak text (i18next `_zero/_one/_two/_few/_many/_other`: «يوم واحد / يومان / 3 أيام / 11 يوماً / 100 يوم»), en/fr singular; Prettier on all files.
 Agent notes: a local `useTranslation` (useSyncExternalStore) replaces react-i18next's hook to fix a WebKit race; two i18next copies in node_modules (dedupe in C-06);
 primary mosque = mosque of the first scan; "delete local data" signs out locally (server rows stay under the old anonymous account); attendance sync and the 7-day rule are C-06.
+هل يمكن ان نجعل التطبيق يتعرف على البلد مباشرة من الاي بي او الكوكيز بحيث يظهر البلد نلقائيا وفي نفس الوقت يمكن تعديله اذا اخطاء التطبيق القراءة؟
+بالنسبه للخط حتى انا افضل الاول كثيرا 
+واريد ان تكون النار اجمل ليس النار فقط بل جميع الرسوميات "هل تعرف تصميم تطبيق دولينغو الخاص باللغات"
+
 
 أنجز المساعد تطبيق العائلة، وتحققت بنفسي: البناء سليم، وlint نظيف، و28 اختباراً من 28 ناجحة، ومع تطبيق المسجد 50 من 50.
 رأيت الصور بالعربية: الشعلة الكبيرة 🔥 والرقم بداخلها، وزر «امسح» كبير في الأسفل، والأيام بانتظار التأكيد عليها سحابة صغيرة، والاتجاه صحيح من اليمين لليسار.

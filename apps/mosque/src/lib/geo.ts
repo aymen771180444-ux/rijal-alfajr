@@ -1,71 +1,7 @@
 import { useEffect, useState } from 'react';
 
-/** Countries offered in the registration dropdown (ISO 3166-1 alpha-2). */
-export const COUNTRIES = [
-  'DZ',
-  'MA',
-  'TN',
-  'EG',
-  'SA',
-  'YE',
-  'JO',
-  'PS',
-  'IQ',
-  'SY',
-  'LB',
-  'LY',
-  'SD',
-  'AE',
-  'KW',
-  'QA',
-  'BH',
-  'OM',
-  'MR',
-  'SO',
-  'DJ',
-  'KM',
-  'TR',
-  'FR',
-  'GB',
-  'US',
-  'CA',
-  'DE',
-  'ES',
-  'IT',
-  'BE',
-  'NL',
-  'SE',
-  'CH',
-  'NO',
-  'DK',
-  'AT',
-  'IE',
-  'PT',
-  'AU',
-  'NZ',
-  'ID',
-  'MY',
-  'PK',
-  'BD',
-  'IN',
-  'AF',
-  'IR',
-  'NG',
-  'SN',
-  'ML',
-  'NE',
-  'TD',
-  'ZA',
-  'KE',
-  'TZ',
-  'RU',
-  'BA',
-  'AL',
-  'XK',
-  'MK',
-  'SG',
-  'BR',
-];
+/** Countries and localized names are shared with the family app (same picker, same flags). */
+export { COUNTRIES, countryName } from '@rijal/ui';
 
 /** Rough map centers [lat, lng, zoom]; countries without an entry get a world view. */
 const CENTERS: Record<string, [number, number, number]> = {
@@ -95,14 +31,6 @@ const CENTERS: Record<string, [number, number, number]> = {
 };
 export function mapCenterFor(country: string): [number, number, number] {
   return CENTERS[country] ?? [25, 20, 3];
-}
-
-export function countryName(code: string, lang: string): string {
-  try {
-    return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
 }
 
 export interface Region {

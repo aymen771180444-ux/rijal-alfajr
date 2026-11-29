@@ -1,78 +1,77 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from '../lib/useTranslation';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import confetti from 'canvas-confetti';
 import QRCode from 'qrcode';
-import { CARD_QR_ECC, LANGUAGES, encodeCardQR, setLanguage, type Language } from '@rijal/core';
+import {
+  Check,
+  CircleCheckBig,
+  CircleExclamationPoint,
+  CameraOff,
+  IdCard,
+  MoonStar,
+  Printer,
+  ScanQrCode,
+  Settings,
+  Share,
+  Star,
+  Trash,
+  Trophy,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { CARD_QR_ECC, encodeCardQR } from '@rijal/core';
+import {
+  AgePicker,
+  BackButton,
+  BlockRow,
+  Button,
+  COUNTRIES,
+  CountryPicker,
+  FieldRow,
+  IconButton,
+  LanguageControl,
+  ListGroup,
+  ListRow,
+  NavBar,
+  Sheet,
+  useSheetClose,
+  type PickerLabels,
+} from '@rijal/ui';
+import { useTranslation } from '../lib/useTranslation';
 import type { ChildRow } from '../lib/db';
 import type { ChildView } from '../lib/stats';
 import { isIOS, isStandalone } from '../lib/platform';
-import { Cloud, Flame, Gear, QrIcon } from './icons';
+import { Avatar, Cloud, Flame } from './icons';
 import { Scanner } from './Scanner';
 
-const LANG_LABELS: Record<Language, string> = { ar: 'العربية', en: 'English', fr: 'Français' };
+type T = ReturnType<typeof useTranslation>['t'];
 
-const COUNTRIES = [
-  'DZ',
-  'MA',
-  'TN',
-  'LY',
-  'EG',
-  'MR',
-  'SD',
-  'SA',
-  'AE',
-  'QA',
-  'KW',
-  'BH',
-  'OM',
-  'YE',
-  'JO',
-  'LB',
-  'SY',
-  'IQ',
-  'PS',
-  'TR',
-  'IR',
-  'PK',
-  'BD',
-  'ID',
-  'MY',
-  'NG',
-  'SN',
-  'ML',
-  'NE',
-  'FR',
-  'BE',
-  'DE',
-  'ES',
-  'IT',
-  'NL',
-  'GB',
-  'CH',
-  'SE',
-  'CA',
-  'US',
-  'AU',
-];
+function pickerLabels(t: T): PickerLabels {
+  return {
+    search: t('ui.search'),
+    empty: t('ui.noResults'),
+    clear: t('ui.clear'),
+    close: t('ui.close'),
+  };
+}
+
+/** Big round icon tile used as the picture of a screen (instead of emoji). */
+function HeroIcon({
+  children,
+  tone = 'gold',
+}: {
+  children: ReactNode;
+  tone?: 'gold' | 'green' | 'sky';
+}) {
+  return (
+    <div className={`hero-icon hero-${tone}`} aria-hidden="true">
+      {children}
+    </div>
+  );
+}
 
 export function LangSwitch() {
   const { t, i18n } = useTranslation();
-  return (
-    <label className="lang">
-      <span>{t('language')}</span>
-      <select
-        data-testid="lang-switch"
-        value={i18n.language}
-        onChange={(e) => setLanguage(e.target.value as Language)}
-      >
-        {LANGUAGES.map((l) => (
-          <option key={l} value={l}>
-            {LANG_LABELS[l]}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  return <LanguageControl value={i18n.language} ariaLabel={t('language')} />;
 }
 
 export interface NewChild {
@@ -94,19 +93,12 @@ export function AddChildScreen({
   const { t, i18n } = useTranslation();
   const [firstName, setFirstName] = useState('');
   const [fatherName, setFatherName] = useState('');
-  const [age, setAge] = useState('');
+  const [age, setAge] = useState<number | null>(null);
   const [country, setCountry] = useState(() => {
     const region = navigator.language.split('-')[1]?.toUpperCase();
     return region && COUNTRIES.includes(region) ? region : 'DZ';
   });
   const [error, setError] = useState<'name' | 'age' | null>(null);
-
-  const countries = useMemo(() => {
-    const names = new Intl.DisplayNames([i18n.language], { type: 'region' });
-    return COUNTRIES.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) =>
-      a.name.localeCompare(b.name, i18n.language),
-    );
-  }, [i18n.language]);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -119,79 +111,92 @@ export function AddChildScreen({
   }
 
   return (
-    <main className="screen">
-      <h1 data-testid="app-name">{t('appName.family')}</h1>
+    <main className="screen form-screen">
       {first ? (
         <>
-          <p className="big-emoji" aria-hidden="true">
-            🌙
+          <p className="brand" data-testid="app-name">
+            <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
+            {t('appName.family')}
           </p>
-          <h2>{t('family.welcome.title')}</h2>
-          <p className="muted">{t('family.welcome.subtitle')}</p>
-          <LangSwitch />
+          <div className="hero">
+            <HeroIcon>
+              <MoonStar size={46} strokeWidth={1.75} />
+            </HeroIcon>
+            <h1 className="t-title1 t-center">{t('family.welcome.title')}</h1>
+            <p className="t-callout t-secondary t-center">{t('family.welcome.subtitle')}</p>
+          </div>
+          <ListGroup header={t('language')}>
+            <BlockRow>
+              <LangSwitch />
+            </BlockRow>
+          </ListGroup>
         </>
       ) : (
-        <h2>{t('family.addChild.title')}</h2>
+        <NavBar
+          className="bleed"
+          leading={
+            <BackButton label={t('family.form.cancel')} onClick={onCancel} testId="add-cancel" />
+          }
+          title={t('family.addChild.title')}
+        />
       )}
-      <form className="card form" onSubmit={submit} noValidate>
-        <label>
-          <span>{t('family.form.firstName')}</span>
-          <input
-            data-testid="first-name"
-            value={firstName}
-            maxLength={50}
-            onChange={(e) => setFirstName(e.target.value)}
-          />
-        </label>
-        <label>
-          <span>{t('family.form.fatherName')}</span>
-          <input
-            data-testid="father-name"
-            value={fatherName}
-            maxLength={50}
-            onChange={(e) => setFatherName(e.target.value)}
-          />
-        </label>
-        <label>
-          <span>{t('family.form.age')}</span>
-          <select data-testid="age" value={age} onChange={(e) => setAge(e.target.value)}>
-            <option value="" disabled>
-              {t('family.form.agePlaceholder')}
-            </option>
-            {Array.from({ length: 12 }, (_, i) => i + 4).map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{t('family.form.country')}</span>
-          <select
-            data-testid="country"
+      <form className="form" onSubmit={submit} noValidate>
+        <ListGroup>
+          <FieldRow label={t('family.form.firstName')}>
+            <input
+              className="ui-input"
+              data-testid="first-name"
+              value={firstName}
+              maxLength={50}
+              autoComplete="off"
+              placeholder={t('family.form.firstNamePh')}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+          </FieldRow>
+          <FieldRow label={t('family.form.fatherName')}>
+            <input
+              className="ui-input"
+              data-testid="father-name"
+              value={fatherName}
+              maxLength={50}
+              autoComplete="off"
+              placeholder={t('family.form.fatherNamePh')}
+              onChange={(e) => setFatherName(e.target.value)}
+            />
+          </FieldRow>
+        </ListGroup>
+        <ListGroup header={t('family.form.age')}>
+          <BlockRow>
+            <AgePicker
+              value={age}
+              onChange={setAge}
+              min={4}
+              max={15}
+              ariaLabel={t('family.form.age')}
+              testId="age"
+            />
+          </BlockRow>
+        </ListGroup>
+        <ListGroup>
+          <CountryPicker
             value={country}
-            onChange={(e) => setCountry(e.target.value)}
-          >
-            {countries.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={setCountry}
+            lang={i18n.language}
+            label={t('family.form.country')}
+            placeholder={t('ui.countryPick')}
+            labels={pickerLabels(t)}
+            testId="country"
+          />
+        </ListGroup>
         {error && (
-          <p className="error" role="alert" data-testid="form-error">
-            {t(error === 'name' ? 'family.form.errorName' : 'family.form.errorAge')}
+          <p className="form-error" role="alert" data-testid="form-error">
+            <CircleExclamationPoint size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{t(error === 'name' ? 'family.form.errorName' : 'family.form.errorAge')}</span>
           </p>
         )}
-        <button type="submit" className="btn primary" data-testid="save-child">
+        <Button type="submit" testId="save-child">
           {t('family.form.save')}
-        </button>
-        {!first && (
-          <button type="button" className="btn ghost" onClick={onCancel}>
-            {t('family.form.cancel')}
-          </button>
-        )}
+        </Button>
       </form>
     </main>
   );
@@ -208,13 +213,18 @@ function IosBanner() {
   });
   if (hidden || !isIOS() || isStandalone()) return null;
   return (
-    <aside className="banner" data-testid="ios-banner">
-      <div>
-        <strong>{t('family.ios.title')}</strong>
-        <p>{t('family.ios.body')}</p>
+    <aside className="banner ui-card" data-testid="ios-banner">
+      <span className="banner-icon" aria-hidden="true">
+        <Share size={20} strokeWidth={2} />
+      </span>
+      <div className="banner-text">
+        <strong className="t-headline">{t('family.ios.title')}</strong>
+        <p className="t-subhead t-secondary">{t('family.ios.body')}</p>
       </div>
       <button
-        className="btn small"
+        type="button"
+        className="banner-close"
+        aria-label={t('family.ios.dismiss')}
         onClick={() => {
           try {
             localStorage.setItem('rijal.iosBannerDismissed', '1');
@@ -224,10 +234,20 @@ function IosBanner() {
           setHidden(true);
         }}
       >
-        {t('family.ios.dismiss')}
+        <X size={18} strokeWidth={2.25} aria-hidden="true" />
       </button>
     </aside>
   );
+}
+
+function weekdayLetter(date: string, lang: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { weekday: 'narrow', timeZone: 'UTC' }).format(
+      new Date(`${date}T12:00:00Z`),
+    );
+  } catch {
+    return '';
+  }
 }
 
 export function HomeScreen({
@@ -245,89 +265,117 @@ export function HomeScreen({
   onScan: () => void;
   onGuardian: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const streak = view?.streak;
+  const current = streak?.current ?? 0;
   const broken = !!streak && streak.current === 0 && streak.longest > 0;
   return (
     <main className="screen home-screen">
-      <header className="topbar">
-        <h1 data-testid="app-name">{t('appName.family')}</h1>
-        <button
-          className="icon-btn"
-          aria-label={t('family.home.guardian')}
-          data-testid="guardian-gear"
-          onClick={onGuardian}
-        >
-          <Gear />
-        </button>
+      <header className="home-top">
+        <p className="brand" data-testid="app-name">
+          <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
+          {t('appName.family')}
+        </p>
+        <IconButton label={t('family.home.guardian')} testId="guardian-gear" onClick={onGuardian}>
+          <Settings size={22} strokeWidth={1.9} aria-hidden="true" />
+        </IconButton>
       </header>
       <IosBanner />
       {children.length > 1 && (
-        <nav className="tabs" aria-label={t('family.home.children')}>
+        <nav className="kids" aria-label={t('family.home.children')}>
           {children.map((c) => (
             <button
               key={c.id}
-              className={c.id === selected.id ? 'tab active' : 'tab'}
+              type="button"
+              className={c.id === selected.id ? 'kid active' : 'kid'}
               aria-pressed={c.id === selected.id}
               data-testid={`child-tab-${c.firstName}`}
               onClick={() => onSelect(c.id)}
             >
-              {c.firstName}
+              <Avatar id={c.id} name={c.firstName} size={30} />
+              <span>{c.firstName}</span>
             </button>
           ))}
         </nav>
       )}
-      <p className="child-name" data-testid="child-name">
-        {selected.firstName}
-      </p>
-      <div className="streak" data-testid="streak">
-        <Flame lit={(streak?.current ?? 0) > 0} />
-        <span className="streak-num" data-testid="streak-current">
-          {streak?.current ?? 0}
-        </span>
-      </div>
-      <p className="streak-label">
-        {t('family.home.streakLabel', { count: streak?.current ?? 0 })}
-      </p>
-      <div className="stats">
-        <div>
-          <span aria-hidden="true">🏆</span> {t('family.home.longest')}:{' '}
-          <b data-testid="streak-longest">{streak?.longest ?? 0}</b>
+
+      <section className="hero-card ui-card">
+        <p className="child-name t-title1" data-testid="child-name">
+          {selected.firstName}
+        </p>
+        <div className={current > 0 ? 'streak lit' : 'streak'} data-testid="streak">
+          <Flame lit={current > 0} size={150} />
+          <span className="streak-num" data-testid="streak-current">
+            {current}
+          </span>
         </div>
-        <div>
-          <span aria-hidden="true">⭐</span> {t('family.home.total')}:{' '}
-          <b data-testid="streak-total">{streak?.total ?? 0}</b>
+        <p className="streak-label t-title3">{t('family.home.streakLabel', { count: current })}</p>
+      </section>
+
+      <div className="stat-row">
+        <div className="stat ui-card">
+          <span className="stat-icon gold" aria-hidden="true">
+            <Trophy size={22} strokeWidth={1.9} />
+          </span>
+          <b className="stat-num" data-testid="streak-longest">
+            {streak?.longest ?? 0}
+          </b>
+          <span className="stat-label">{t('family.home.longest')}</span>
+        </div>
+        <div className="stat ui-card">
+          <span className="stat-icon sky" aria-hidden="true">
+            <Star size={22} strokeWidth={1.9} />
+          </span>
+          <b className="stat-num" data-testid="streak-total">
+            {streak?.total ?? 0}
+          </b>
+          <span className="stat-label">{t('family.home.total')}</span>
         </div>
       </div>
+
       {view && (
-        <ul className="week" aria-hidden="false">
-          {view.week.map((d) => (
+        <ul className="week ui-card">
+          {view.week.map((d, i) => (
             <li
               key={d.date}
-              className={`day ${d.state}`}
+              className={`day ${d.state}${i === view.week.length - 1 ? ' today' : ''}`}
               data-testid={`day-${d.state}`}
               title={d.date}
               aria-label={`${d.date}: ${t(d.state === 'confirmed' ? 'family.home.dayDone' : d.state === 'pending' ? 'family.home.dayPending' : 'family.home.dayEmpty')}`}
             >
-              {d.state === 'pending' ? <Cloud /> : d.state === 'confirmed' ? '✓' : ''}
+              <span className="day-dot">
+                {d.state === 'pending' ? (
+                  <Cloud size={20} />
+                ) : d.state === 'confirmed' ? (
+                  <Check size={20} strokeWidth={3} aria-hidden="true" />
+                ) : null}
+              </span>
+              <span className="day-name" aria-hidden="true">
+                {weekdayLetter(d.date, i18n.language)}
+              </span>
             </li>
           ))}
         </ul>
       )}
       {!!streak?.pendingCount && (
-        <p className="pending-note" data-testid="pending-cloud">
+        <p className="pill-note" data-testid="pending-cloud">
           <Cloud /> {t('family.home.pending', { count: streak.pendingCount })}
         </p>
       )}
       {broken && (
-        <p className="comfort" data-testid="comfort">
+        <p className="comfort ui-card" data-testid="comfort">
           {t('family.home.broken', { count: streak.longest })}
         </p>
       )}
-      {streak && streak.total === 0 && <p className="muted">{t('family.home.start')}</p>}
-      <button className="btn scan" data-testid="scan-button" onClick={onScan}>
-        <QrIcon /> {t('family.home.scan')}
-      </button>
+      {streak && streak.total === 0 && (
+        <p className="t-callout t-secondary t-center">{t('family.home.start')}</p>
+      )}
+      <div className="dock">
+        <button type="button" className="scan-btn" data-testid="scan-button" onClick={onScan}>
+          <ScanQrCode size={34} strokeWidth={2} aria-hidden="true" />
+          <span>{t('family.home.scan')}</span>
+        </button>
+      </div>
     </main>
   );
 }
@@ -345,54 +393,63 @@ export function ScanScreen({
   const [problem, setProblem] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const noticeEl = notice && (
-    <p className="notice" role="status" data-testid="scan-notice" data-kind={notice}>
-      {t(notice === 'card' ? 'family.scan.card' : 'family.scan.invalid')}
+    <p className="notice ui-card" role="status" data-testid="scan-notice" data-kind={notice}>
+      <CircleExclamationPoint size={20} strokeWidth={2} aria-hidden="true" />
+      <span>{t(notice === 'card' ? 'family.scan.card' : 'family.scan.invalid')}</span>
     </p>
   );
 
   if (problem) {
     return (
-      <main className="screen" data-testid="camera-help">
+      <main className="screen center-screen" data-testid="camera-help">
         {noticeEl}
-        <p className="big-emoji" aria-hidden="true">
-          📷
-        </p>
-        <h2>{t('family.camera.title')}</h2>
-        <p className="muted">{t('family.camera.body')}</p>
-        <section className="card">
-          <h3>{t('family.camera.iphoneTitle')}</h3>
-          <p>{t('family.camera.iphoneSteps')}</p>
-        </section>
-        <section className="card">
-          <h3>{t('family.camera.androidTitle')}</h3>
-          <p>{t('family.camera.androidSteps')}</p>
-        </section>
-        <button
-          className="btn primary"
-          onClick={() => {
-            setProblem(false);
-            setAttempt((n) => n + 1);
-          }}
-        >
-          {t('family.camera.retry')}
-        </button>
-        <button className="btn ghost" onClick={onBack}>
-          {t('family.scan.back')}
-        </button>
+        <HeroIcon tone="sky">
+          <CameraOff size={44} strokeWidth={1.75} />
+        </HeroIcon>
+        <h1 className="t-title2 t-center">{t('family.camera.title')}</h1>
+        <p className="t-callout t-secondary t-center">{t('family.camera.body')}</p>
+        <div className="wide">
+          <ListGroup header={t('family.camera.iphoneTitle')}>
+            <BlockRow>
+              <p className="t-subhead">{t('family.camera.iphoneSteps')}</p>
+            </BlockRow>
+          </ListGroup>
+          <ListGroup header={t('family.camera.androidTitle')}>
+            <BlockRow>
+              <p className="t-subhead">{t('family.camera.androidSteps')}</p>
+            </BlockRow>
+          </ListGroup>
+        </div>
+        <div className="actions">
+          <Button
+            onClick={() => {
+              setProblem(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('family.camera.retry')}
+          </Button>
+          <Button variant="gray" onClick={onBack}>
+            {t('family.scan.back')}
+          </Button>
+        </div>
       </main>
     );
   }
 
   return (
     <main className="screen scan-screen">
-      <h2>{t('family.scan.title')}</h2>
+      <h1 className="t-title2 t-center scan-title">{t('family.scan.title')}</h1>
       <div className="viewfinder">
         <Scanner key={attempt} onText={onText} onProblem={() => setProblem(true)} />
+        <span className="vf-corners" aria-hidden="true" />
       </div>
       {noticeEl}
-      <button className="btn ghost" data-testid="scan-back" onClick={onBack}>
-        {t('family.scan.back')}
-      </button>
+      <div className="dock">
+        <Button variant="gray" testId="scan-back" onClick={onBack}>
+          {t('family.scan.back')}
+        </Button>
+      </div>
     </main>
   );
 }
@@ -400,15 +457,19 @@ export function ScanScreen({
 export function OutsideScreen({ onBack }: { onBack: () => void }) {
   const { t } = useTranslation();
   return (
-    <main className="screen" data-testid="outside-window">
-      <p className="big-emoji" aria-hidden="true">
-        🌙
-      </p>
-      <h2>{t('family.outside.title')}</h2>
-      <p className="muted">{t('family.outside.body')}</p>
-      <button className="btn primary" onClick={onBack}>
-        {t('family.outside.back')}
-      </button>
+    <main className="screen center-screen" data-testid="outside-window">
+      <div className="center-body">
+        <HeroIcon tone="sky">
+          <MoonStar size={50} strokeWidth={1.75} />
+        </HeroIcon>
+        <h1 className="t-title1 t-center">{t('family.outside.title')}</h1>
+        <p className="t-body t-secondary t-center">{t('family.outside.body')}</p>
+      </div>
+      <div className="dock">
+        <Button testId="outside-back" onClick={onBack}>
+          {t('family.outside.back')}
+        </Button>
+      </div>
     </main>
   );
 }
@@ -426,38 +487,47 @@ export function WhoScreen({
   const [checked, setChecked] = useState<Set<string>>(new Set());
   return (
     <main className="screen" data-testid="who-came">
-      <h2>{t('family.who.title')}</h2>
+      <h1 className="t-title1 t-center who-title">{t('family.who.title')}</h1>
       <ul className="who-list">
-        {children.map((c) => (
-          <li key={c.id}>
-            <label className="who-item">
-              <input
-                type="checkbox"
-                data-testid={`who-${c.firstName}`}
-                checked={checked.has(c.id)}
-                onChange={(e) => {
-                  const next = new Set(checked);
-                  if (e.target.checked) next.add(c.id);
-                  else next.delete(c.id);
-                  setChecked(next);
-                }}
-              />
-              <span>{c.firstName}</span>
-            </label>
-          </li>
-        ))}
+        {children.map((c) => {
+          const on = checked.has(c.id);
+          return (
+            <li key={c.id}>
+              <label className={on ? 'who-item ui-card on' : 'who-item ui-card'}>
+                <input
+                  type="checkbox"
+                  className="who-input"
+                  data-testid={`who-${c.firstName}`}
+                  checked={on}
+                  onChange={(e) => {
+                    const next = new Set(checked);
+                    if (e.target.checked) next.add(c.id);
+                    else next.delete(c.id);
+                    setChecked(next);
+                  }}
+                />
+                <Avatar id={c.id} name={c.firstName} size={44} />
+                <span className="who-name">{c.firstName}</span>
+                <span className="who-check" aria-hidden="true">
+                  {on && <Check size={22} strokeWidth={3} />}
+                </span>
+              </label>
+            </li>
+          );
+        })}
       </ul>
-      <button
-        className="btn primary"
-        data-testid="who-confirm"
-        disabled={checked.size === 0}
-        onClick={() => onConfirm(children.filter((c) => checked.has(c.id)))}
-      >
-        {t('family.who.confirm')}
-      </button>
-      <button className="btn ghost" onClick={onBack}>
-        {t('family.scan.back')}
-      </button>
+      <div className="dock">
+        <Button
+          testId="who-confirm"
+          disabled={checked.size === 0}
+          onClick={() => onConfirm(children.filter((c) => checked.has(c.id)))}
+        >
+          {t('family.who.confirm')}
+        </Button>
+        <Button variant="plain" onClick={onBack}>
+          {t('family.scan.back')}
+        </Button>
+      </div>
     </main>
   );
 }
@@ -485,35 +555,45 @@ export function DoneScreen({
       particleCount: 160,
       spread: 100,
       origin: { y: 0.6 },
+      colors: ['#f2c14e', '#ffd76e', '#ffffff', '#9db8ee', '#f29a2e'],
       disableForReducedMotion: true,
     });
     navigator.vibrate?.([120, 60, 120]);
   }, []);
   return (
     <main className="screen done-screen" data-testid="celebration">
-      <p className="big-emoji" aria-hidden="true">
-        🎉
-      </p>
-      <h2>{t('family.done.title')}</h2>
-      {items.map((i) => (
-        <div className="done-item" key={i.child.id}>
-          <Flame size={72} />
-          <p data-testid="done-streak">
-            {t('family.done.streak', { name: i.child.firstName, count: i.current })}
-          </p>
-        </div>
-      ))}
-      <p className="pending-note" data-testid="done-pending">
-        <Cloud /> {t('family.done.pending')}
-      </p>
-      {already.length > 0 && (
-        <p className="muted">
-          {t('family.done.alsoCounted', { names: already.map((c) => c.firstName).join('، ') })}
+      <div className="center-body">
+        <p className="party" aria-hidden="true">
+          🎉
         </p>
-      )}
-      <button className="btn primary" data-testid="done-home" onClick={onHome}>
-        {t('family.done.home')}
-      </button>
+        <h1 className="t-large-title t-center t-gold">{t('family.done.title')}</h1>
+        <div className="done-list">
+          {items.map((i) => (
+            <div className="done-item ui-card" key={i.child.id}>
+              <div className="streak medium lit">
+                <Flame size={108} />
+                <span className="streak-num">{i.current}</span>
+              </div>
+              <p className="t-title3" data-testid="done-streak">
+                {t('family.done.streak', { name: i.child.firstName, count: i.current })}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="pill-note" data-testid="done-pending">
+          <Cloud /> {t('family.done.pending')}
+        </p>
+        {already.length > 0 && (
+          <p className="t-subhead t-secondary t-center">
+            {t('family.done.alsoCounted', { names: already.map((c) => c.firstName).join('، ') })}
+          </p>
+        )}
+      </div>
+      <div className="dock">
+        <Button testId="done-home" onClick={onHome}>
+          {t('family.done.home')}
+        </Button>
+      </div>
     </main>
   );
 }
@@ -521,16 +601,41 @@ export function DoneScreen({
 export function AlreadyScreen({ names, onHome }: { names: string[]; onHome: () => void }) {
   const { t } = useTranslation();
   return (
-    <main className="screen" data-testid="already-counted">
-      <p className="big-emoji" aria-hidden="true">
-        ✅
-      </p>
-      <h2>{t('family.already.title')}</h2>
-      <p className="muted">{t('family.already.body', { names: names.join('، ') })}</p>
-      <button className="btn primary" onClick={onHome}>
-        {t('family.done.home')}
-      </button>
+    <main className="screen center-screen" data-testid="already-counted">
+      <div className="center-body">
+        <HeroIcon tone="green">
+          <CircleCheckBig size={50} strokeWidth={1.75} />
+        </HeroIcon>
+        <h1 className="t-title1 t-center">{t('family.already.title')}</h1>
+        <p className="t-body t-secondary t-center">
+          {t('family.already.body', { names: names.join('، ') })}
+        </p>
+      </div>
+      <div className="dock">
+        <Button testId="already-home" onClick={onHome}>
+          {t('family.done.home')}
+        </Button>
+      </div>
     </main>
+  );
+}
+
+function DeleteConfirm({ onDelete }: { onDelete: () => void }) {
+  const { t } = useTranslation();
+  const close = useSheetClose();
+  return (
+    <div className="confirm">
+      <HeroIcon tone="gold">
+        <Trash size={36} strokeWidth={1.75} />
+      </HeroIcon>
+      <p className="t-callout t-center">{t('family.guardian.deleteWarning')}</p>
+      <Button variant="danger" testId="delete-yes" onClick={onDelete}>
+        {t('family.guardian.deleteYes')}
+      </Button>
+      <Button variant="gray" onClick={close}>
+        {t('family.guardian.cancel')}
+      </Button>
+    </div>
   );
 }
 
@@ -550,49 +655,62 @@ export function GuardianScreen({
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   return (
-    <main className="screen" data-testid="guardian-area">
-      <h2>{t('family.guardian.title')}</h2>
-      <LangSwitch />
-      <button className="btn primary" data-testid="add-child" onClick={onAdd}>
-        {t('family.guardian.addChild')}
-      </button>
+    <main className="screen list-screen" data-testid="guardian-area">
+      <NavBar
+        className="bleed"
+        leading={
+          <BackButton label={t('family.scan.back')} onClick={onBack} testId="guardian-back" />
+        }
+        title={t('family.guardian.title')}
+      />
+      <ListGroup header={t('family.guardian.language')}>
+        <BlockRow>
+          <LangSwitch />
+        </BlockRow>
+      </ListGroup>
+      <ListGroup header={t('family.home.children')}>
+        <ListRow
+          icon={<UserPlus size={18} strokeWidth={2} />}
+          title={t('family.guardian.addChild')}
+          tone="tint"
+          onClick={onAdd}
+          testId="add-child"
+        />
+      </ListGroup>
       {children.length > 0 && (
-        <section className="card">
-          <h3>{t('family.guardian.cards')}</h3>
+        <ListGroup header={t('family.guardian.cards')}>
           {children.map((c) => (
-            <button
+            <ListRow
               key={c.id}
-              className="btn"
-              data-testid={`card-${c.firstName}`}
+              leading={<Avatar id={c.id} name={c.firstName} size={30} />}
+              title={t('family.guardian.card', { name: c.firstName })}
+              detail={<IdCard size={20} strokeWidth={1.9} aria-hidden="true" />}
+              chevron
               onClick={() => onCard(c.id)}
-            >
-              {t('family.guardian.card', { name: c.firstName })}
-            </button>
+              testId={`card-${c.firstName}`}
+            />
           ))}
-        </section>
+        </ListGroup>
       )}
-      {confirming ? (
-        <section className="card danger" data-testid="delete-confirm">
-          <p>{t('family.guardian.deleteWarning')}</p>
-          <button className="btn danger-btn" data-testid="delete-yes" onClick={onDelete}>
-            {t('family.guardian.deleteYes')}
-          </button>
-          <button className="btn ghost" onClick={() => setConfirming(false)}>
-            {t('family.guardian.cancel')}
-          </button>
-        </section>
-      ) : (
-        <button
-          className="btn ghost danger-text"
-          data-testid="delete-data"
+      <ListGroup>
+        <ListRow
+          icon={<Trash size={18} strokeWidth={2} />}
+          title={t('family.guardian.delete')}
+          tone="danger"
           onClick={() => setConfirming(true)}
+          testId="delete-data"
+        />
+      </ListGroup>
+      {confirming && (
+        <Sheet
+          title={t('family.guardian.deleteTitle')}
+          onClose={() => setConfirming(false)}
+          closeLabel={t('ui.close')}
+          testId="delete-confirm"
         >
-          {t('family.guardian.delete')}
-        </button>
+          <DeleteConfirm onDelete={onDelete} />
+        </Sheet>
       )}
-      <button className="btn ghost" data-testid="guardian-back" onClick={onBack}>
-        {t('family.scan.back')}
-      </button>
     </main>
   );
 }
@@ -607,6 +725,7 @@ export function CardScreen({ child, onBack }: { child: ChildRow; onBack: () => v
       errorCorrectionLevel: CARD_QR_ECC,
       margin: 2,
       width: 640,
+      color: { dark: '#0b1d3a', light: '#ffffff' },
     }).then((url) => {
       if (live) setSrc(url);
     });
@@ -616,32 +735,41 @@ export function CardScreen({ child, onBack }: { child: ChildRow; onBack: () => v
   }, [payload]);
   return (
     <main className="screen card-screen" data-testid="pocket-card">
-      <h2 className="no-print">{t('family.card.title')}</h2>
-      <div className="card-sheet">
-        {src && (
-          <img
-            className="card-qr"
-            data-testid="card-qr"
-            data-payload={payload}
-            src={src}
-            alt={t('family.card.qrAlt')}
-          />
-        )}
-        <p className="card-name" data-testid="card-name">
-          {child.firstName}
-        </p>
+      <NavBar
+        className="bleed no-print"
+        leading={<BackButton label={t('family.card.back')} onClick={onBack} testId="card-back" />}
+        title={t('family.card.title')}
+      />
+      <div className="card-stage">
+        <div className="card-sheet">
+          <p className="card-brand no-print" aria-hidden="true">
+            <MoonStar size={16} strokeWidth={2} />
+            {t('appName.family')}
+          </p>
+          {src && (
+            <img
+              className="card-qr"
+              data-testid="card-qr"
+              data-payload={payload}
+              src={src}
+              alt={t('family.card.qrAlt')}
+            />
+          )}
+          <p className="card-name" data-testid="card-name">
+            {child.firstName}
+          </p>
+        </div>
       </div>
-      <p className="muted no-print">{t('family.card.hint')}</p>
-      <button
-        className="btn primary no-print"
-        data-testid="card-print"
-        onClick={() => window.print()}
-      >
-        {t('family.card.print')}
-      </button>
-      <button className="btn ghost no-print" onClick={onBack}>
-        {t('family.card.back')}
-      </button>
+      <p className="t-footnote t-secondary t-center no-print">{t('family.card.hint')}</p>
+      <div className="dock no-print">
+        <Button
+          testId="card-print"
+          icon={<Printer size={20} strokeWidth={2} aria-hidden="true" />}
+          onClick={() => window.print()}
+        >
+          {t('family.card.print')}
+        </Button>
+      </div>
     </main>
   );
 }

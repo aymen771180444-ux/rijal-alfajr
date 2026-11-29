@@ -1,5 +1,5 @@
 # C-07: Apple-quality design pass for both apps
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-04, C-05 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-04, C-05 · Estimate: 1 session
 Agent / model / effort: ui-builder · opus · high
 
 ## Goal
@@ -37,18 +37,25 @@ Both PWAs look and feel like a polished Apple app on every device (iPhone, Andro
 new shared i18n keys in `packages/core/src/i18n/*.json` (only if a string is used by both apps).
 
 ## Steps
-- [ ] 1. `packages/ui`: fonts, tokens, components above, with a small Vitest/jsdom or Playwright check for Sheet + CountryPicker search.
-- [ ] 2. Family app: restyle every screen with the UI kit; replace selects; flags in the country picker.
-- [ ] 3. Mosque app: same; region, type, time zone and Fajr time pickers.
-- [ ] 4. E2E updated for the new pickers; screenshots ar/en/fr of: onboarding form, country sheet (with flags), child home, mosque registration, code screen.
+- [x] 1. `packages/ui`: fonts, tokens, components above, with a small Vitest/jsdom or Playwright check for Sheet + CountryPicker search.
+- [x] 2. Family app: restyle every screen with the UI kit; replace selects; flags in the country picker.
+- [x] 3. Mosque app: same; region, type, time zone and Fajr time pickers.
+- [x] 4. E2E updated for the new pickers; screenshots ar/en/fr of: onboarding form, country sheet (with flags), child home, mosque registration, code screen.
 
 ## Done when (verifiable)
-- [ ] No native `<select>` left in either app (grep).
-- [ ] Screenshots taken in Chromium on Windows show Inter + the Arabic font (not Segoe UI), flags in the country sheet, correct RTL.
-- [ ] `npm run build`, `npm test`, `npm run lint`, and `npx playwright test` (both apps, Chromium + WebKit) pass.
+- [x] No native `<select>` left in either app (grep).
+- [x] Screenshots taken in Chromium on Windows show Inter + the Arabic font (not Segoe UI), flags in the country sheet, correct RTL.
+- [x] `npm run build`, `npm test`, `npm run lint`, and `npx playwright test` (both apps, Chromium + WebKit) pass.
 
 ## Owner notes
-(اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
-
+عند التحويل من العربيه الى اللغتين الاخريين او العكس هناك انتقال غير سلس حيث يقفز خيار العربيه بين الطرفين والافضل ان يكون ثابتا ولا يتغير بتغير اختيار المستخدم ويوجد علم صغير بجانب كل لغه يدل عليها وافضل لو كان لكل ادخال لديه واجهه خاصه ويتم الانتقال الى الاخرى بعد كل ادخال لانه تطبيق اطفال وقد يتشتت وينسى ادخال معلومات بالاسفل , اعتقد لو تصمم على اساس ادخال واحد لكل واجهه فهو افضل مثل واجهه لادخال الاسم وواجهه لادخال الدوله وواجهه لادخال العمر وهكذا وفيهن بعض المرح وجذابات للطفل
+وايضا الاسبوع بالنسبه للمسلمين يبدأ من السبت وينتهي الجمعه وليس مثل التقويم الغربي يبدأ من الاثنين هذه ملاحظه مهمه يجب ان تعدلها
+بالنسبه لطباعه البطائق يمكن تقسيم الورقه لثلاثه اعمده وعدة صفوف  في تطبيق الامام ليطبع ورقه واحده ثم يقصقصها لعده اطفال والمقاس المعياري هو اي فور 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-11-29) What changed: new `packages/ui` (fonts.css, tokens.css, Sheet, Button, List, NavBar, SegmentedControl, PickerList, PickerField, CountryPicker + 63-country list with SVG flags, AgePicker, TimePicker, TimeZonePicker); both apps restyled on it; workbox precaches the 5 woff2 fonts; shared `ui.*` i18n keys; e2e updated (+ font check via DevTools: Arabic = IBM Plex Sans Arabic, Latin = Inter, never Segoe/Arial). Manager added `@rijal/core` to `packages/ui` dependencies.
+Manager checks: no `<select>` left (grep 0); build, 77 unit, lint, prettier clean; Playwright 62/62 (both apps, Chromium + WebKit); screenshots reviewed. Bundles grew (family 763 kB / mosque 908 kB raw) — split in C-06.
+
+أنجز المساعد إعادة التصميم في التطبيقين، وتحققت بنفسي: لا توجد أي قائمة منسدلة من نوع المتصفح، و62 اختباراً من 62 ناجحة، وفحص آلي يتأكد أن الخط العربي هو IBM Plex Sans Arabic والإنجليزي Inter حتى على ويندوز.
+الجديد: قوائم تنزلق من الأسفل مثل آيفون، والدول بأعلامها مع بحث، والعمر بأزرار أرقام كبيرة، ومفتاح اللغة بثلاثة أجزاء، ووقت الفجر بعجلات مثل ساعة آيفون، وأيقونات خطّية أنيقة بدل الرموز التعبيرية.
+جرّبه بنفسك الآن: تطبيق العائلة على http://localhost:5173 وتطبيق المسجد على http://localhost:5175. الحالة: review.

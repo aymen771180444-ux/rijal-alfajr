@@ -1,30 +1,48 @@
+import { useId } from 'react';
+
+/** The streak flame (illustration, not chrome): warm gradient when lit, cool slate when not. */
 export function Flame({ lit = true, size = 120 }: { lit?: boolean; size?: number }) {
+  const id = useId().replace(/:/g, '');
+  const outer = lit ? ['#ffd36b', '#f6a23a', '#ea6a2a'] : ['#8a9ab8', '#66779a', '#4c5c80'];
+  const inner = lit ? ['#fff6d8', '#ffd76e'] : ['#b6c1d6', '#8d9bb8'];
   return (
     <svg
       width={size}
       height={size * 1.2}
       viewBox="0 0 100 120"
       aria-hidden="true"
-      className="flame"
+      className={lit ? 'flame lit' : 'flame'}
     >
+      <defs>
+        <linearGradient id={`${id}o`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={outer[0]} />
+          <stop offset="0.55" stopColor={outer[1]} />
+          <stop offset="1" stopColor={outer[2]} />
+        </linearGradient>
+        <linearGradient id={`${id}i`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={inner[0]} />
+          <stop offset="1" stopColor={inner[1]} />
+        </linearGradient>
+      </defs>
       <path
-        d="M50 4c6 22 30 34 30 66a30 30 0 0 1-60 0c0-14 6-22 12-30 2 10 8 14 12 14C42 40 38 22 50 4z"
-        fill={lit ? '#f2a33a' : '#5b6b8a'}
+        d="M50 3c7 21 31 33 31 66a31 31 0 0 1-62 0c0-14 6-23 12-31 2 10 8 15 12 15C41 40 37 22 50 3z"
+        fill={`url(#${id}o)`}
       />
       <path
-        d="M50 54c4 12 16 18 16 34a16 16 0 0 1-32 0c0-8 4-12 8-18 2 5 5 7 7 7-2-8-1-16 1-23z"
-        fill={lit ? '#f2c14e' : '#7d8aa6'}
+        d="M50 50c5 13 18 20 18 37a18 18 0 0 1-36 0c0-9 4-14 9-20 2 6 5 8 8 8-2-9-1-17 1-25z"
+        fill={`url(#${id}i)`}
       />
     </svg>
   );
 }
 
+/** Soft filled cloud: "waiting to sync". */
 export function Cloud({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="cloud">
       <path
         d="M7 18a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"
-        fill="#cfe0ff"
+        fill="#d6e4ff"
         stroke="#9db8ee"
         strokeWidth="1"
       />
@@ -32,24 +50,20 @@ export function Cloud({ size = 18 }: { size?: number }) {
   );
 }
 
-export function Gear({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M19.4 13a7.9 7.9 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.9 7.9 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
-      />
-    </svg>
-  );
-}
+const AVATAR_COLORS = ['#f2c14e', '#5ac8fa', '#34c759', '#ff9f0a', '#bf5af2', '#ff6482'];
 
-export function QrIcon({ size = 36 }: { size?: number }) {
+/** Colored initial circle so a child finds his own tab before he can read. */
+export function Avatar({ id, name, size = 32 }: { id: string; name: string; size?: number }) {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const bg = AVATAR_COLORS[h % AVATAR_COLORS.length];
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8 0h2v2h-2zm4 0h4v2h-4zm-4 4h2v2h-2zm4 0h2v2h-2zm2-2h2v2h-2z"
-      />
-    </svg>
+    <span
+      className="avatar"
+      aria-hidden="true"
+      style={{ inlineSize: size, blockSize: size, background: bg, fontSize: size * 0.48 }}
+    >
+      {Array.from(name.trim())[0] ?? ''}
+    </span>
   );
 }

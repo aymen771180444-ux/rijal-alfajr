@@ -64,5 +64,8 @@
   "family.card.hint": "Imprimez-la (le code fait au moins 3 cm) et gardez-la en poche. L'imam peut la scanner.",
   "family.card.print": "Imprimer",
   "family.card.qrAlt": "Code de la carte de poche",
-  "family.card.back": "Retour"
+  "family.card.back": "Retour",
+  "family.form.firstNamePh": "ex. : Youssef",
+  "family.form.fatherNamePh": "ex. : Ahmed",
+  "family.guardian.deleteTitle": "Supprimer les données ?"
 }

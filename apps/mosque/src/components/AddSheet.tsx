@@ -1,10 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CircleCheckBig, CircleExclamationPoint, Printer, Search, UserPlus } from 'lucide-react';
 import { normalizeName, sameName } from '@rijal/core';
-import { Sheet } from './ui';
+import {
+  AgePicker,
+  BlockRow,
+  Button,
+  CountryPicker,
+  FieldRow,
+  ListGroup,
+  ListRow,
+  SegmentedControl,
+  Sheet,
+} from '@rijal/ui';
+import { HeroIcon, Initial, pickerLabels } from './ui';
 import { PrintCard } from './PrintCard';
-import { COUNTRIES, countryName } from '../lib/geo';
+import { countryName } from '../lib/geo';
 import { fetchVisibleChildren, registerChildWithoutPhone, type ChildLite } from '../lib/api';
+
+/** Ages staff can register or filter by (the server accepts 3-18). */
+const AGE_MIN = 3;
+const AGE_MAX = 18;
 
 interface Props {
   userId: string;
@@ -22,7 +38,7 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
   const [loadError, setLoadError] = useState(false);
   const [first, setFirst] = useState('');
   const [father, setFather] = useState('');
-  const [age, setAge] = useState('');
+  const [age, setAge] = useState<number | null>(null);
   const [country, setCountry] = useState('');
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -34,22 +50,13 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
   };
   useEffect(load, []);
 
-  const countries = useMemo(
-    () =>
-      [...COUNTRIES].sort((a, b) =>
-        countryName(a, i18n.language).localeCompare(countryName(b, i18n.language)),
-      ),
-    [i18n.language],
-  );
-
   const matches = useMemo(() => {
     if (!children || normalizeName(first) === '') return [];
-    const ageN = age.trim() === '' ? null : Number(age);
     return children.filter(
       (c) =>
         sameName(c.firstName, first) &&
         (normalizeName(father) === '' || sameName(c.fatherName, father)) &&
-        (ageN === null || c.age === ageN) &&
+        (age === null || c.age === age) &&
         (country === '' || c.country === country),
     );
   }, [children, first, father, age, country]);
@@ -63,137 +70,144 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
   };
 
   return (
-    <Sheet title={t('mosque.add.title')} onClose={onClose} testId="add-sheet">
-      <div className="seg" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'find'}
-          className={tab === 'find' ? 'seg-on' : ''}
-          data-testid="tab-find"
-          onClick={() => setTab('find')}
-        >
-          {t('mosque.add.tabFind')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'new'}
-          className={tab === 'new' ? 'seg-on' : ''}
-          data-testid="tab-new"
-          onClick={() => setTab('new')}
-        >
-          {t('mosque.add.tabNew')}
-        </button>
-      </div>
-
-      {tab === 'find' ? (
-        <div className="stack">
-          <label className="field">
-            <span>{t('mosque.add.first')}</span>
-            <input
-              data-testid="find-first"
-              value={first}
-              onChange={(e) => setFirst(e.target.value)}
-            />
-          </label>
-          <label className="field">
-            <span>{t('mosque.add.father')}</span>
-            <input
-              data-testid="find-father"
-              value={father}
-              onChange={(e) => setFather(e.target.value)}
-            />
-          </label>
-          <div className="two-col">
-            <label className="field">
-              <span>{t('mosque.add.age')}</span>
-              <input
-                data-testid="find-age"
-                inputMode="numeric"
-                value={age}
-                onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))}
-              />
-            </label>
-            <label className="field">
-              <span>{t('mosque.add.country')}</span>
-              <select
-                data-testid="find-country"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-              >
-                <option value="">{t('mosque.add.anyCountry')}</option>
-                {countries.map((c) => (
-                  <option key={c} value={c}>
-                    {countryName(c, i18n.language)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {loadError ? (
-            <p className="error" role="alert">
-              {t('mosque.add.loadFail')}{' '}
-              <button type="button" className="btn-ghost" onClick={load}>
-                {t('mosque.retry')}
-              </button>
-            </p>
-          ) : children === null ? (
-            <p className="muted">{t('mosque.add.loading')}</p>
-          ) : normalizeName(first) === '' ? (
-            <p className="muted">{t('mosque.add.typeFirst')}</p>
-          ) : matches.length === 0 ? (
-            <div className="stack">
-              <p className="muted" data-testid="find-none">
-                {t('mosque.add.none')}
-              </p>
-              <button type="button" className="btn-secondary" onClick={() => setTab('new')}>
-                {t('mosque.add.tabNew')}
-              </button>
-            </div>
-          ) : (
-            <ul className="list" data-testid="find-results">
-              {matches.map((c) => (
-                <li key={c.id} className="list-row" data-testid="find-row">
-                  <div>
-                    <strong>
-                      {c.firstName} {c.fatherName}
-                    </strong>
-                    <div className="muted">
-                      {t('mosque.today.age', { age: c.age })} ·{' '}
-                      {countryName(c.country, i18n.language)}
-                    </div>
-                  </div>
-                  {marked.has(c.id) ? (
-                    <span className="chip-ok">✓ {t('mosque.add.marked')}</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn-primary small"
-                      disabled={busyId !== null}
-                      data-testid="find-mark"
-                      onClick={() => void mark(c.id)}
-                    >
-                      {t('mosque.add.mark')}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ) : (
-        <NewChild
-          userId={userId}
-          mosqueId={mosqueId}
-          defaultCountry={defaultCountry}
-          countries={countries}
-          onMark={onMark}
-          onDone={onClose}
-          prefillFirst={first}
+    <Sheet
+      title={t('mosque.add.title')}
+      onClose={onClose}
+      size="large"
+      closeLabel={t('mosque.close')}
+      testId="add-sheet"
+    >
+      <div className="sheet-stack">
+        <SegmentedControl
+          kind="tab"
+          large
+          ariaLabel={t('mosque.add.title')}
+          value={tab}
+          onChange={setTab}
+          segments={[
+            { value: 'find', label: t('mosque.add.tabFind'), testId: 'tab-find' },
+            { value: 'new', label: t('mosque.add.tabNew'), testId: 'tab-new' },
+          ]}
         />
-      )}
+
+        {tab === 'find' ? (
+          <>
+            <ListGroup>
+              <FieldRow label={t('mosque.add.first')}>
+                <input
+                  className="ui-input"
+                  data-testid="find-first"
+                  value={first}
+                  autoComplete="off"
+                  onChange={(e) => setFirst(e.target.value)}
+                />
+              </FieldRow>
+              <FieldRow label={t('mosque.add.father')}>
+                <input
+                  className="ui-input"
+                  data-testid="find-father"
+                  value={father}
+                  autoComplete="off"
+                  onChange={(e) => setFather(e.target.value)}
+                />
+              </FieldRow>
+            </ListGroup>
+            <ListGroup header={t('mosque.add.age')} footer={t('mosque.add.optional')}>
+              <BlockRow>
+                <AgePicker
+                  value={age}
+                  onChange={setAge}
+                  min={AGE_MIN}
+                  max={AGE_MAX}
+                  clearable
+                  ariaLabel={t('mosque.add.age')}
+                  testId="find-age"
+                />
+              </BlockRow>
+            </ListGroup>
+            <ListGroup>
+              <CountryPicker
+                value={country}
+                onChange={setCountry}
+                lang={i18n.language}
+                label={t('mosque.add.country')}
+                placeholder={t('ui.countryPick')}
+                any={t('mosque.add.anyCountry')}
+                labels={pickerLabels(t)}
+                testId="find-country"
+              />
+            </ListGroup>
+
+            {loadError ? (
+              <div className="form-error" role="alert">
+                <CircleExclamationPoint size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{t('mosque.add.loadFail')}</span>
+                <Button variant="plain" size="small" onClick={load}>
+                  {t('mosque.retry')}
+                </Button>
+              </div>
+            ) : children === null ? (
+              <p className="t-callout t-secondary t-center">{t('mosque.add.loading')}</p>
+            ) : normalizeName(first) === '' ? (
+              <p className="hint-line t-callout t-secondary">
+                <Search size={18} strokeWidth={2} aria-hidden="true" />
+                {t('mosque.add.typeFirst')}
+              </p>
+            ) : matches.length === 0 ? (
+              <div className="stack">
+                <p className="t-callout t-secondary t-center" data-testid="find-none">
+                  {t('mosque.add.none')}
+                </p>
+                <Button
+                  variant="tinted"
+                  icon={<UserPlus size={20} strokeWidth={2} aria-hidden="true" />}
+                  onClick={() => setTab('new')}
+                >
+                  {t('mosque.add.tabNew')}
+                </Button>
+              </div>
+            ) : (
+              <ListGroup header={t('mosque.add.results')} testId="find-results">
+                {matches.map((c) => (
+                  <ListRow
+                    key={c.id}
+                    testId="find-row"
+                    leading={<Initial name={c.firstName} />}
+                    title={`${c.firstName} ${c.fatherName}`}
+                    subtitle={`${t('mosque.today.age', { age: c.age })} · ${countryName(c.country, i18n.language)}`}
+                    trailing={
+                      marked.has(c.id) ? (
+                        <span className="ui-badge ui-badge-green">
+                          <CircleCheckBig size={14} strokeWidth={2.25} aria-hidden="true" />
+                          {t('mosque.add.marked')}
+                        </span>
+                      ) : (
+                        <Button
+                          size="small"
+                          disabled={busyId !== null}
+                          testId="find-mark"
+                          onClick={() => void mark(c.id)}
+                        >
+                          {t('mosque.add.mark')}
+                        </Button>
+                      )
+                    }
+                  />
+                ))}
+              </ListGroup>
+            )}
+          </>
+        ) : (
+          <NewChild
+            userId={userId}
+            mosqueId={mosqueId}
+            defaultCountry={defaultCountry}
+            onMark={onMark}
+            onDone={onClose}
+            prefillFirst={first}
+          />
+        )}
+      </div>
     </Sheet>
   );
 }
@@ -202,7 +216,6 @@ function NewChild({
   userId,
   mosqueId,
   defaultCountry,
-  countries,
   onMark,
   onDone,
   prefillFirst,
@@ -210,7 +223,6 @@ function NewChild({
   userId: string;
   mosqueId: string;
   defaultCountry: string;
-  countries: string[];
   onMark: (childId: string) => Promise<boolean>;
   onDone: () => void;
   prefillFirst: string;
@@ -218,7 +230,7 @@ function NewChild({
   const { t, i18n } = useTranslation();
   const [first, setFirst] = useState(prefillFirst);
   const [father, setFather] = useState('');
-  const [age, setAge] = useState('');
+  const [age, setAge] = useState<number | null>(null);
   const [country, setCountry] = useState(defaultCountry);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -232,17 +244,17 @@ function NewChild({
 
   const submit = async () => {
     if (busy) return;
-    const ageN = Number(age);
-    if (!first.trim() || !father.trim() || !country || age === '')
+    if (!first.trim() || !father.trim() || !country || age === null)
       return setError('mosque.add.needAll');
-    if (!Number.isInteger(ageN) || ageN < 3 || ageN > 18) return setError('mosque.add.ageRange');
+    if (!Number.isInteger(age) || age < AGE_MIN || age > AGE_MAX)
+      return setError('mosque.add.ageRange');
     setError('');
     setBusy(true);
     try {
       const id = await registerChildWithoutPhone(userId, mosqueId, {
         firstName: first,
         fatherName: father,
-        age: ageN,
+        age,
         country,
       });
       setCreated({ id, firstName: first.trim(), fatherName: father.trim() });
@@ -254,36 +266,37 @@ function NewChild({
 
   if (created) {
     return (
-      <div className="stack center-text" data-testid="child-created">
-        <div className="big-icon" aria-hidden="true">
-          ✅
-        </div>
-        <h3>
+      <div className="stack center-text created" data-testid="child-created">
+        <HeroIcon tone="green">
+          <CircleCheckBig size={44} strokeWidth={1.75} />
+        </HeroIcon>
+        <h3 className="t-title2">
           {t('mosque.add.registered', { name: `${created.firstName} ${created.fatherName}` })}
         </h3>
         {marked ? (
-          <span className="chip-ok">✓ {t('mosque.add.marked')}</span>
+          <span className="ui-badge ui-badge-green created-badge">
+            <CircleCheckBig size={14} strokeWidth={2.25} aria-hidden="true" />
+            {t('mosque.add.marked')}
+          </span>
         ) : (
-          <button
-            type="button"
-            className="btn-primary"
-            data-testid="mark-now"
+          <Button
+            testId="mark-now"
             onClick={() => void onMark(created.id).then((ok) => ok && setMarked(true))}
           >
             {t('mosque.add.markNow')}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="btn-secondary"
-          data-testid="print-card-btn"
+        <Button
+          variant="tinted"
+          testId="print-card-btn"
+          icon={<Printer size={20} strokeWidth={2} aria-hidden="true" />}
           onClick={() => setPrinting(true)}
         >
-          🖨️ {t('mosque.add.printCard')}
-        </button>
-        <button type="button" className="btn-ghost" onClick={onDone}>
+          {t('mosque.add.printCard')}
+        </Button>
+        <Button variant="plain" onClick={onDone}>
           {t('mosque.done')}
-        </button>
+        </Button>
         {printing && (
           <PrintCard
             childId={created.id}
@@ -297,65 +310,68 @@ function NewChild({
 
   return (
     <form
-      className="stack"
+      className="sheet-stack"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <p className="muted">{t('mosque.add.newIntro')}</p>
-      <label className="field">
-        <span>{t('mosque.add.first')}</span>
-        <input
-          data-testid="new-first"
-          value={first}
-          maxLength={50}
-          onChange={(e) => setFirst(e.target.value)}
-        />
-      </label>
-      <label className="field">
-        <span>{t('mosque.add.father')}</span>
-        <input
-          data-testid="new-father"
-          value={father}
-          maxLength={50}
-          onChange={(e) => setFather(e.target.value)}
-        />
-      </label>
-      <div className="two-col">
-        <label className="field">
-          <span>{t('mosque.add.age')}</span>
+      <p className="t-subhead t-secondary">{t('mosque.add.newIntro')}</p>
+      <ListGroup>
+        <FieldRow label={t('mosque.add.first')}>
           <input
-            data-testid="new-age"
-            inputMode="numeric"
-            value={age}
-            onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))}
+            className="ui-input"
+            data-testid="new-first"
+            value={first}
+            maxLength={50}
+            autoComplete="off"
+            onChange={(e) => setFirst(e.target.value)}
           />
-        </label>
-        <label className="field">
-          <span>{t('mosque.add.country')}</span>
-          <select
-            data-testid="new-country"
-            value={country}
-            onChange={(e) => setCountry(e.target.value)}
-          >
-            {countries.map((c) => (
-              <option key={c} value={c}>
-                {countryName(c, i18n.language)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+        </FieldRow>
+        <FieldRow label={t('mosque.add.father')}>
+          <input
+            className="ui-input"
+            data-testid="new-father"
+            value={father}
+            maxLength={50}
+            autoComplete="off"
+            onChange={(e) => setFather(e.target.value)}
+          />
+        </FieldRow>
+      </ListGroup>
+      <ListGroup header={t('mosque.add.age')}>
+        <BlockRow>
+          <AgePicker
+            value={age}
+            onChange={setAge}
+            min={AGE_MIN}
+            max={AGE_MAX}
+            ariaLabel={t('mosque.add.age')}
+            testId="new-age"
+          />
+        </BlockRow>
+      </ListGroup>
+      <ListGroup>
+        <CountryPicker
+          value={country}
+          onChange={setCountry}
+          lang={i18n.language}
+          label={t('mosque.add.country')}
+          placeholder={t('ui.countryPick')}
+          labels={pickerLabels(t)}
+          testId="new-country"
+        />
+      </ListGroup>
       {error && (
-        <p className="error" role="alert">
-          {t(error)}
+        <p className="form-error" role="alert">
+          <CircleExclamationPoint size={18} strokeWidth={2} aria-hidden="true" />
+          <span>{t(error)}</span>
         </p>
       )}
-      <button type="submit" className="btn-primary" disabled={busy} data-testid="new-submit">
+      <Button type="submit" disabled={busy} testId="new-submit">
         {busy ? t('mosque.add.registering') : t('mosque.add.register')}
-      </button>
+      </Button>
     </form>
   );
 }

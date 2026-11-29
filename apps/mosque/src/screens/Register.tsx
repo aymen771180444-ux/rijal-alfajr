@@ -1,15 +1,21 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CircleExclamationPoint, Clock, Earth, LocateFixed, MapPin, Send } from 'lucide-react';
 import { parseFajrTime, type Mosque } from '@rijal/core';
-import { MapPicker } from '../components/MapPicker';
 import {
-  COUNTRIES,
-  countryName,
-  deviceTimeZone,
-  mapCenterFor,
-  timeZoneList,
-  useRegions,
-} from '../lib/geo';
+  Button,
+  CountryPicker,
+  FieldRow,
+  ListGroup,
+  ListRow,
+  NavBar,
+  PickerField,
+  TimePicker,
+  TimeZonePicker,
+} from '@rijal/ui';
+import { MapPicker } from '../components/MapPicker';
+import { pickerLabels } from '../components/ui';
+import { deviceTimeZone, mapCenterFor, timeZoneList, useRegions } from '../lib/geo';
 import { insertMosque } from '../lib/api';
 
 const TYPES: Mosque['type'][] = ['jami', 'masjid', 'musalla'];
@@ -29,12 +35,17 @@ export function Register({ onSent }: { onSent: () => void }) {
   const [busy, setBusy] = useState(false);
 
   const regions = useRegions(country);
-  const countries = useMemo(
+  const regionItems = useMemo(
     () =>
-      [...COUNTRIES].sort((a, b) => countryName(a, lang).localeCompare(countryName(b, lang), lang)),
-    [lang],
+      (regions ?? []).map((r) => ({
+        value: r.en,
+        label: lang === 'ar' && r.ar ? r.ar : r.en,
+        keywords: [r.en, r.ar ?? ''],
+      })),
+    [regions, lang],
   );
   const zones = useMemo(() => timeZoneList(deviceTimeZone()), []);
+  const labels = pickerLabels(t);
 
   const locate = () => {
     navigator.geolocation?.getCurrentPosition(
@@ -76,140 +87,148 @@ export function Register({ onSent }: { onSent: () => void }) {
   const center = mapCenterFor(country);
 
   return (
-    <form className="screen stack" onSubmit={submit} data-testid="register-form" noValidate>
-      <h2>{t('mosque.reg.title')}</h2>
-      <p className="muted">{t('mosque.reg.intro')}</p>
+    <form className="screen stack form" onSubmit={submit} data-testid="register-form" noValidate>
+      <NavBar className="bleed" title={t('mosque.reg.title')} subtitle={t('mosque.reg.intro')} />
 
-      <label className="field">
-        <span>{t('mosque.reg.country')}</span>
-        <select
-          data-testid="reg-country"
+      <ListGroup header={t('mosque.reg.mosqueHeader')}>
+        <FieldRow label={t('mosque.reg.name')}>
+          <input
+            className="ui-input"
+            data-testid="reg-name"
+            value={name}
+            maxLength={120}
+            autoComplete="off"
+            placeholder={t('mosque.reg.namePh')}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </FieldRow>
+      </ListGroup>
+
+      <ListGroup header={t('mosque.reg.type')} role="radiogroup" ariaLabel={t('mosque.reg.type')}>
+        {TYPES.map((x) => (
+          <ListRow
+            key={x}
+            title={t(`mosque.type.${x}`)}
+            checked={type === x}
+            onClick={() => setType(x)}
+            testId={`reg-type-${x}`}
+            role="radio"
+            ariaLabel={t(`mosque.type.${x}`)}
+          />
+        ))}
+      </ListGroup>
+
+      <ListGroup header={t('mosque.reg.whereHeader')}>
+        <CountryPicker
           value={country}
-          onChange={(e) => {
-            setCountry(e.target.value);
-            setRegion('');
+          onChange={(c) => {
+            if (c !== country) setRegion('');
+            setCountry(c);
           }}
-        >
-          <option value="">{t('mosque.reg.countryPick')}</option>
-          {countries.map((c) => (
-            <option key={c} value={c}>
-              {countryName(c, lang)}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {country && (
-        <label className="field">
-          <span>{regions ? t('mosque.reg.region') : t('mosque.reg.regionFree')}</span>
-          {regions ? (
-            <select
-              data-testid="reg-region"
+          lang={lang}
+          label={t('mosque.reg.country')}
+          placeholder={t('mosque.reg.countryPick')}
+          labels={labels}
+          testId="reg-country"
+        />
+        {country &&
+          (regions ? (
+            <PickerField
+              label={t('mosque.reg.region')}
+              sheetTitle={t('mosque.reg.region')}
               value={region}
-              onChange={(e) => setRegion(e.target.value)}
-            >
-              <option value="">{t('mosque.reg.regionPick')}</option>
-              {regions.map((r) => (
-                <option key={r.en} value={r.en}>
-                  {lang === 'ar' && r.ar ? r.ar : r.en}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              data-testid="reg-region"
-              value={region}
-              maxLength={80}
-              onChange={(e) => setRegion(e.target.value)}
-              disabled={regions === undefined}
+              onChange={setRegion}
+              items={regionItems}
+              placeholder={t('mosque.reg.regionPick')}
+              labels={labels}
+              testId="reg-region"
             />
-          )}
-        </label>
-      )}
-
-      <label className="field">
-        <span>{t('mosque.reg.name')}</span>
-        <input
-          data-testid="reg-name"
-          value={name}
-          maxLength={120}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="field">
-        <span>{t('mosque.reg.city')}</span>
-        <input
-          data-testid="reg-city"
-          value={city}
-          maxLength={80}
-          onChange={(e) => setCity(e.target.value)}
-        />
-      </label>
-
-      <fieldset className="field">
-        <legend>{t('mosque.reg.type')}</legend>
-        <div className="seg" role="radiogroup">
-          {TYPES.map((x) => (
-            <button
-              key={x}
-              type="button"
-              role="radio"
-              aria-checked={type === x}
-              className={type === x ? 'seg-on' : ''}
-              data-testid={`reg-type-${x}`}
-              onClick={() => setType(x)}
-            >
-              {t(`mosque.type.${x}`)}
-            </button>
+          ) : (
+            <FieldRow label={t('mosque.reg.region')}>
+              <input
+                className="ui-input"
+                data-testid="reg-region"
+                value={region}
+                maxLength={80}
+                placeholder={t('mosque.reg.regionPh')}
+                onChange={(e) => setRegion(e.target.value)}
+                disabled={regions === undefined}
+              />
+            </FieldRow>
           ))}
-        </div>
-      </fieldset>
+        <FieldRow label={t('mosque.reg.city')}>
+          <input
+            className="ui-input"
+            data-testid="reg-city"
+            value={city}
+            maxLength={80}
+            autoComplete="off"
+            placeholder={t('mosque.reg.cityPh')}
+            onChange={(e) => setCity(e.target.value)}
+          />
+        </FieldRow>
+      </ListGroup>
 
-      <div className="field">
-        <span>{t('mosque.reg.map')}</span>
+      <ListGroup header={t('mosque.reg.map')} className="map-group">
         <MapPicker center={center} value={pin} onChange={setPin} />
-        <div className="row-between">
-          <small className="muted" data-testid="map-status">
+        <div className="map-foot">
+          <span className={pin ? 'map-status placed' : 'map-status'} data-testid="map-status">
+            <MapPin size={16} strokeWidth={2} aria-hidden="true" />
             {pin ? t('mosque.reg.mapPlaced') : t('mosque.reg.mapHint')}
-          </small>
-          <button type="button" className="btn-ghost" onClick={locate}>
+          </span>
+          <Button
+            variant="tinted"
+            size="small"
+            icon={<LocateFixed size={16} strokeWidth={2} aria-hidden="true" />}
+            onClick={locate}
+          >
             {t('mosque.reg.locate')}
-          </button>
+          </Button>
         </div>
-      </div>
+      </ListGroup>
 
-      <label className="field">
-        <span>{t('mosque.reg.fajr')}</span>
-        <input
-          data-testid="reg-fajr"
-          type="time"
+      <ListGroup header={t('mosque.reg.timeHeader')} footer={t('mosque.reg.fajrHint')}>
+        <TimePicker
+          label={t('mosque.reg.fajr')}
           value={fajr}
-          onChange={(e) => setFajr(e.target.value)}
+          onChange={setFajr}
+          testId="reg-fajr"
+          icon={<Clock size={18} strokeWidth={2} />}
+          labels={{
+            done: t('ui.done'),
+            cancel: t('ui.cancel'),
+            hours: t('ui.hours'),
+            minutes: t('ui.minutes'),
+          }}
         />
-        <small className="muted">{t('mosque.reg.fajrHint')}</small>
-      </label>
+        <TimeZonePicker
+          label={t('mosque.reg.tz')}
+          value={tz}
+          onChange={setTz}
+          zones={zones}
+          lang={lang}
+          labels={labels}
+          testId="reg-tz"
+          icon={<Earth size={18} strokeWidth={2} />}
+        />
+      </ListGroup>
 
-      <label className="field">
-        <span>{t('mosque.reg.tz')}</span>
-        <select data-testid="reg-tz" value={tz} onChange={(e) => setTz(e.target.value)}>
-          {zones.map((z) => (
-            <option key={z} value={z}>
-              {z}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <p className="muted soon">{t('mosque.reg.soon')}</p>
+      <p className="t-footnote t-secondary soon">{t('mosque.reg.soon')}</p>
 
       {error && (
-        <p className="error" role="alert" data-testid="reg-error">
-          {t(error)}
+        <p className="form-error" role="alert" data-testid="reg-error">
+          <CircleExclamationPoint size={18} strokeWidth={2} aria-hidden="true" />
+          <span>{t(error)}</span>
         </p>
       )}
-      <button type="submit" className="btn-primary" disabled={busy} data-testid="reg-submit">
+      <Button
+        type="submit"
+        disabled={busy}
+        testId="reg-submit"
+        icon={<Send className="ui-flip" size={18} strokeWidth={2} aria-hidden="true" />}
+      >
         {busy ? t('mosque.reg.sending') : t('mosque.reg.submit')}
-      </button>
+      </Button>
     </form>
   );
 }

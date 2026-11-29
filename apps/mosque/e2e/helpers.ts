@@ -118,12 +118,13 @@ export async function mockSupabase(page: Page, state: MockState): Promise<void> 
     },
   };
 
-  await page.route('**/*.tile.openstreetmap.org/**', (route) =>
+  // Map tiles (any OSM tile host) are mocked too (a plain land-colored pixel): no network in e2e.
+  await page.route(/tile\.openstreetmap\.org\//, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'image/png',
       body: Buffer.from(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGN49uohAAVrArL8ffr+AAAAAElFTkSuQmCC',
         'base64',
       ),
     }),

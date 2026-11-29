@@ -1,5 +1,15 @@
 {
   "appName.family": "Rijal Al-Fajr",
   "appName.mosque": "Rijal Al-Fajr — Mosque",
-  "language": "Language"
+  "language": "Language",
+  "ui.search": "Search",
+  "ui.noResults": "No results",
+  "ui.clear": "Clear",
+  "ui.close": "Close",
+  "ui.done": "Done",
+  "ui.cancel": "Cancel",
+  "ui.hours": "Hours",
+  "ui.minutes": "Minutes",
+  "ui.country": "Country",
+  "ui.countryPick": "Choose a country"
 }
