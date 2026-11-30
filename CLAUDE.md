@@ -31,6 +31,11 @@ Subagents may only touch the files their task names.
 5. While agents work, point the owner to his open U- tasks.
 6. Before ending (or when tokens run low), update the board and make sure there are O- tasks ready for the wait.
 
+### Reels (marketing videos)
+When the owner asks for a reel/video: read `tasks/REELS-BACKLOG.md` first, show the available ideas in Arabic, recommend one
+with a reason (phase, last published, Published log results, current trend), and let him choose. Then follow the `animated-reel`
+skill (reference project `marketing/reels-01/`), one C- task per reel. Log every published reel and its numbers in the backlog.
+
 ### Task lanes
 - `C-` Claude Code tasks (agents build; owner approves before start).
 - `U-` owner tasks done while the model works.
