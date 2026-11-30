@@ -1,5 +1,5 @@
 # C-11: First animated reel (Arabic, vertical, ~35 s)
-Lane: C · Status: review · Plan: v1.4 · Depends on: none · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: none · Estimate: 1 session
 Agent / model / effort: general-purpose (Remotion skill) · opus · medium
 
 ## Goal
@@ -43,7 +43,7 @@ Scene timings follow the real narration; adjust them to the audio.
 ## Done when (verifiable)
 - [x] `reel-01.mp4` plays, is 1080×1920, and its length matches the narration.
 - [x] No faces, no music, Arabic text correct and right-to-left.
-- [ ] Owner approves the draft.
+- [x] Owner approves the draft (2026-12-01).
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
@@ -59,3 +59,5 @@ Example names in the imam list (أحمد، يوسف…) are made up. The app log
 
 صنعتُ المقطع: ٤٠ ثانية، طولي للريلز، بصوت مازن، رسوم بلا وجوه، مؤثرات خفيفة بلا موسيقى، وترجمة مكتوبة لكل جملة لأن كثيراً من الناس يشاهدون بلا صوت.
 الملف: `marketing/reels-01/out/reel-01.mp4`. شاهده وأخبرني بأي تعديل (نص، توقيت، ألوان، الشعار). الحالة: review.
+(2026-12-01) Owner approved. Manager uploaded the MP4, a cover image and the app icon to the owner's Google Drive folder «رجال الفجر — مواد النشر», with a ready caption doc. Status: done.
+اعتمدتَ الفيديو، ورفعته مع صورة الغلاف ووصف جاهز إلى مجلد «رجال الفجر — مواد النشر» في جوجل درايف. الحالة: done.
