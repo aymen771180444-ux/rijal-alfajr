@@ -11,7 +11,7 @@ Owner: manager. Created 2026-12-01. Language: structure in English, on-screen/vo
    C- task → stills review → MP4 → upload to Drive folder «رجال الفجر — مواد النشر» → caption doc.
 4. Set the idea's status to `made (C-xx)`; after publishing, add a row to the Published log. Re-read results before recommending.
 
-Statuses: `idea` · `made (C-xx)` · `published` · `parked` (waiting for a prerequisite).
+Statuses: `idea` · `planned (C-xx)` · `made (C-xx)` · `published` · `parked` (waiting for a prerequisite).
 
 ## Rules for every reel
 - Flat 2D, **no faces**, no photos of real children, no music (light SFX only), subtitles for every spoken line, 1080×1920.
@@ -71,7 +71,7 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## E. Reach / healthy debate (for followers; ask, don't attack)
 | ID | Title | Hook | Beats | Ask | Status |
 |---|---|---|---|---|---|
-| R-40 | جائزة أم لا جائزة؟ | سؤال يختلف عليه الآباء: هل تكافئ طفلك على الصلاة؟ | show both sides fairly (30 s), no verdict, ask viewers to vote in comments | vote in comments | idea |
+| R-40 | جائزة أم لا جائزة؟ | سؤال يختلف عليه الآباء: هل تكافئ طفلك على الصلاة؟ | show both sides fairly (30 s), no verdict, ask viewers to vote in comments | vote in comments | planned (C-12, Blender) |
 | R-41 | الجائزة للأول أم للجميع؟ | طفل حضر ٤٠ يومًا وآخر ٣٩… من يستحق؟ | dilemma; our app lets each mosque choose | comment | idea |
 | R-42 | الترند انتهى؟ | هل انتهت حملة رجال الفجر؟ نعم أم لا؟ | show signs both ways; «it ends only if we let it» | comment + follow | idea |
 | R-43 | بكم سنة يبدأ؟ | ٤ سنوات صغير على صلاة الفجر؟ | age debate (our app: ~4–15); gentle, no verdict | comment | idea |
@@ -91,6 +91,14 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## Recommendation now (2026-12-01)
 Next: **R-40 جائزة أم لا جائزة؟** — a fair debate question brings comments and reach while the trend is still alive, and it sets
 up R-10 (our answer) as the follow-up reel. Then R-21 (first 10 mosques) to turn new followers into pilots.
+
+## Trend watch
+A scheduled task (`rijal-trend-watch`, daily 09:00) writes `marketing/TREND-WATCH.md`. Read its newest entry and the ⚠️ section
+before recommending a reel.
+
+## Results
+Metricool is connected (brand with Instagram + TikTok `rijal.al.fajr`): pull each reel's numbers with the Metricool tools
+into the Published log before recommending the next reel.
 
 ## Published log
 | Reel | Task | Date | Platform | Link | Views | Likes | Comments | Shares | Saves | Follows | Notes |
