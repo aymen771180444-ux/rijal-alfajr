@@ -9,6 +9,7 @@ import {
   clockOffsetFrom,
   initialSyncState,
   isSyncStale,
+  isTransientStatus,
   mapResults,
   nextSyncState,
   parseSubmitResponse,
@@ -449,5 +450,17 @@ describe('runSync with a fake server', () => {
     const res = await runSync({ load: st.load, apply: st.apply, send: srv.send });
     expect(res.confirmed).toBe(1);
     expect(st.db.get(a.id)!.status).toBe('confirmed');
+  });
+});
+
+describe('isTransientStatus (D-6)', () => {
+  it('network errors, timeouts, rate limits and 5xx are transient', () => {
+    for (const s of [0, 408, 429, 500, 502, 503, 504]) expect(isTransientStatus(s)).toBe(true);
+    expect(isTransientStatus(undefined)).toBe(true);
+    expect(isTransientStatus(null)).toBe(true);
+    expect(isTransientStatus(Number.NaN)).toBe(true);
+  });
+  it('other 4xx are permanent', () => {
+    for (const s of [400, 401, 403, 404, 409, 422]) expect(isTransientStatus(s)).toBe(false);
   });
 });

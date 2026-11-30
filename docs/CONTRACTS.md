@@ -55,9 +55,11 @@ One attendance per (childId, date). A second scan the same day is a no-op, not a
 - `code = HMAC-SHA256(secret, `${mosqueId}:${step}`)` → first 8 bytes → base32 (13 chars, uppercase).
 - QR payload (string): `RAF1|<mosqueId>|<step>|<code>`. QR error correction level **M** on screen.
 - Valid if the server recomputes the code for `step` and `|step - serverStep| <= 1` at scan time
-  (for offline scans, compare against `scannedAt`, which must itself be within 7 days of the sync).
+  (for offline scans, compare against `scannedAt`, which must itself be within 30 days of the sync, D39).
 - Mosque app shows the code only inside the window; otherwise a countdown to the next window opening.
 - Clock offset: each app calls the `time` Edge Function on start/online and stores `offsetMs = serverNow - deviceNow`.
+  The family app also refreshes it on every sync and retries it before a scan while it was never calibrated; a scan made
+  uncalibrated is stored with `clockUnchecked`, held back, corrected by the measured offset, then sent (C-10).
 
 ## Pocket card QR
 Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm. First name printed under it.
@@ -81,12 +83,18 @@ that day's window has closed with no attendance (D28). Today with no attendance 
 If the child has no primary mosque, the caller uses the zone of the mosque of his last attendance.
 
 ## Name normalization (packages/core/src/normalize.ts)
-Remove tashkeel and tatweel, unify أ/إ/آ→ا, ى→ي, ة→ه for comparisons only (never for display). Trim and collapse spaces.
+Remove tashkeel and tatweel, unify أ/إ/آ→ا, ى→ي, ة→ه, ؤ→و, ئ→ي, Persian ی→ي and ک→ك, «عبد X»→«عبدX», for comparisons only (never for display). Trim and collapse spaces.
+The family app warns (never blocks) when a new child's normalized first + father name equals an existing child.
 
 ## Sync
 Family app keeps `Attendance` rows in Dexie with `status: 'pending'`. On reconnect: POST batch to Edge Function `submit-scans`.
 Response per row: `confirmed` | `rejected` (with reason). Reason `server_error` is transient: keep the row pending and retry; every other reason is final. Retry with backoff; never delete a pending row until the server answers.
 If last successful sync > 7 days: still store scans? **No** — show "connect to the internet" and do not accept new scans until synced.
+Server accepts a pending scan up to 30 days after `scannedAt` (D39). Batches ≤ 100 rows, oldest first; backoff 10 s → 10 min ±20%.
+Unsynced children are uploaded first; a child upload refused with a permanent 4xx does not keep `lastSyncAt` from moving (network/408/429/5xx do).
+New rows are sent when the child leaves the done screen, so a sibling tick can be undone first; undo deletes only a today, still-pending,
+not-in-flight row. Rejected rows never block a new scan of the same day. Primary mosque: set on the first scan (even offline), pushed during
+sync until accepted; auto-switch per D21 = 14 confirmed days at another mosque after the last confirmed day at the current primary (`primary.ts`).
 
 ## App i18n and e2e (v0.1)
 Shared strings: `packages/core/src/i18n/*.json`. App strings: `apps/<app>/src/i18n/{ar,en,fr}.json`, keys prefixed `family.` / `mosque.`,

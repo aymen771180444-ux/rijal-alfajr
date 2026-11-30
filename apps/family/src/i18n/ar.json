@@ -119,5 +119,15 @@
   "family.sync.lastSync_few": "آخر اتصال قبل {{count}} أيام",
   "family.sync.lastSync_many": "آخر اتصال قبل {{count}} يوماً",
   "family.sync.lastSync_other": "آخر اتصال قبل {{count}} يوم",
-  "family.sync.retry": "حاول مجدداً"
+  "family.sync.retry": "حاول مجدداً",
+  "family.done.unchecked": "تم الحفظ على هذا الهاتف. لم نتمكّن بعدُ من التحقق من ساعة الهاتف، وسيُراجَع هذا اليوم عند الاتصال بالإنترنت.",
+  "family.done.undo": "ليس {{name}}؟ ألغِ التسجيل",
+  "family.home.undo": "إلغاء تسجيل اليوم",
+  "family.home.undoTitle": "إلغاء تسجيل اليوم؟",
+  "family.home.undoBody": "سيُحذف تسجيل {{name}} لهذا اليوم من هذا الهاتف. إن كان قد صلّى الفجر في المسجد فيمكنه المسح من جديد ما دام الرمز ظاهرًا.",
+  "family.home.undoYes": "نعم، ألغِ",
+  "family.wiz.father.duplicate": "يوجد على هذا الهاتف طفل باسم {{name}} وبنفس اسم الأب. يمكنك إضافته مع ذلك إن كان طفلًا آخر.",
+  "family.storage.title": "لا يمكن الحفظ على هذا الهاتف",
+  "family.storage.body": "المتصفح يمنع حفظ البيانات. أوقِف وضع التصفح الخاص، أو اسمح لهذا الموقع بحفظ البيانات في إعدادات المتصفح، ثم حاول مرة أخرى.",
+  "family.storage.retry": "حاول مرة أخرى"
 }

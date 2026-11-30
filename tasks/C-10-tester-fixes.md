@@ -1,5 +1,5 @@
 # C-10: Fix the defects found by the C-06 tester pass
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-06 (steps 1–3) · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-06 (steps 1–3) · Estimate: 1 session
 Agent / model / effort: core-logic + backend · opus · high
 
 ## Goal
@@ -51,19 +51,27 @@ All new text via i18n (ar/en/fr, Arabic first, RTL, Arabic plurals where counts 
 `apps/family/src/**`, `apps/family/e2e/**`, `apps/mosque/src/i18n/*.json`, `apps/mosque/src/screens/*` (camera message + D-11 note), `apps/mosque/e2e/**`.
 
 ## Steps
-- [ ] 1. D-1 server limit + redeploy + edge smoke.
-- [ ] 2. D-2, D-3, D-6 in the family scan/sync code with e2e.
-- [ ] 3. D-4, D-5, D-7, D-8 with tests.
-- [ ] 3b. D-9, D-10, D-11 with tests.
-- [ ] 4. Remove `test.fail` markers for fixed bugs; all checks pass.
+- [x] 1. D-1 server limit + redeploy + edge smoke.
+- [x] 2. D-2, D-3, D-6 in the family scan/sync code with e2e.
+- [x] 3. D-4, D-5, D-7, D-8 with tests.
+- [x] 3b. D-9, D-10, D-11 with tests.
+- [x] 4. Remove `test.fail` markers for fixed bugs; all checks pass.
 
 ## Done when (verifiable)
-- [ ] Every D-1…D-11 has a test that passes (no `test.fail` left for them).
-- [ ] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages scripts`, `npx playwright test` pass.
-- [ ] Edge smoke on dev passes after redeploy.
+- [x] Every D-1…D-11 has a test that passes (no `test.fail` left for them).
+- [x] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages scripts`, `npx playwright test` pass.
+- [x] Edge smoke on dev passes after redeploy.
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-11-30) What changed: D-1 server 30-day limit (D39); D-2 rejected rows ignored by commitScan; D-3 Undo per child on the done screen and on Home (pending, today, not in flight; rows now sent when the child leaves the done screen); D-4 clock retried before scans and on each sync, uncalibrated scans held back and corrected, "will be checked when online"; D-5 StorageBlockedScreen; D-6 `isTransientStatus` (4xx child upload no longer blocks); D-7 mosque camera help + Try again (in `ScanSheet.tsx`); D-8 normalize ؤ/ئ/ی/ک/«عبد X» + duplicate-child warning; D-9 primary mosque set on first scan offline and pushed during sync; D-10 `primary.ts` (D21, 14 confirmed days); D-11 imam note under today's list.
+Manager: redeployed `submit-scans` v3 to dev; CONTRACTS updated (sync, normalization, clock).
+Manager checks: build, 191 unit tests, lint, prettier clean; Playwright 185 passed / 12 skipped (one mosque screenshot test flaky once, passed on re-run); edge tests on dev ALL PASSED (31-day row too_old, 8-day row not too_old); test data cleaned up.
+Open for later (not blocking the demo): D21 "switch by choice" screen in the guardian area; a first scan of a bogus mosque QR becomes the primary until D-10 corrects it.
+
+أنجز المساعد C-10 وتحققت بنفسي: كل الاختبارات ناجحة (191 اختبار منطق و185 اختبار واجهة)، ورفعت تعديل الخادم وجرّبته على الخادم الحقيقي للتطوير: يوم مسجّل قبل 8 أيام لم يعد يُرفض بسبب القِدَم.
+الجديد: لا يضيع يوم بسبب تأخر الاتصال (حتى 30 يوماً)؛ إعادة المسح بعد رفض تعمل؛ زر «تراجع» لكل أخ؛ رسالة واضحة إن كانت ساعة الهاتف لم تُضبط بعد؛ شاشة تشرح إن كان المتصفح يمنع الحفظ؛ شرح السماح بالكاميرا في تطبيق المسجد؛ «عبد الله» و«عبدالله» اسم واحد مع تنبيه عند تكرار الطفل؛ ربط الطفل بالمسجد من أول مسح؛ والانتقال لمسجد آخر بعد 14 يوماً؛ وتنبيه للإمام في قائمة اليوم.
+ما بقي لاحقاً (ليس عاجلاً): شاشة لاختيار المسجد يدوياً من منطقة وليّ الأمر. الحالة: review.

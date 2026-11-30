@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { MoonStar } from 'lucide-react';
+import { CircleExclamationPoint, MoonStar } from 'lucide-react';
+import { sameName } from '@rijal/core';
 import {
   AgePicker,
   ArtBlocks,
@@ -54,11 +55,14 @@ function localeCountry(): string {
  */
 export function Onboarding({
   withLanguage,
+  existing = [],
   onSave,
   onCancel,
   onFinish,
 }: {
   withLanguage: boolean;
+  /** Children already on this phone: a same-name child gets a warning, never a block (D-8). */
+  existing?: ReadonlyArray<{ firstName: string; fatherName: string }>;
   onSave: (child: NewChild) => Promise<void>;
   /** Leaves the wizard from its first question (guardian area). */
   onCancel?: () => void;
@@ -81,6 +85,11 @@ export function Onboarding({
   };
   const qIndex = QUESTIONS.indexOf(step as Question);
   const name = tidy(first);
+  // D-8: same first + father name after normalization (e.g. «عبد الله» = «عبدالله»).
+  const duplicate =
+    !!name &&
+    !!tidy(father) &&
+    existing.some((c) => sameName(c.firstName, name) && sameName(c.fatherName, father));
 
   const back = () => {
     if (qIndex > 0) go(QUESTIONS[qIndex - 1]!, 'back');
@@ -203,6 +212,12 @@ export function Onboarding({
                 setError(null);
               }}
             />
+            {duplicate && (
+              <p className="notice ui-card" role="status" data-testid="dup-warning">
+                <CircleExclamationPoint size={20} strokeWidth={2} aria-hidden="true" />
+                <span>{t('family.wiz.father.duplicate', { name })}</span>
+              </p>
+            )}
           </Wizard>
         </main>
       );

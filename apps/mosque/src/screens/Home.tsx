@@ -306,7 +306,12 @@ export function Home({
             </span>
           </span>
         }
-        footer={stale ? t('mosque.today.offline') : undefined}
+        footer={
+          <span data-testid="today-note">
+            {stale && <>{t('mosque.today.offline')} </>}
+            {t('mosque.today.offlineScans')}
+          </span>
+        }
         testId="today"
       >
         {rows.length === 0 ? (

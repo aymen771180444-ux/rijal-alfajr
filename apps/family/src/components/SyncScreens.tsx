@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { WifiOff, X } from 'lucide-react';
+import { DatabaseZap, WifiOff, X } from 'lucide-react';
 import { Button } from '@rijal/ui';
 import { reminderDue } from '@rijal/core';
 import { useTranslation } from '../lib/useTranslation';
@@ -92,6 +92,30 @@ export function SyncBlockedScreen({
         </Button>
         <Button variant="plain" testId="sync-blocked-back" onClick={onBack}>
           {t('family.scan.back')}
+        </Button>
+      </div>
+    </main>
+  );
+}
+
+/**
+ * D-5 (C-10): IndexedDB is unavailable (private mode, blocked site data). Nothing can be saved, so
+ * explain how to fix it instead of showing a blank screen. Works without storage (i18n falls back to Arabic).
+ */
+export function StorageBlockedScreen({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <main className="screen center-screen" data-testid="storage-blocked">
+      <div className="center-body">
+        <div className="hero-icon hero-sky" aria-hidden="true">
+          <DatabaseZap size={46} strokeWidth={1.75} />
+        </div>
+        <h1 className="t-title1 t-center">{t('family.storage.title')}</h1>
+        <p className="t-body t-secondary t-center">{t('family.storage.body')}</p>
+      </div>
+      <div className="dock">
+        <Button testId="storage-retry" onClick={onRetry}>
+          {t('family.storage.retry')}
         </Button>
       </div>
     </main>

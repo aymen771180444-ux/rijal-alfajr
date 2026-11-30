@@ -46,7 +46,7 @@
   "mosque.scan.title": "امسح بطاقة الجيب",
   "mosque.scan.hint": "ضع البطاقة أمام الكاميرا.",
   "mosque.scan.starting": "جارٍ تشغيل الكاميرا…",
-  "mosque.scan.noCamera": "الكاميرا غير متاحة. يمكنك إضافة الطفل يدويًا.",
+  "mosque.scan.noCamera": "الكاميرا غير متاحة. اسمح للتطبيق باستعمال الكاميرا ثم اضغط «حاول مرة أخرى»، أو أضِف الطفل يدويًا.",
   "mosque.res.ok": "تم تسجيل حضور {{name}}",
   "mosque.res.dup": "{{name}} محسوب اليوم من قبل",
   "mosque.err.outside": "انتهى وقت الفجر",
@@ -166,5 +166,11 @@
   "mosque.cards.print_two": "اطبع بطاقتين",
   "mosque.cards.print_few": "اطبع {{count}} بطاقات",
   "mosque.cards.print_many": "اطبع {{count}} بطاقة",
-  "mosque.cards.print_other": "اطبع {{count}} بطاقة"
+  "mosque.cards.print_other": "اطبع {{count}} بطاقة",
+  "mosque.scan.iphoneTitle": "آيفون:",
+  "mosque.scan.iphoneSteps": "افتح الإعدادات ثم Safari ثم الكاميرا واختر «سماح». وإن ثبّتَّ التطبيق: الإعدادات ثم التطبيق ثم فعّل الكاميرا.",
+  "mosque.scan.androidTitle": "أندرويد:",
+  "mosque.scan.androidSteps": "اضغط على القفل بجانب العنوان ثم الأذونات ثم الكاميرا واختر «سماح».",
+  "mosque.scan.retry": "حاول مرة أخرى",
+  "mosque.today.offlineScans": "بعض الأطفال الذين مسحوا الرمز دون إنترنت لا يظهرون هنا إلا بعد اتصال هواتفهم بالإنترنت."
 }

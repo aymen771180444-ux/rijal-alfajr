@@ -1,6 +1,7 @@
 import { addDays, computeStreak, windowStatus, type Streak, type WindowStatus } from '@rijal/core';
 import { db, type ChildRow, type MosqueRow } from './db';
 import { deviceTimeZone } from './platform';
+import { undoableRowFor } from './scan';
 
 export type DayState = 'confirmed' | 'pending' | 'none' | 'future';
 
@@ -16,6 +17,8 @@ export interface ChildView {
   streak: Streak;
   today: WindowStatus;
   week: WeekDay[]; // Saturday ... Friday of the current week
+  /** D-3: today's row of this child that may still be undone (pending, not sent), else null. */
+  undoRowId: string | null;
 }
 
 /** Zone per CONTRACTS: primary mosque, else mosque of the last attendance, else the device zone. */
@@ -49,5 +52,6 @@ export async function childView(child: ChildRow, nowMs: number): Promise<ChildVi
       state: future ? 'future' : (byDate.get(date) ?? 'none'),
     };
   });
-  return { streak, today, week };
+  const undoRowId = await undoableRowFor(child.id, nowMs);
+  return { streak, today, week, undoRowId };
 }

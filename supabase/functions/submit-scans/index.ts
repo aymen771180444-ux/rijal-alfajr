@@ -9,7 +9,7 @@
 //                                                "date"?, "attendanceId"?, "duplicate"? } ] }  (same order)
 //          400 { "error": "bad_request" }   401 { "error": "unauthorized" }
 //
-// Per-row rules: valid shape; child belongs to caller; scannedAt not older than 7 days and not in the future;
+// Per-row rules: valid shape; child belongs to caller; scannedAt not older than 30 days (D39) and not in the future;
 // mosque approved; code verified by packages/core verifyCode against stepFor(scannedAt) (±1 step);
 // scannedAt inside the mosque's Fajr window; date = localDateFor(scannedAt). One row per (child, date):
 // a repeat returns the existing row's status with duplicate = true (idempotent, not an error).
@@ -29,7 +29,9 @@ import {
 } from '../_shared/http.ts';
 
 const MAX_BATCH = 100;
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // D6: offline scans accepted up to 7 days
+// D39: a pending scan is accepted up to 30 days after scannedAt. The phone still blocks NEW scans after
+// 7 days without a clean sync (D6), so a day scanned offline is never lost because the phone reconnected late.
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_FUTURE_MS = 60_000; // small allowance for clock offset rounding
 
 type Reason =

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  isTransientStatus,
   isValidTimeZone,
   parseFajrTime,
   windowStatus,
@@ -66,39 +67,68 @@ export async function signOutLocal(): Promise<void> {
 
 let guardianReady: string | null = null;
 
-async function ensureGuardian(userId: string): Promise<boolean> {
+/** How an upload ended (D-6): ok, a transient failure (network/5xx: retry) or a permanent one (4xx). */
+type UploadKind = 'ok' | 'transient' | 'permanent';
+
+const kindOf = (error: { code?: string } | null, status: number): UploadKind => {
+  if (!error || error.code === '23505') return 'ok'; // duplicate key = already on the server
+  return isTransientStatus(status) ? 'transient' : 'permanent';
+};
+
+async function ensureGuardian(userId: string): Promise<UploadKind> {
   const supabase = await getSupabase();
-  if (!supabase) return false;
-  if (guardianReady === userId) return true;
-  const { error } = await supabase.from('guardians').insert({});
-  if (error && error.code !== '23505') return false; // duplicate key = already exists
-  guardianReady = userId;
-  return true;
+  if (!supabase) return 'transient';
+  if (guardianReady === userId) return 'ok';
+  const { error, status } = await supabase.from('guardians').insert({});
+  const kind = kindOf(error, status);
+  if (kind === 'ok') guardianReady = userId;
+  return kind;
 }
 
-let pushing: Promise<void> = Promise.resolve();
+/** Child ids whose upload failed in the last push, by kind (D-6). */
+export interface PushOutcome {
+  transient: Set<string>;
+  permanent: Set<string>;
+}
 
-/** Best-effort upload of children not yet on the server. Serialised; never throws. */
-export function pushUnsyncedChildren(): Promise<void> {
+let pushing: Promise<PushOutcome> = Promise.resolve({ transient: new Set(), permanent: new Set() });
+
+/**
+ * Best-effort upload of children not yet on the server. Serialised; never throws.
+ * Reports which children failed and how: a permanent (4xx) failure must not keep the sync from
+ * counting as clean (D-6), a transient one (network/5xx) does.
+ */
+export function pushUnsyncedChildren(): Promise<PushOutcome> {
   pushing = pushing.then(async () => {
+    const out: PushOutcome = { transient: new Set(), permanent: new Set() };
+    let pending: ChildRow[] = [];
     try {
-      const pending = (await db.children.toArray()).filter((c) => !c.synced);
-      if (pending.length === 0) return;
+      pending = (await db.children.toArray()).filter((c) => !c.synced);
+      if (pending.length === 0) return out;
       const userId = await ensureUserId();
-      if (!userId) return;
-      if (!(await ensureGuardian(userId))) return;
-      for (const c of pending) await pushChild(c, userId);
+      const guardian = userId ? await ensureGuardian(userId) : 'transient';
+      if (!userId || guardian !== 'ok') {
+        for (const c of pending)
+          out[guardian === 'permanent' ? 'permanent' : 'transient'].add(c.id);
+        return out;
+      }
+      for (const c of pending) {
+        const kind = await pushChild(c, userId);
+        if (kind !== 'ok') out[kind].add(c.id);
+      }
     } catch {
       // stays synced:false, retried later
+      for (const c of pending) if (!out.permanent.has(c.id)) out.transient.add(c.id);
     }
+    return out;
   });
   return pushing;
 }
 
-async function pushChild(c: ChildRow, userId: string): Promise<void> {
+async function pushChild(c: ChildRow, userId: string): Promise<UploadKind> {
   const supabase = await getSupabase();
-  if (!supabase) return;
-  const { error } = await supabase.from('children').insert({
+  if (!supabase) return 'transient';
+  const { error, status } = await supabase.from('children').insert({
     id: c.id,
     first_name: c.firstName,
     father_name: c.fatherName,
@@ -106,19 +136,40 @@ async function pushChild(c: ChildRow, userId: string): Promise<void> {
     country: c.country,
     primary_mosque_id: c.primaryMosqueId,
   });
-  if (error && error.code !== '23505') return;
-  await db.children.update(c.id, { guardianId: userId, synced: true });
+  const kind = kindOf(error, status);
+  if (kind !== 'ok') return kind;
+  // A fresh insert carries the primary mosque; after a duplicate the server copy may be older.
+  const patch: Partial<ChildRow> = { guardianId: userId, synced: true };
+  if (!error) patch.primaryPending = false;
+  await db.children.update(c.id, patch);
+  return 'ok';
 }
 
-/** Best-effort: tell the server which mosque is the child's primary one. */
-export async function pushPrimaryMosque(childId: string, mosqueId: string): Promise<void> {
+/**
+ * D-9/D-10: pushes every changed primary mosque (`primaryPending`) of children already on the server.
+ * The flag is cleared once the server answered; a network/5xx failure keeps it for the next sync.
+ * Never throws.
+ */
+export async function pushPendingPrimaries(): Promise<void> {
   try {
-    const child = await db.children.get(childId);
+    const todo = (await db.children.toArray()).filter((c) => c.synced && c.primaryPending);
+    if (todo.length === 0) return;
     const supabase = await getSupabase();
-    if (!supabase || !child?.synced) return;
-    await supabase.from('children').update({ primary_mosque_id: mosqueId }).eq('id', childId);
+    if (!supabase || !(await ensureUserId())) return;
+    for (const c of todo) {
+      const { error, status } = await supabase
+        .from('children')
+        .update({ primary_mosque_id: c.primaryMosqueId })
+        .eq('id', c.id);
+      if (error && isTransientStatus(status)) continue; // retried on the next sync
+      // ok, or a permanent refusal (e.g. a mosque the server does not know): stop retrying.
+      const fresh = await db.children.get(c.id);
+      if (fresh && fresh.primaryMosqueId === c.primaryMosqueId) {
+        await db.children.update(c.id, { primaryPending: false });
+      }
+    }
   } catch {
-    // ignore
+    // retried on the next sync
   }
 }
 
@@ -221,7 +272,7 @@ export async function postSubmitScans(scans: SubmitScan[]): Promise<SendResult> 
 }
 
 /** Server time (ms) from the `time` Edge Function, or null on any failure. */
-export async function fetchServerNow(): Promise<{
+export async function fetchServerNow(timeoutMs = 5000): Promise<{
   serverNow: number;
   sentAt: number;
   receivedAt: number;
@@ -231,7 +282,7 @@ export async function fetchServerNow(): Promise<{
     const t0 = Date.now();
     const res = await fetch(`${url}/functions/v1/time`, {
       headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return null;
     const body = (await res.json()) as { now?: unknown };

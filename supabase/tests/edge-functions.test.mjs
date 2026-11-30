@@ -245,13 +245,15 @@ async function run() {
           totpStep: stepFor(oldMs),
           totpCode: oldCode,
         }),
-        scan({ scannedAt: new Date(now - 8 * 864e5).toISOString() }),
+        scan({ scannedAt: new Date(now - 31 * 864e5).toISOString() }),
         { id: 'not-a-uuid' },
+        // D39: 8 days old is NOT too old any more (30-day limit); this one fails only on its step.
+        scan({ scannedAt: new Date(now - 8 * 864e5).toISOString() }),
       ],
     },
   });
   const r = batch1.data?.results ?? [];
-  check('submit-scans: HTTP 200 with per-row results', batch1.status === 200 && r.length === 6);
+  check('submit-scans: HTTP 200 with per-row results', batch1.status === 200 && r.length === 7);
   check(
     'submit-scans: forged code rejected (bad_code)',
     r[0]?.status === 'rejected' && r[0]?.reason === 'bad_code',
@@ -275,12 +277,17 @@ async function run() {
     r[3]?.status === 'rejected' && r[3]?.reason === 'outside_window',
   );
   check(
-    'submit-scans: older than 7 days rejected',
+    'submit-scans: older than 30 days rejected (too_old, D39)',
     r[4]?.status === 'rejected' && r[4]?.reason === 'too_old',
   );
   check(
     'submit-scans: malformed row rejected',
     r[5]?.status === 'rejected' && r[5]?.reason === 'malformed',
+  );
+  check(
+    'submit-scans: 8 days old is not too_old (D39 30-day limit)',
+    r[6]?.status === 'rejected' && r[6]?.reason === 'step_out_of_range',
+    JSON.stringify(r[6]),
   );
 
   const again = await call('/functions/v1/submit-scans', {

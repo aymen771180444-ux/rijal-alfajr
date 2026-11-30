@@ -3,6 +3,20 @@ import type { Attendance, Child, FajrMode } from '@rijal/core';
 
 export interface ChildRow extends Child {
   synced: boolean;
+  /**
+   * D-9/D-10 (C-10): `primaryMosqueId` changed on this phone and the server does not have it yet.
+   * The sync pushes it and clears the flag once the server answered. Not indexed (no schema change).
+   */
+  primaryPending?: boolean;
+}
+
+/**
+ * A local attendance row. `clockUnchecked` (D-4, C-10): the scan was taken before the phone clock was ever
+ * calibrated by the `time` function, so `scannedAt` is the raw device time. The first sync after a
+ * calibration corrects it by the measured offset (and clears the flag) before sending it.
+ */
+export interface AttendanceRow extends Attendance {
+  clockUnchecked?: boolean;
 }
 
 /**
@@ -29,7 +43,7 @@ export interface MetaRow {
 
 class FamilyDB extends Dexie {
   children!: EntityTable<ChildRow, 'id'>;
-  attendance!: EntityTable<Attendance, 'id'>;
+  attendance!: EntityTable<AttendanceRow, 'id'>;
   mosques!: EntityTable<MosqueRow, 'id'>;
   meta!: EntityTable<MetaRow, 'key'>;
 

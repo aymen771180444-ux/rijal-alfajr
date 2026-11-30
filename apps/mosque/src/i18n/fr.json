@@ -46,7 +46,7 @@
   "mosque.scan.title": "Scanner une carte de poche",
   "mosque.scan.hint": "Tenez la carte devant la caméra.",
   "mosque.scan.starting": "Démarrage de la caméra…",
-  "mosque.scan.noCamera": "La caméra n'est pas disponible. Vous pouvez ajouter l'enfant à la main.",
+  "mosque.scan.noCamera": "La caméra n'est pas disponible. Autorisez l'application à utiliser la caméra puis touchez « Réessayer », ou ajoutez l'enfant à la main.",
   "mosque.res.ok": "{{name}} est marqué présent",
   "mosque.res.dup": "{{name}} est déjà compté aujourd'hui",
   "mosque.err.outside": "L'heure du Fajr est passée",
@@ -155,5 +155,11 @@
   "mosque.cards.print_zero": "Choisissez des enfants à imprimer",
   "mosque.cards.print_one": "Imprimer {{count}} carte",
   "mosque.cards.print_many": "Imprimer {{count}} cartes",
-  "mosque.cards.print_other": "Imprimer {{count}} cartes"
+  "mosque.cards.print_other": "Imprimer {{count}} cartes",
+  "mosque.scan.iphoneTitle": "iPhone :",
+  "mosque.scan.iphoneSteps": "Ouvrez Réglages, puis Safari, puis Caméra, et choisissez Autoriser. Si l'application est installée : Réglages, puis l'application, et activez Caméra.",
+  "mosque.scan.androidTitle": "Android :",
+  "mosque.scan.androidSteps": "Touchez le cadenas à côté de l'adresse, puis Autorisations, puis Caméra, et choisissez Autoriser.",
+  "mosque.scan.retry": "Réessayer",
+  "mosque.today.offlineScans": "Certains enfants qui ont scanné hors ligne n'apparaissent ici qu'après la connexion de leur téléphone à Internet."
 }

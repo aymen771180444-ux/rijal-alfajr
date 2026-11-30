@@ -105,5 +105,15 @@
   "family.sync.lastSync": "Last connected {{count}} days ago",
   "family.sync.lastSync_one": "Last connected {{count}} day ago",
   "family.sync.lastSync_other": "Last connected {{count}} days ago",
-  "family.sync.retry": "Try again"
+  "family.sync.retry": "Try again",
+  "family.done.unchecked": "Saved on this phone. We could not check the phone's clock yet, so this day will be checked when you are online.",
+  "family.done.undo": "Not {{name}}? Undo",
+  "family.home.undo": "Undo today's scan",
+  "family.home.undoTitle": "Undo today's scan?",
+  "family.home.undoBody": "{{name}}'s scan of today will be removed from this phone. If he prayed Fajr at the mosque, he can scan again while the code is shown.",
+  "family.home.undoYes": "Yes, undo",
+  "family.wiz.father.duplicate": "A child named {{name}} with the same father's name is already on this phone. You can still add him if he is another child.",
+  "family.storage.title": "This phone cannot save the app's data",
+  "family.storage.body": "The browser blocks saving data. Turn off private browsing, or allow this site to save data in the browser settings, then try again.",
+  "family.storage.retry": "Try again"
 }

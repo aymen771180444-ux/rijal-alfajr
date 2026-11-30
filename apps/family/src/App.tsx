@@ -6,9 +6,9 @@ import { childView, type ChildView } from './lib/stats';
 import { commitScan, prepareScan, type ReadyScan } from './lib/scan';
 import { ensureUserId, pushUnsyncedChildren, signOutLocal } from './lib/supabase';
 import type { NewChild } from './components/Onboarding';
-import { SyncBlockedScreen } from './components/SyncScreens';
+import { StorageBlockedScreen, SyncBlockedScreen } from './components/SyncScreens';
 import { UpdatePrompt } from './components/UpdatePrompt';
-import { getSyncSnapshot, startSync, syncNow } from './sync/engine';
+import { getSyncSnapshot, startSync, syncNow, undoPendingScan } from './sync/engine';
 import { useSync } from './sync/useSync';
 import {
   AlreadyScreen,
@@ -36,6 +36,7 @@ declare global {
 
 type Screen =
   | { name: 'loading' }
+  | { name: 'storage' }
   | { name: 'home' }
   | { name: 'add'; first: boolean; n: number }
   | { name: 'guardian' }
@@ -44,7 +45,7 @@ type Screen =
   | { name: 'who'; scan: ReadyScan }
   | { name: 'outside' }
   | { name: 'blocked' }
-  | { name: 'done'; items: DoneItem[]; already: ChildRow[] }
+  | { name: 'done'; items: DoneItem[]; already: ChildRow[]; clockChecked: boolean }
   | { name: 'already'; names: string[] };
 
 export function App() {
@@ -68,10 +69,17 @@ export function App() {
 
   // Start-up: load children; then sync (clock offset, mosques, unsynced children, pending scans)
   // now, on every `online` event and every few minutes while the app is open (sync/engine.ts).
+  // D-5: when IndexedDB is unavailable (private mode, blocked site data) show a clear message, not a blank screen.
   useEffect(() => {
     void (async () => {
-      const rows = await reload();
-      setScreen(rows.length === 0 ? { name: 'add', first: true, n: Date.now() } : { name: 'home' });
+      try {
+        const rows = await reload();
+        setScreen(
+          rows.length === 0 ? { name: 'add', first: true, n: Date.now() } : { name: 'home' },
+        );
+      } catch {
+        setScreen({ name: 'storage' });
+      }
     })();
     preloadLazyChunks();
     return startSync();
@@ -94,7 +102,7 @@ export function App() {
 
   const finishScan = useCallback(
     async (scan: ReadyScan, chosen: ChildRow[]) => {
-      const { added, already } = await commitScan(scan, chosen);
+      const { added, already, rowIds } = await commitScan(scan, chosen);
       const rows = await reload();
       if (added.length === 0) {
         setScreen({ name: 'already', names: already.map((c) => c.firstName) });
@@ -104,11 +112,11 @@ export function App() {
       for (const c of added) {
         const fresh = rows.find((r) => r.id === c.id) ?? c;
         const v = await childView(fresh, nowMs());
-        items.push({ child: fresh, current: v.streak.current });
+        items.push({ child: fresh, current: v.streak.current, rowId: rowIds[c.id] ?? null });
       }
       setSelectedId(added[0]!.id);
-      setScreen({ name: 'done', items, already });
-      void syncNow(true);
+      // D-3: the new rows are sent when the child leaves this screen, so a wrong tick can be undone here.
+      setScreen({ name: 'done', items, already, clockChecked: scan.clockChecked });
     },
     [reload],
   );
@@ -171,6 +179,24 @@ export function App() {
     setScreen({ name: 'add', first: true, n: Date.now() });
   }
 
+  /** Leaving the done screen sends the new pending rows (D-3 keeps them undoable until then). */
+  function leaveDone() {
+    setScreen({ name: 'home' });
+    void syncNow(true);
+  }
+
+  /** D-3: undo one child's pending scan of today. Returns false when it can no longer be undone. */
+  async function undo(rowId: string): Promise<boolean> {
+    const ok = await undoPendingScan(rowId).catch(() => false);
+    await reload();
+    if (ok && screen.name === 'done') {
+      const items = screen.items.filter((i) => i.rowId !== rowId);
+      if (items.length === 0) leaveDone();
+      else setScreen({ ...screen, items });
+    }
+    return ok;
+  }
+
   async function retrySync() {
     await syncNow(true);
     if (!getSyncSnapshot().stale) setScreen({ name: 'home' });
@@ -187,12 +213,15 @@ export function App() {
     switch (screen.name) {
       case 'loading':
         return <main className="screen" />;
+      case 'storage':
+        return <StorageBlockedScreen onRetry={() => window.location.reload()} />;
       case 'add':
         return (
           <Suspense fallback={<main className="screen" />}>
             <Onboarding
               key={screen.n}
               withLanguage={screen.first}
+              existing={kids}
               onSave={addChild}
               onCancel={() => setScreen({ name: 'guardian' })}
               onFinish={() => setScreen({ name: 'home' })}
@@ -246,7 +275,9 @@ export function App() {
           <DoneScreen
             items={screen.items}
             already={screen.already}
-            onHome={() => setScreen({ name: 'home' })}
+            clockChecked={screen.clockChecked}
+            onUndo={undo}
+            onHome={leaveDone}
           />
         );
       case 'already':
@@ -264,6 +295,7 @@ export function App() {
               setScreen(sync.stale ? { name: 'blocked' } : { name: 'scan', notice: null })
             }
             onGuardian={() => setScreen({ name: 'guardian' })}
+            onUndo={(rowId) => void undo(rowId)}
           />
         );
     }

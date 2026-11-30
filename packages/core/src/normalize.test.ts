@@ -10,7 +10,7 @@ describe('normalizeName', () => {
 
   it('removes tashkeel (all harakat, tanween, sukun, dagger alef)', () => {
     expect(normalizeName('مُحَمَّدٌ')).toBe('محمد');
-    expect(normalizeName('عَبْدُ الرَّحْمٰنِ')).toBe('عبد الرحمن');
+    expect(normalizeName('عَبْدُ الرَّحْمٰنِ')).toBe('عبدالرحمن');
     expect(normalizeName('سَعِيدًا')).toBe('سعيدا');
   });
 
@@ -39,10 +39,34 @@ describe('normalizeName', () => {
   });
 
   it('trims and collapses whitespace (including tabs, newlines, NBSP)', () => {
-    expect(normalizeName('  عبد   الله  ')).toBe('عبد الله');
-    expect(normalizeName('عبد\t\nالله')).toBe('عبد الله');
-    expect(normalizeName('عبد الله')).toBe('عبد الله');
+    expect(normalizeName('  يوسف   علي  ')).toBe('يوسف علي');
+    expect(normalizeName('يوسف\t\nعلي')).toBe('يوسف علي');
+    expect(normalizeName('يوسف علي')).toBe('يوسف علي');
     expect(normalizeName('   ')).toBe('');
+  });
+
+  it('D-8: «عبد X» with or without the space is one name', () => {
+    expect(sameName('عبد الله', 'عبدالله')).toBe(true);
+    expect(sameName('عبد  الرحمن', 'عبدالرحمن')).toBe(true);
+    expect(sameName('عَبْد الله', 'عبدالله')).toBe(true);
+    expect(normalizeName('  عبد   الله  ')).toBe('عبدالله');
+    expect(normalizeName('محمد عبد الله')).toBe('محمد عبدالله');
+    expect(normalizeName('عبد')).toBe('عبد'); // alone: nothing to join
+    expect(normalizeName('عبده علي')).toBe('عبده علي'); // «عبده» is another word
+    expect(normalizeName('العبد الصالح')).toBe('العبد الصالح'); // not at a word start
+  });
+
+  it('D-8: unifies ؤ -> و and ئ -> ي (also when the hamza is decomposed)', () => {
+    expect(sameName('مؤمن', 'مومن')).toBe(true);
+    expect(sameName('هانئ', 'هاني')).toBe(true); // ئ -> ي (D-8 maps the letter, it does not drop it)
+    expect(normalizeName('هانئ')).toBe('هاني'); // ي + combining hamza above
+    expect(normalizeName('مؤمن')).toBe('مومن'); // و + combining hamza above
+  });
+
+  it('D-8: unifies Persian/Urdu yeh and keheh with the Arabic letters', () => {
+    expect(sameName('علی', 'علي')).toBe(true);
+    expect(sameName('کریم', 'كريم')).toBe(true);
+    expect(normalizeName('کریم')).toBe('كريم');
   });
 
   it('keeps different names different', () => {

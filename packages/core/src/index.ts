@@ -7,3 +7,4 @@ export * from './window';
 export * from './streak';
 export * from './normalize';
 export * from './sync';
+export * from './primary';

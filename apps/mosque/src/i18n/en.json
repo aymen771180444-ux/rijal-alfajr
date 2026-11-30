@@ -46,7 +46,7 @@
   "mosque.scan.title": "Scan a pocket card",
   "mosque.scan.hint": "Hold the card in front of the camera.",
   "mosque.scan.starting": "Starting the camera…",
-  "mosque.scan.noCamera": "The camera is not available. You can add the child by hand.",
+  "mosque.scan.noCamera": "The camera is not available. Allow the app to use the camera, then tap \"Try again\", or add the child by hand.",
   "mosque.res.ok": "{{name}} is marked present",
   "mosque.res.dup": "{{name}} is already counted today",
   "mosque.err.outside": "Fajr time is over",
@@ -151,5 +151,11 @@
   "mosque.cards.pages_other": "{{count}} pages",
   "mosque.cards.print_zero": "Choose children to print",
   "mosque.cards.print_one": "Print {{count}} card",
-  "mosque.cards.print_other": "Print {{count}} cards"
+  "mosque.cards.print_other": "Print {{count}} cards",
+  "mosque.scan.iphoneTitle": "iPhone:",
+  "mosque.scan.iphoneSteps": "Open Settings, then Safari, then Camera, and choose Allow. If you installed the app, open Settings, then the app, and turn on Camera.",
+  "mosque.scan.androidTitle": "Android:",
+  "mosque.scan.androidSteps": "Tap the lock icon next to the address, then Permissions, then Camera, and choose Allow.",
+  "mosque.scan.retry": "Try again",
+  "mosque.today.offlineScans": "Some children who scanned offline appear here only after their phone connects to the internet."
 }

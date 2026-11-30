@@ -13,6 +13,7 @@ import {
   Star,
   Trash,
   Trophy,
+  Undo2,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -128,6 +129,7 @@ export function HomeScreen({
   onSelect,
   onScan,
   onGuardian,
+  onUndo,
 }: {
   children: ChildRow[];
   selected: ChildRow;
@@ -136,8 +138,11 @@ export function HomeScreen({
   onSelect: (id: string) => void;
   onScan: () => void;
   onGuardian: () => void;
+  /** D-3: undo today's still-pending scan of the selected child. */
+  onUndo: (rowId: string) => void;
 }) {
   const { t } = useTranslation();
+  const [undoing, setUndoing] = useState<string | null>(null);
   const streak = view?.streak;
   const current = streak?.current ?? 0;
   const broken = !!streak && streak.current === 0 && streak.longest > 0;
@@ -236,6 +241,34 @@ export function HomeScreen({
         <p className="pill-note" data-testid="pending-cloud">
           <Cloud /> {t('family.home.pending', { count: streak.pendingCount })}
         </p>
+      )}
+      {view?.undoRowId && (
+        <div className="t-center">
+          <Button
+            variant="plain"
+            testId="home-undo"
+            icon={<Undo2 size={18} strokeWidth={2} aria-hidden="true" />}
+            onClick={() => setUndoing(view.undoRowId)}
+          >
+            {t('family.home.undo')}
+          </Button>
+        </div>
+      )}
+      {undoing && (
+        <Sheet
+          title={t('family.home.undoTitle')}
+          onClose={() => setUndoing(null)}
+          closeLabel={t('ui.close')}
+          testId="undo-confirm"
+        >
+          <UndoConfirm
+            name={selected.firstName}
+            onYes={() => {
+              onUndo(undoing);
+              setUndoing(null);
+            }}
+          />
+        </Sheet>
       )}
       {broken && (
         <p className="comfort ui-card" data-testid="comfort">
@@ -409,21 +442,46 @@ export function WhoScreen({
   );
 }
 
+function UndoConfirm({ name, onYes }: { name: string; onYes: () => void }) {
+  const { t } = useTranslation();
+  const close = useSheetClose();
+  return (
+    <div className="confirm">
+      <p className="t-callout t-center">{t('family.home.undoBody', { name })}</p>
+      <Button variant="danger" testId="undo-yes" onClick={onYes}>
+        {t('family.home.undoYes')}
+      </Button>
+      <Button variant="gray" onClick={close}>
+        {t('family.guardian.cancel')}
+      </Button>
+    </div>
+  );
+}
+
 export interface DoneItem {
   child: ChildRow;
   current: number;
+  /** The new pending row (D-3 Undo), null if unknown. */
+  rowId: string | null;
 }
 
 export function DoneScreen({
   items,
   already,
+  clockChecked,
+  onUndo,
   onHome,
 }: {
   items: DoneItem[];
   already: ChildRow[];
+  /** D-4: false when the phone clock could not be checked: do not claim the day is safe. */
+  clockChecked: boolean;
+  /** D-3: undo a wrong tick; resolves false when the row can no longer be undone. */
+  onUndo: (rowId: string) => Promise<boolean>;
   onHome: () => void;
 }) {
   const { t } = useTranslation();
+  const [locked, setLocked] = useState<Set<string>>(new Set());
   const fired = useRef(false);
   useEffect(() => {
     if (fired.current) return;
@@ -458,12 +516,33 @@ export function DoneScreen({
               <p className="t-title3" data-testid="done-streak">
                 {t('family.done.streak', { name: i.child.firstName, count: i.current })}
               </p>
+              {i.rowId && !locked.has(i.rowId) && (
+                <Button
+                  variant="plain"
+                  testId={`undo-${i.child.firstName}`}
+                  icon={<Undo2 size={18} strokeWidth={2} aria-hidden="true" />}
+                  onClick={() => {
+                    const id = i.rowId!;
+                    void onUndo(id).then((ok) => {
+                      if (!ok) setLocked((prev) => new Set(prev).add(id));
+                    });
+                  }}
+                >
+                  {t('family.done.undo', { name: i.child.firstName })}
+                </Button>
+              )}
             </div>
           ))}
         </div>
-        <p className="pill-note" data-testid="done-pending">
-          <Cloud /> {t('family.done.pending')}
-        </p>
+        {clockChecked ? (
+          <p className="pill-note" data-testid="done-pending">
+            <Cloud /> {t('family.done.pending')}
+          </p>
+        ) : (
+          <p className="pill-note" data-testid="done-unchecked">
+            <Cloud /> {t('family.done.unchecked')}
+          </p>
+        )}
         {already.length > 0 && (
           <p className="t-subhead t-secondary t-center">
             {t('family.done.alsoCounted', { names: already.map((c) => c.firstName).join('، ') })}

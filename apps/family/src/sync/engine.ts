@@ -5,6 +5,7 @@ import {
   initialSyncState,
   isSyncStale,
   nextSyncState,
+  primarySwitchTarget,
   runSync,
   shouldAttempt,
   SYNC_INTERVAL_MS,
@@ -12,8 +13,14 @@ import {
   type SyncState,
 } from '@rijal/core';
 import { db, getMeta, setMeta } from '../lib/db';
-import { loadClock, nowMs, refreshClock } from '../lib/clock';
-import { ensureUserId, postSubmitScans, pushUnsyncedChildren } from '../lib/supabase';
+import { clockOffsetMs, isClockCalibrated, loadClock, nowMs, refreshClock } from '../lib/clock';
+import { isUndoable } from '../lib/scan';
+import {
+  ensureUserId,
+  postSubmitScans,
+  pushPendingPrimaries,
+  pushUnsyncedChildren,
+} from '../lib/supabase';
 import { refreshCachedMosques } from './mosques';
 
 export const LAST_SYNC_KEY = 'lastSyncAt';
@@ -91,31 +98,118 @@ async function applyUpdates(updates: RowUpdate[]): Promise<void> {
   });
 }
 
+/** Ids of the rows being sent right now: they can no longer be undone (D-3). */
+let inFlight = new Set<string>();
+
+/**
+ * D-3 (C-10): deletes a child's scan of today while it is still pending and not being sent.
+ * Never deletes a confirmed (or rejected) row. If it was the child's only day and it set his primary
+ * mosque (D-9), the link is undone too. Returns false when the row could not be undone.
+ */
+export async function undoPendingScan(rowId: string): Promise<boolean> {
+  return db.transaction('rw', [db.attendance, db.children, db.mosques], async () => {
+    const row = await db.attendance.get(rowId);
+    if (inFlight.has(rowId) || !(await isUndoable(row, nowMs()))) return false;
+    await db.attendance.delete(rowId);
+    const left = await db.attendance
+      .where('childId')
+      .equals(row!.childId)
+      .filter((r) => r.status !== 'rejected')
+      .count();
+    const child = await db.children.get(row!.childId);
+    if (left === 0 && child?.primaryMosqueId === row!.mosqueId) {
+      await db.children.update(child.id, { primaryMosqueId: null, primaryPending: true });
+    }
+    return true;
+  });
+}
+
+/**
+ * D-4: rows scanned before the phone clock was ever calibrated carry the raw device time. Once an
+ * offset is known, correct them (the device clock error is assumed unchanged since the scan).
+ */
+async function fixUncheckedRows(): Promise<void> {
+  if (!isClockCalibrated()) return;
+  const offset = clockOffsetMs();
+  await db.transaction('rw', db.attendance, async () => {
+    const rows = await db.attendance.filter((r) => r.clockUnchecked === true).toArray();
+    for (const r of rows) {
+      if (r.status !== 'pending') {
+        await db.attendance.update(r.id, { clockUnchecked: false });
+        continue;
+      }
+      const at = Date.parse(r.scannedAt);
+      const scannedAt = Number.isFinite(at) ? new Date(at + offset).toISOString() : r.scannedAt;
+      await db.attendance.update(r.id, { scannedAt, clockUnchecked: false });
+    }
+  });
+}
+
+/** D-10 (D21): after rows are confirmed, move a child to his new primary mosque when the rule says so. */
+async function applyPrimarySwitch(): Promise<void> {
+  const kids = await db.children.toArray();
+  for (const c of kids) {
+    if (!c.primaryMosqueId) continue;
+    const rows = await db.attendance.where('childId').equals(c.id).toArray();
+    const target = primarySwitchTarget(c.primaryMosqueId, rows);
+    if (target) await db.children.update(c.id, { primaryMosqueId: target, primaryPending: true });
+  }
+}
+
 async function runOnce(): Promise<void> {
+  // D-4: every sync re-checks the clock (also the first one ever), then fixes uncalibrated scans.
+  const serverNow = await refreshClock();
+  await fixUncheckedRows();
   // The server only accepts scans for children it knows: upload new children first and hold back
   // the scans of children still unknown (they stay pending and are retried).
   await ensureUserId();
-  await pushUnsyncedChildren();
+  const pushed = await pushUnsyncedChildren();
   const known = new Set((await db.children.toArray()).filter((c) => c.synced).map((c) => c.id));
   let heldBack: string[] = [];
-  const res = await runSync({
-    load: async () => {
-      const rows = await db.attendance.where('status').equals('pending').toArray();
-      heldBack = rows.filter((r) => !known.has(r.childId)).map((r) => r.id);
-      return rows.filter((r) => known.has(r.childId));
-    },
-    send: postSubmitScans,
-    apply: applyUpdates,
-    ping: refreshClock,
-  });
-  res.retry.push(...heldBack);
-  const now = nowMs();
-  state = nextSyncState(state, res, now, Math.random());
-  if (state.lastSyncAt !== null) await setMeta(LAST_SYNC_KEY, state.lastSyncAt);
-  clearTimeout(retryTimer);
-  if (state.nextAttemptAt !== null) {
-    retryTimer = setTimeout(() => void syncNow(), Math.max(0, state.nextAttemptAt - now));
+  try {
+    const res = await runSync({
+      load: () =>
+        // Read and mark "in flight" in one write transaction, so an Undo either runs before (the row
+        // is gone) or after (the row is protected) — never in between.
+        db.transaction('rw', db.attendance, async () => {
+          const rows = await db.attendance.where('status').equals('pending').toArray();
+          // D-6: a child refused for good (4xx) is still retried, but does not make the sync "not clean";
+          // only a network/5xx failure does.
+          // D-4: a scan with an uncorrected device time is never sent (the server would reject it for
+          // good as step_out_of_range); it waits, pending, for the first calibration.
+          heldBack = rows
+            .filter(
+              (r) =>
+                r.clockUnchecked === true ||
+                (!known.has(r.childId) && !pushed.permanent.has(r.childId)),
+            )
+            .map((r) => r.id);
+          const send = rows.filter((r) => known.has(r.childId) && r.clockUnchecked !== true);
+          inFlight = new Set(send.map((r) => r.id));
+          return send;
+        }),
+      send: postSubmitScans,
+      apply: applyUpdates,
+      ping: () => Promise.resolve(serverNow),
+    });
+    res.retry.push(...heldBack);
+    const now = nowMs();
+    const prevLast = state.lastSyncAt;
+    state = nextSyncState(state, res, now, Math.random());
+    // Written only when a clean sync moved it (a failed run never rewrites the stored value).
+    if (state.lastSyncAt !== null && state.lastSyncAt !== prevLast) {
+      await setMeta(LAST_SYNC_KEY, state.lastSyncAt);
+    }
+    clearTimeout(retryTimer);
+    if (state.nextAttemptAt !== null) {
+      retryTimer = setTimeout(() => void syncNow(), Math.max(0, state.nextAttemptAt - now));
+    }
+  } finally {
+    inFlight = new Set();
   }
+  // D-9/D-10: primary mosque links (first scan, automatic switch) reach the server.
+  await applyPrimarySwitch();
+  await pushPendingPrimaries();
 }
 
 /**
@@ -149,10 +243,9 @@ export function syncNow(force = false): Promise<void> {
   return running;
 }
 
-/** On start and on `online`: clock offset, fresh mosque settings, then the queue. */
+/** On start and on `online`: fresh mosque settings, then the queue (which also refreshes the clock). */
 async function onConnect(): Promise<void> {
   await loadSyncState();
-  await refreshClock();
   await refreshCachedMosques();
   await syncNow(true);
 }

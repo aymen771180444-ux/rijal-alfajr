@@ -105,5 +105,15 @@
   "family.sync.lastSync": "Dernière connexion il y a {{count}} jours",
   "family.sync.lastSync_one": "Dernière connexion il y a {{count}} jour",
   "family.sync.lastSync_other": "Dernière connexion il y a {{count}} jours",
-  "family.sync.retry": "Réessayer"
+  "family.sync.retry": "Réessayer",
+  "family.done.unchecked": "Enregistré sur ce téléphone. L'heure du téléphone n'a pas encore pu être vérifiée : ce jour sera vérifié dès que tu seras en ligne.",
+  "family.done.undo": "Pas {{name}} ? Annuler",
+  "family.home.undo": "Annuler le scan d'aujourd'hui",
+  "family.home.undoTitle": "Annuler le scan d'aujourd'hui ?",
+  "family.home.undoBody": "Le scan d'aujourd'hui de {{name}} sera retiré de ce téléphone. S'il a prié le Fajr à la mosquée, il peut scanner à nouveau tant que le code est affiché.",
+  "family.home.undoYes": "Oui, annuler",
+  "family.wiz.father.duplicate": "Un enfant nommé {{name}} avec le même nom de père est déjà sur ce téléphone. Tu peux quand même l'ajouter si c'est un autre enfant.",
+  "family.storage.title": "Ce téléphone ne peut pas enregistrer les données",
+  "family.storage.body": "Le navigateur bloque l'enregistrement des données. Désactive la navigation privée, ou autorise ce site à enregistrer des données dans les réglages du navigateur, puis réessaie.",
+  "family.storage.retry": "Réessayer"
 }

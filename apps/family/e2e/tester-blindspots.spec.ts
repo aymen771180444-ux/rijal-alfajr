@@ -1,16 +1,17 @@
 // Independent tester pass (C-06): blind spots from docs/TESTING.md that the author's specs do not cover.
 // Written by the tester agent. Supabase is fully mocked (helpers.ts); nothing reaches a real project.
-// Tests marked `test.fail` describe a DEFECT that exists today: they pass while the defect is there and
-// start failing (= "unexpected pass") the day it is fixed, so the marker must then be removed.
+// Defects found here (D-2, D-4, D-5, D-8) were fixed in C-10; their tests are now normal tests.
 import { test, expect, type Page } from '@playwright/test';
 import {
   addChild,
   makeMosque,
   mockSupabase,
   mosqueQR,
+  pickCountry,
   scan,
   startWithChild,
   submitAnswer,
+  submitDown,
   type MockMosque,
   type SubmitHandler,
 } from './helpers';
@@ -145,25 +146,44 @@ for (const skewMin of [2, -2]) {
   });
 }
 
-// DEFECT (minor): when the `time` call fails (cold Edge Function, captive Wi-Fi), the phone is never
-// calibrated, so a phone 2 min off sends a scannedAt 4 steps from the QR step and the server rejects
-// the day as `step_out_of_range` while the child saw a celebration.
-test.fail(
-  'wrong clock: UNcalibrated phone 2 min off still sends a time within ±1 step of the QR',
-  async ({ page }) => {
-    const mocks = await mockSupabase(page, [makeMosque(MOSQUE_ID, true)]);
-    mocks.timeUp = false;
-    await skewPhoneClock(page, 2 * 60_000);
-    await startWithChild(page);
-    await scanAndGoHome(page);
-    await expect.poll(() => mocks.batches.length).toBeGreaterThan(0);
-    const sent = mocks.batches[0]![0]!;
-    const stepDiff = Math.abs(
-      Math.floor(Date.parse(sent.scannedAt) / 30_000) - Math.floor(Date.now() / 30_000),
-    );
-    expect(stepDiff).toBeLessThanOrEqual(1);
-  },
-);
+// Fixed in C-10 (D-4): when the `time` call fails (cold Edge Function, captive Wi-Fi), the phone retries it
+// before the scan; if it still fails, the day stays pending, the done screen does not claim success, and the
+// first sync after a calibration corrects the raw scan time by the measured offset before sending it.
+test('wrong clock: an UNcalibrated phone 2 min off says "will be checked", then sends a corrected time', async ({
+  page,
+}) => {
+  const mocks = await mockSupabase(page, [makeMosque(MOSQUE_ID, true)]);
+  mocks.timeUp = false;
+  await skewPhoneClock(page, 2 * 60_000);
+  await startWithChild(page);
+  const timeCalls = () => mocks.requests.filter((r) => r.url.includes('/functions/v1/time')).length;
+  const before = timeCalls();
+  await page.getByTestId('scan-button').click();
+  await scan(page, mosqueQR(MOSQUE_ID));
+  await expect(page.getByTestId('celebration')).toBeVisible();
+  await expect(page.getByTestId('done-unchecked')).toBeVisible();
+  await expect(page.getByTestId('done-pending')).toHaveCount(0);
+  expect(timeCalls()).toBeGreaterThan(before); // retried before the scan
+  await page.getByTestId('done-home').click();
+  expect(await statuses(page)).toEqual(['pending']);
+  // Even a server that answers never receives the uncorrected time (it would reject it for good).
+  mocks.submit = submitAnswer();
+  await fireOnline(page);
+  await page.waitForTimeout(1500);
+  expect(mocks.batches).toHaveLength(0);
+  expect(await statuses(page)).toEqual(['pending']);
+
+  // The time function comes back: the next sync calibrates, corrects the row, then sends it.
+  mocks.timeUp = true;
+  mocks.submit = submitAnswer();
+  await fireOnline(page);
+  await expect.poll(() => statuses(page)).toEqual(['confirmed']);
+  const sent = mocks.batches.at(-1)![0]!; // the batch the server confirmed
+  const stepDiff = Math.abs(
+    Math.floor(Date.parse(sent.scannedAt) / 30_000) - Math.floor(Date.now() / 30_000),
+  );
+  expect(stepDiff).toBeLessThanOrEqual(1);
+});
 
 // ---------------------------------------------------------------------------------------------
 // Blind spot: Safari 7-day eviction / install prompt
@@ -325,24 +345,23 @@ test('double scan: a second scan after the server already confirmed the day is "
   expect(await rows(page)).toHaveLength(1);
 });
 
-// DEFECT (major): a day that the server rejected (bad_code, outside_window, unknown_mosque...) keeps its
-// local row, and commitScan() treats ANY row for (child, date) as "already counted". The child, who sees
-// nothing after a silent rejection, scans again inside the same window and is told "already counted"
-// although the day is not counted anywhere.
-test.fail(
-  'rejected day: scanning again in the same window records a new pending day',
-  async ({ page }) => {
-    const mocks = await mockSupabase(page, [makeMosque(MOSQUE_ID, true)]);
-    mocks.submit = rejectAll('bad_code');
-    await startWithChild(page);
-    await scanAndGoHome(page);
-    await expect.poll(() => statuses(page)).toEqual(['rejected']);
-    mocks.submit = submitAnswer();
-    await page.getByTestId('scan-button').click();
-    await scan(page, mosqueQR(MOSQUE_ID, 1234600));
-    await expect(page.getByTestId('celebration')).toBeVisible({ timeout: 3_000 });
-  },
-);
+// Fixed in C-10 (D-2): a day the server rejected (bad_code, outside_window, unknown_mosque...) no longer
+// counts as "already counted": scanning again in the same window records a new pending day, and the
+// rejected row is kept for history.
+test('rejected day: scanning again in the same window records a new pending day', async ({
+  page,
+}) => {
+  const mocks = await mockSupabase(page, [makeMosque(MOSQUE_ID, true)]);
+  mocks.submit = rejectAll('bad_code');
+  await startWithChild(page);
+  await scanAndGoHome(page);
+  await expect.poll(() => statuses(page)).toEqual(['rejected']);
+  mocks.submit = submitDown;
+  await page.getByTestId('scan-button').click();
+  await scan(page, mosqueQR(MOSQUE_ID, 1234600));
+  await expect(page.getByTestId('celebration')).toBeVisible({ timeout: 3_000 });
+  expect((await statuses(page)).sort()).toEqual(['pending', 'rejected']);
+});
 
 // ---------------------------------------------------------------------------------------------
 // Blind spots: failed sync + siblings on one phone
@@ -613,18 +632,28 @@ test('Arabic names: tashkeel is kept for display, on the card and in what is upl
   await expect(page.getByTestId('card-name')).toHaveText('محمّد');
 });
 
-test('Arabic names: «محمد» and «محمّد» on one phone are two separate children (no duplicate warning exists)', async ({
+test('Arabic names: «محمّد» next to «محمد» with the same father warns, but does not block (D-8)', async ({
   page,
 }) => {
-  // Characterisation (minor observation): the family app never compares names, so the same boy can be
-  // registered twice. Nothing is lost, the guardian just sees two tabs.
   await mockSupabase(page);
   await page.addInitScript(() => localStorage.setItem('rijal.lang', 'ar'));
   await page.goto('/');
-  await addChild(page, 'محمد', 'علي', '8');
+  await addChild(page, 'محمد', 'عبد الله', '8');
   await page.getByTestId('guardian-gear').click();
   await page.getByTestId('add-child').click();
-  await addChild(page, 'محمّد', 'علي', '8');
+  await page.getByTestId('first-name').fill('محمّد');
+  await page.getByTestId('wiz-next').click();
+  await page.getByTestId('father-name').fill('علي');
+  await expect(page.getByTestId('dup-warning')).toHaveCount(0); // another father: no warning
+  await page.getByTestId('father-name').fill('عبدالله');
+  await expect(page.getByTestId('dup-warning')).toBeVisible();
+  await expect(page.getByTestId('dup-warning')).toContainText('محمّد');
+  await page.getByTestId('wiz-next').click(); // only a warning: the wizard goes on
+  await page.getByTestId('age-8').click();
+  await page.getByTestId('wiz-next').click();
+  await pickCountry(page, 'DZ');
+  await page.getByTestId('wiz-next').click();
+  await page.getByTestId('welcome-go').click();
   await expect(page.getByTestId('child-tab-محمد')).toBeVisible();
   await expect(page.getByTestId('child-tab-محمّد')).toBeVisible();
 });
@@ -632,20 +661,27 @@ test('Arabic names: «محمد» and «محمّد» on one phone are two separat
 // ---------------------------------------------------------------------------------------------
 // Realistic failure: IndexedDB unavailable (very old iOS private mode, blocked storage)
 // ---------------------------------------------------------------------------------------------
-// DEFECT (minor): when IndexedDB is unavailable, App's start-up promise rejects unhandled and the
-// screen stays on 'loading' (an empty <main>) forever: no message, no way out.
-test.fail(
-  'storage blocked: the app does not stay on a blank screen',
-  async ({ page, browserName }) => {
+// Fixed in C-10 (D-5): when IndexedDB is unavailable, the start-up failure is caught and a friendly
+// screen explains how to allow storage (ar/en/fr), instead of an empty <main> forever.
+for (const [lang, text] of [
+  ['en', 'private browsing'],
+  ['ar', 'التصفح الخاص'],
+  ['fr', 'navigation privée'],
+] as const) {
+  test(`storage blocked (${lang}): a clear message, not a blank screen`, async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== 'chromium', 'WebKit does not let a script hide indexedDB');
     await mockSupabase(page);
-    await page.addInitScript(() => {
+    await page.addInitScript((l) => {
+      localStorage.setItem('rijal.lang', l);
       Object.defineProperty(window, 'indexedDB', { value: undefined, configurable: true });
-    });
+    }, lang);
     await page.goto('/');
-    // Either the wizard or a message: anything the child can read, not an empty <main>.
-    await expect
-      .poll(async () => (await page.locator('body').innerText()).trim().length, { timeout: 5_000 })
-      .toBeGreaterThan(0);
-  },
-);
+    await expect(page.getByTestId('storage-blocked')).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByTestId('storage-blocked')).toContainText(text);
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.getByTestId('storage-retry')).toBeVisible();
+  });
+}

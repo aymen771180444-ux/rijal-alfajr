@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, CameraOff } from 'lucide-react';
-import { Sheet } from '@rijal/ui';
+import { Button, Sheet } from '@rijal/ui';
 
 /** Camera scanner for pocket cards. Results go to `onScan`, the same handler as window.__rijalScan. */
 export function ScanSheet({
@@ -14,6 +14,8 @@ export function ScanSheet({
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'starting' | 'running' | 'nocamera'>('starting');
+  /** Bumped by "Try again" (D-7): restarts the camera after the imam allowed it in the settings. */
+  const [attempt, setAttempt] = useState(0);
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
 
@@ -52,7 +54,7 @@ export function ScanSheet({
       dead = true;
       scanner?.destroy();
     };
-  }, []);
+  }, [attempt]);
 
   return (
     <Sheet
@@ -75,11 +77,30 @@ export function ScanSheet({
             </span>
           )}
         </div>
-        <p className="t-callout t-secondary center-text">
+        <p className="t-callout t-secondary center-text" data-testid="scan-status">
           {state === 'starting' && t('mosque.scan.starting')}
           {state === 'running' && t('mosque.scan.hint')}
           {state === 'nocamera' && t('mosque.scan.noCamera')}
         </p>
+        {state === 'nocamera' && (
+          <div data-testid="camera-help">
+            <p className="t-subhead">
+              <strong>{t('mosque.scan.iphoneTitle')}</strong> {t('mosque.scan.iphoneSteps')}
+            </p>
+            <p className="t-subhead">
+              <strong>{t('mosque.scan.androidTitle')}</strong> {t('mosque.scan.androidSteps')}
+            </p>
+            <Button
+              testId="camera-retry"
+              onClick={() => {
+                setState('starting');
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {t('mosque.scan.retry')}
+            </Button>
+          </div>
+        )}
       </div>
     </Sheet>
   );

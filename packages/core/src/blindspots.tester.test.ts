@@ -147,15 +147,14 @@ describe('blind spot: Arabic names', () => {
     expect(shown).toBe('محمّد');
   });
 
-  // Observations (not part of the contract's mapping list). These document what normalize() does
-  // NOT unify today; the family app has no duplicate-child check, the mosque search relies on it.
-  it('KNOWN GAP: compound names with or without a space are two different names', () => {
-    expect(sameName('عبد الله', 'عبدالله')).toBe(false);
+  // Former KNOWN GAPs, fixed in C-10 (D-8): normalize() now unifies these forms.
+  it('compound names with or without a space are the same name (D-8)', () => {
+    expect(sameName('عبد الله', 'عبدالله')).toBe(true);
   });
-  it('KNOWN GAP: hamza on waw/yaa and Persian/Urdu letter forms are not unified', () => {
-    expect(sameName('مؤمن', 'مومن')).toBe(false);
-    expect(sameName('رئيس', 'ريس')).toBe(false);
-    expect(sameName('علی', 'علي')).toBe(false); // Persian yeh U+06CC vs Arabic yeh U+064A
-    expect(sameName('کریم', 'كريم')).toBe(false); // Persian keheh U+06A9 vs Arabic kaf U+0643
+  it('hamza on waw/yaa and Persian/Urdu letter forms are unified (D-8)', () => {
+    expect(sameName('مؤمن', 'مومن')).toBe(true);
+    expect(sameName('هانئ', 'هاني')).toBe(true); // ئ -> ي (D-8 maps the letter, it does not drop it)
+    expect(sameName('علی', 'علي')).toBe(true); // Persian yeh U+06CC vs Arabic yeh U+064A
+    expect(sameName('کریم', 'كريم')).toBe(true); // Persian keheh U+06A9 vs Arabic kaf U+0643
   });
 });

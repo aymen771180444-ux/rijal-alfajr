@@ -61,6 +61,16 @@ export const TRANSIENT_REASONS: readonly string[] = ['server_error'];
 const isTransient = (reason: string | undefined) =>
   reason !== undefined && TRANSIENT_REASONS.includes(reason);
 
+/**
+ * D-6 (C-10): an HTTP status from an upload (e.g. a child row) that means "try again later":
+ * no answer at all (0 = network error), timeouts, rate limits and 5xx. Any other 4xx is permanent:
+ * retrying the same request will not help, so it must not keep a sync from counting as clean.
+ */
+export function isTransientStatus(status: number | null | undefined): boolean {
+  if (typeof status !== 'number' || !Number.isFinite(status)) return true;
+  return status === 0 || status === 408 || status === 429 || status >= 500;
+}
+
 /** Pending child scans that can be sent, oldest first. Rows without a code (bad data) are skipped. */
 export function pendingForSync(rows: readonly Attendance[]): Attendance[] {
   return rows
