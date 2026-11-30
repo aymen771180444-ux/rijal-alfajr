@@ -27,7 +27,7 @@ Pending days reliably reach the server, the whole demo survives an independent t
 ## Steps
 - [x] 1. Sync queue + offset + 7-day rule, with unit tests using a fake server.
 - [x] 2. E2E: scan offline → go online → confirmed.
-- [ ] 3. Tester pass; manager triages defects into new C- tasks if needed.
+- [x] 3. Tester pass; manager triages defects into new C- tasks if needed.
 - [ ] 4. Deploy and tag `v0.1.0`.
 
 ## Done when (verifiable)
@@ -41,3 +41,4 @@ Pending days reliably reach the server, the whole demo survives an independent t
 (2026-11-30) Steps 1–2 done. What changed: core `sync.ts` (batching ≤100, per-row mapping, backoff 10 s→10 min ±20%, 7-day rule, clock offset; 29 tests); family `src/sync/**` (runs on start/online/after scan/every 3 min; uploads unsynced children first; refreshes cached mosques; `lastSyncAt` only after a clean sync); 7-day block screen + daily reminder banner (Arabic plurals); both apps `registerType: 'prompt'` with a reload banner (IndexedDB never cleared); i18next deduped to 27.2.10; bundles split (family 784→460 kB, mosque 971→570 kB raw; supabase-js, map, wizard, print, scanner lazy); `vercel.json` per app; README run/test/deploy.
 Decisions by the manager: 7-day rule counts from first launch (`firstSeenAt`) before the first sync; rejected days disappear silently (no punishment, D-rules); supabase-js lazy-loaded; lazy chunks warmed at start so offline scans work on first visit.
 Manager checks: build, 151 unit tests (100% lines), lint, prettier clean; one i18next copy; Playwright 93 passed / 7 skipped (Chromium-only); screenshots reviewed (pending badge in Arabic).
+(2026-11-30) Step 3 done: tester pass (blind-spot table all covered; 23 unit + 33 e2e tests added). No critical defect; 3 major + 5 minor triaged into C-10 (D39 added). Deploy (step 4) waits for C-10.
