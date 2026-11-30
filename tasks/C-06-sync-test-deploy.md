@@ -1,5 +1,5 @@
 # C-06: Offline sync, independent test pass, deploy the demo
-Lane: C · Status: doing · Plan: v1.4 · Depends on: C-03, C-04, C-05, U-01 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-03, C-04, C-05, U-01 · Estimate: 1 session
 Agent / model / effort: core-logic · opus · high (sync) → tester · sonnet · medium (verification)
 
 ## Goal
@@ -28,12 +28,12 @@ Pending days reliably reach the server, the whole demo survives an independent t
 - [x] 1. Sync queue + offset + 7-day rule, with unit tests using a fake server.
 - [x] 2. E2E: scan offline → go online → confirmed.
 - [x] 3. Tester pass; manager triages defects into new C- tasks if needed.
-- [ ] 4. Deploy and tag `v0.1.0`.
+- [x] 4. Deploy and tag `v0.1.0`.
 
 ## Done when (verifiable)
 - [ ] Two live links work on a real iPhone (installed) and a real Android phone.
-- [ ] Tester report shows no open critical defect.
-- [ ] Git tag `v0.1.0` exists.
+- [x] Tester report shows no open critical defect.
+- [x] Git tag `v0.1.0` exists.
 
 ## Owner notes
 
@@ -42,3 +42,11 @@ Pending days reliably reach the server, the whole demo survives an independent t
 Decisions by the manager: 7-day rule counts from first launch (`firstSeenAt`) before the first sync; rejected days disappear silently (no punishment, D-rules); supabase-js lazy-loaded; lazy chunks warmed at start so offline scans work on first visit.
 Manager checks: build, 151 unit tests (100% lines), lint, prettier clean; one i18next copy; Playwright 93 passed / 7 skipped (Chromium-only); screenshots reviewed (pending badge in Arabic).
 (2026-11-30) Step 3 done: tester pass (blind-spot table all covered; 23 unit + 33 e2e tests added). No critical defect; 3 major + 5 minor triaged into C-10 (D39 added). Deploy (step 4) waits for C-10.
+(2026-11-30) Step 4 done: the owner created the two Vercel projects (the MCP connection got 403 on project creation) and set the two env vars.
+Live: family https://rijal-alfajr-two.vercel.app · mosque https://rijal-alfajr-pkcm.vercel.app
+Manager checks on the live links: both load, service worker registered, manifest served, bundles point at the dev Supabase project, `time` reachable; a child registered through the live family wizard reached the dev database (test row and its anonymous user deleted afterwards). Tag `v0.1.0` pushed. Remaining: real iPhone + Android test → U-06.
+
+أصبح العرض التجريبي على الإنترنت، وتحققت بنفسي من الرابطين: يفتحان ويعملان، وسجّلت طفلاً تجريبياً من الرابط الحقيقي فوصل إلى قاعدة البيانات ثم حذفته.
+- تطبيق العائلة: https://rijal-alfajr-two.vercel.app
+- تطبيق المسجد: https://rijal-alfajr-pkcm.vercel.app
+بقي اختبارك على آيفون وأندرويد حقيقيين (المهمة U-06). الحالة: review.

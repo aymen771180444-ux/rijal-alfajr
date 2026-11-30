@@ -47,6 +47,8 @@ npm run build    # builds apps/family/dist and apps/mosque/dist
 
 ## Deploy to Vercel
 
+Live demo (v0.1.0, dev data): family https://rijal-alfajr-two.vercel.app · mosque https://rijal-alfajr-pkcm.vercel.app
+
 Two Vercel projects from the same GitHub repo, one per app. Each app has a `vercel.json`
 (SPA rewrite to `index.html`, `sw.js` / manifest never cached, hashed `assets/` cached for a year).
 
