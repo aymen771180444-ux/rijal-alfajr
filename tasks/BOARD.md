@@ -15,6 +15,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-09 | Step-by-step wizards, Fajr confirmation, all-country regions, Saturday week, language badges, A4 cards (D36–D38) | C | ui-builder · opus · high | C-08 | review |
 | C-06 | Offline queue + sync, independent test pass, deploy demo to Vercel | C | core-logic · opus · high, then tester · sonnet · medium | C-03, C-04, C-05, C-07, C-09, U-01 | review |
 | C-10 | Fix the tester defects D-1…D-8 (pending days expire, re-scan after reject, sibling undo, clock, storage, camera text, names) | C | core-logic + backend · opus · high | C-06 | review |
+| C-11 | First animated reel (Remotion, Arabic narration by ElevenLabs, ~40 s) | C | general-purpose · opus · medium | — | review |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook (X later) | U | — | none | done |
 | U-03 | Record the first intro video | U | — | U-02 | todo |
