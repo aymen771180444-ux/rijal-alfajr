@@ -22,7 +22,9 @@ Only the manager edits `docs/CONTRACTS.md`, `docs/DECISIONS.md`, `CLAUDE.md` and
 Subagents may only touch the files their task names.
 
 ### Session-start protocol (always, in this order)
-1. Read `tasks/BOARD.md`, then every task file whose status is `review` or whose `Owner notes` changed.
+1. Read `tasks/BOARD.md`, `tasks/INBOX.md` (the owner's single notes inbox), and every task file whose status is `review` or whose `Owner notes`
+   changed (`git status tasks/` / `git diff tasks/`). Re-check INBOX and `git status tasks/` before starting any C- task and after each task before
+   committing; move every note into the right task or decision and mark it «✔ نُقلت إلى <ID>».
 2. Verify each `Done when` item: run tests for C- tasks; check the evidence (link, screenshot) for U-/O- tasks.
 3. Write your answer in Arabic under `Manager reply`, update the status, and update `BOARD.md`.
 4. Propose this session's C- tasks with the model/effort for each, and **ask the owner before starting any C- task**.

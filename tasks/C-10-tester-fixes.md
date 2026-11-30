@@ -1,5 +1,5 @@
 # C-10: Fix the defects found by the C-06 tester pass
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-06 (steps 1–3) · Estimate: 1 session
+Lane: C · Status: doing · Plan: v1.4 · Depends on: C-06 (steps 1–3) · Estimate: 1 session
 Agent / model / effort: core-logic + backend · opus · high
 
 ## Goal
@@ -34,20 +34,31 @@ Defects to fix:
 - **D-8 (minor) — name normalization.** `packages/core/src/normalize.ts`: also unify `عبد الله`/`عبدالله` (remove the space after «عبد»),
   `ؤ`→`و`, `ئ`→`ي`, Persian `ی`→`ي` and `ک`→`ك`. Family app: warn (not block) when adding a child whose normalized first + father name equals an existing child.
 
+Owner items (from C-09 owner notes, 2026-11-30):
+- **D-9 — first scan links the child to the mosque, reliably.** Today `apps/family/src/lib/scan.ts` sets `primaryMosqueId` on the first scan only
+  when the mosque is already cached, and `pushPrimaryMosque` is best-effort (lost when offline). Fix: set it on the first scan even for an
+  uncached mosque, mark the child "primary not synced", and push it during sync (retry until the server has it). The child belongs to that mosque from day one.
+- **D-10 — keep and implement the mosque-switch rule (D21).** The child moves to another primary mosque automatically after 14 confirmed
+  attendance days at that other mosque with no confirmed day at the current primary in between (or by choice in the guardian area). Pure rule in
+  `packages/core` with tests; applied in the family sync after rows are confirmed; pushed like D-9.
+- **D-11 — imam notice.** In the mosque app's today list (Home), a small note: «some children who scanned offline appear only after their phone
+  connects to the internet» (ar/en/fr).
+
 All new text via i18n (ar/en/fr, Arabic first, RTL, Arabic plurals where counts appear).
 
 ## Files to touch
 `supabase/functions/submit-scans/index.ts`, `packages/core/src/{normalize.ts,normalize.test.ts,sync.ts,sync.test.ts,blindspots.tester.test.ts}`,
-`apps/family/src/**`, `apps/family/e2e/**`, `apps/mosque/src/i18n/*.json`, `apps/mosque/src/screens/*` (camera message only), `apps/mosque/e2e/**`.
+`apps/family/src/**`, `apps/family/e2e/**`, `apps/mosque/src/i18n/*.json`, `apps/mosque/src/screens/*` (camera message + D-11 note), `apps/mosque/e2e/**`.
 
 ## Steps
 - [ ] 1. D-1 server limit + redeploy + edge smoke.
 - [ ] 2. D-2, D-3, D-6 in the family scan/sync code with e2e.
 - [ ] 3. D-4, D-5, D-7, D-8 with tests.
+- [ ] 3b. D-9, D-10, D-11 with tests.
 - [ ] 4. Remove `test.fail` markers for fixed bugs; all checks pass.
 
 ## Done when (verifiable)
-- [ ] Every D-1…D-8 has a test that passes (no `test.fail` left for them).
+- [ ] Every D-1…D-11 has a test that passes (no `test.fail` left for them).
 - [ ] `npm run build`, `npm test`, `npm run lint`, `npx prettier --check apps packages scripts`, `npx playwright test` pass.
 - [ ] Edge smoke on dev passes after redeploy.
 
