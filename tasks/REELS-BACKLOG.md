@@ -85,7 +85,7 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## F. Other support ideas (manager's suggestions)
 | ID | Title | Hook | Beats | Ask | Status |
 |---|---|---|---|---|---|
-| R-50 | ٥ نصائح لإيقاظ طفلك للفجر | طفلك لا يستيقظ للفجر؟ | value content: early sleep, gentle wake, small reward, go together, praise | follow | idea |
+| R-50 | ٥ نصائح لإيقاظ طفلك للفجر | طفلك لا يستيقظ للفجر؟ | value content: early sleep, gentle wake, small reward, go together, praise | follow | planned (C-14) |
 | R-51 | قصة «يوسف» (قصة رمزية) | يوسف لم يكن يحب الاستيقاظ… | fictional animated story (no face): day 1 → day 40 | follow | idea |
 | R-52 | يوم مع الإمام | الساعة ٤:٣٠ فجرًا… | imam's morning with the app, 25 s | message | idea |
 | R-53 | خلف الكواليس: كيف بنيناه | تطبيق خيري مفتوح المصدر | open source, privacy, built for any country | volunteer | idea |
