@@ -46,7 +46,7 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## B. Convince + answer doubts (trust series)
 | ID | Title | Hook | Beats | Ask | Status |
 |---|---|---|---|---|---|
-| R-10 ⚖️ | هل الجوائز تفسد النية؟ | «يصلّي من أجل الجائزة… هذا رياء!» هل هذا صحيح؟ | children are trained before they are held accountable (حديث «مروا أولادكم بالصلاة لسبع…» — أبو داود); encouragement is a means, intention grows with age; parents always rewarded children | comment your view | planned (C-13, waiting for scholar) |
+| R-10 ⚖️ | هل الجوائز تفسد النية؟ | «يصلّي من أجل الجائزة… هذا رياء!» هل هذا صحيح؟ | children are trained before they are held accountable (حديث «مروا أولادكم بالصلاة لسبع…» — أبو داود); encouragement is a means, intention grows with age; parents always rewarded children | comment your view | planned (C-13, scholar approved) |
 | R-11 ⚖️ | التصوير والرياء | هل تصوير الأطفال في المسجد رياء؟ | respect both sides; our answer: we don't photograph children at all; the record is private between child, family, imam | follow | idea |
 | R-12 | «مجرد ترند» | يقولون: ترند وسينتهي | agree trends end → that's why a system is needed; streak keeps going after the hype | follow | idea |
 | R-13 | «الأطفال يزعجون المصلين» | هل يجب أن يبقى الأطفال في البيت؟ | gentle: children who come regularly learn mosque manners; imam guides; the app rewards consistency not noise | comment | idea |

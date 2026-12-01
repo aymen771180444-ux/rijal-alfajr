@@ -1,5 +1,5 @@
 # C-13: Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ — answer to R-40
-Lane: C · Status: blocked (waiting for scholar review of the script) · Plan: v1.4 · Depends on: C-12 · Estimate: 1 session
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-12 · Estimate: 1 session
 Agent / model / effort: manager (Remotion) · opus · medium
 
 ## Goal
@@ -38,18 +38,21 @@ Script draft (for scholar review):
 `marketing/reels-03/**`, this task file, `tasks/REELS-BACKLOG.md` (R-10 status, Published log).
 
 ## Steps
-- [ ] 1. Owner reviews the script with a scholar; apply the corrections (and the scholar's name, if allowed).
-- [ ] 2. Generate the voice (2 takes); owner picks one.
-- [ ] 3. Build the reel in `marketing/reels-03/` (copy of reels-01 setup), stills review, render MP4 + cover.
+- [x] 1. Owner reviews the script with a scholar; apply the corrections (and the scholar's name, if allowed).
+- [x] 2. Generate the voice (2 takes); owner picks one.
+- [x] 3. Build the reel in `marketing/reels-03/` (copy of reels-01 setup), stills review, render MP4 + cover.
 - [ ] 4. Owner approves → Drive folder «R-10 — هل الجوائز تفسد النية؟», media branch `reels-media`, schedule in Metricool after approval.
 
 ## Done when (verifiable)
-- [ ] Scholar review recorded in Owner notes (name or «confirmed, anonymous»).
-- [ ] `reel-03.mp4` 1080×1920, sources visible on screen, no faces, no music.
+- [x] Scholar review recorded in Owner notes (name or «confirmed, anonymous»).
+- [x] `reel-03.mp4` 1080×1920, sources visible on screen, no faces, no music.
 - [ ] Owner approves the draft and the post.
 
 ## Owner notes
 (اكتب هنا: رأي الشيخ وتصحيحاته، وهل يسمح بذكر اسمه.)
+(2026-12-01, via chat) راجعه الشيخ ووافق على النص كما هو. لم يُذكر اسمه → no name on screen.
 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-12-01) What changed: voice take 1 (41.9 s); Remotion project `marketing/reels-03/` (doubt + 2D scale, book, two parchment hadith cards with sources, teach chips, «تشجيعٌ… لا رياء», plant habit→intention, «الجوائز اختيارية», ask). Render 43.5 s; share copy CRF 22 = 4.9 MB. No scholar name on screen (not given).
+صنعتُ مسودة R-10 (٤٣ ثانية) بالنص الذي راجعه الشيخ، والمصدر ظاهر تحت كل حديث. شاهدها وأخبرني. الحالة: review.
