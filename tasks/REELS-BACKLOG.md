@@ -75,7 +75,7 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## E. Reach / healthy debate (for followers; ask, don't attack)
 | ID | Title | Hook | Beats | Ask | Status |
 |---|---|---|---|---|---|
-| R-40 | جائزة أم لا جائزة؟ | سؤال يختلف عليه الآباء: هل تكافئ طفلك على الصلاة؟ | show both sides fairly (30 s), no verdict, ask viewers to vote in comments | vote in comments | planned (C-12, Blender) |
+| R-40 | جائزة أم لا جائزة؟ | سؤال يختلف عليه الآباء: هل تكافئ طفلك على الصلاة؟ | show both sides fairly (30 s), no verdict, ask viewers to vote in comments | vote in comments | made (C-12, Blender) |
 | R-41 | الجائزة للأول أم للجميع؟ | طفل حضر ٤٠ يومًا وآخر ٣٩… من يستحق؟ | dilemma; our app lets each mosque choose | comment | idea |
 | R-42 | الترند انتهى؟ | هل انتهت حملة رجال الفجر؟ نعم أم لا؟ | show signs both ways; «it ends only if we let it» | comment + follow | idea |
 | R-43 | بكم سنة يبدأ؟ | ٤ سنوات صغير على صلاة الفجر؟ | age debate (our app: ~4–15); gentle, no verdict | comment | idea |

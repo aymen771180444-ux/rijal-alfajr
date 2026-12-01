@@ -1,5 +1,5 @@
 # C-12: Reel R-40 «جائزة أم لا جائزة؟» — first reel with Blender 3D
-Lane: C · Status: review · Plan: v1.4 · Depends on: C-11 (reel workflow), owner's Blender MCP setup · Estimate: 1–2 sessions
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-11 (reel workflow), owner's Blender MCP setup · Estimate: 1–2 sessions
 Agent / model / effort: manager (Blender MCP + Remotion) · opus · high
 
 ## Goal
@@ -37,12 +37,12 @@ On screen (Remotion): «جائزة؟» on the right side, «بلا جائزة؟�
 - [x] 2. Build the 3D scene in Blender (scale, gift, lantern, mosque, faceless child, dawn light, camera moves); save `.blend`.
 - [x] 3. Render each shot with EEVEE to PNG/MP4 clips timed to the narration.
 - [x] 4. Remotion project `marketing/reels-02/`: clips + Arabic titles + subtitles + voice + SFX; stills review.
-- [ ] 5. Render MP4 + cover; owner approves; upload to Drive «رجال الفجر — مواد النشر/01 الريلز (لكل ريلز مجلد)/R-40 — جائزة أم لا جائزة؟» (files named `R-40 — …`) with a caption doc.
+- [x] 5. Render MP4 + cover; owner approves; upload to Drive «رجال الفجر — مواد النشر/01 الريلز (لكل ريلز مجلد)/R-40 — جائزة أم لا جائزة؟» (files named `R-40 — …`) with a caption doc.
 
 ## Done when (verifiable)
 - [x] `reel-02.mp4` is 1080×1920, length matches the narration, Arabic text joined and right-to-left.
 - [x] Both sides are presented fairly; no faces; no music.
-- [ ] Owner approves the draft.
+- [x] Owner approves the draft (2026-12-01).
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
@@ -57,3 +57,5 @@ thud/down). Render: re-run Blender (`blender.exe -b blender/r40.blend -o public/
 The faceless child from the script draft was dropped; the scale tells the story.
 
 صنعتُ مسودة R-40 بمشاهد ثلاثية الأبعاد من Blender (ميزان ذهبي، هدية، فانوس، مسجد) والنص العربي من Remotion. ٣١ ثانية. شاهدها وأخبرني بأي تعديل. الحالة: review.
+(2026-12-01) Owner approved. Uploaded to Drive «01 الريلز/R-40 — جائزة أم لا جائزة؟» (video re-encoded CRF 22 → 6.5 MB, because Drive uploads from here are limited to 10 MB), cover and caption doc. Status: done.
+اعتمدتَ R-40 ورفعته إلى درايف في مجلده مع الغلاف والوصف. الحالة: done.
