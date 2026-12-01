@@ -37,7 +37,7 @@ On screen (Remotion): «جائزة؟» on the right side, «بلا جائزة؟�
 - [ ] 2. Build the 3D scene in Blender (scale, gift, lantern, mosque, faceless child, dawn light, camera moves); save `.blend`.
 - [ ] 3. Render each shot with EEVEE to PNG/MP4 clips timed to the narration.
 - [ ] 4. Remotion project `marketing/reels-02/`: clips + Arabic titles + subtitles + voice + SFX; stills review.
-- [ ] 5. Render MP4 + cover; owner approves; upload to Drive «رجال الفجر — مواد النشر/01 فيديوهات» with a caption doc.
+- [ ] 5. Render MP4 + cover; owner approves; upload to Drive «رجال الفجر — مواد النشر/01 الريلز (لكل ريلز مجلد)/R-40 — جائزة أم لا جائزة؟» (files named `R-40 — …`) with a caption doc.
 
 ## Done when (verifiable)
 - [ ] `reel-02.mp4` is 1080×1920, length matches the narration, Arabic text joined and right-to-left.

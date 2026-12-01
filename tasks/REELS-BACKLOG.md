@@ -8,7 +8,11 @@ Owner: manager. Created 2026-12-01. Language: structure in English, on-screen/vo
    (check the web / connected social tools first).
 3. After the owner picks, open a C- task from `tasks/_TEMPLATE.md` (one reel = one task), ask before starting, then follow the
    reel workflow (skill `animated-reel`; reference project `marketing/reels-01/`): script → owner picks voice → narration →
-   C- task → stills review → MP4 → upload to Drive folder «رجال الفجر — مواد النشر» → caption doc.
+   C- task → stills review → MP4 → upload to Google Drive → caption doc.
+   Drive layout (owner's rule): «رجال الفجر — مواد النشر» / «01 الريلز (لكل ريلز مجلد)» / one folder per reel named
+   `R-xx — <Arabic title>`, holding `R-xx — الفيديو.mp4`, `R-xx — صورة الغلاف.png`, `R-xx — الوصف والهاشتاغات والرد الجاهز` (Google Doc).
+   Publishing: Metricool `createScheduledPost` can publish Reels/TikTok (media from a public URL or linked Google Drive) — only
+   after the owner approves the exact post (text, time, platforms) in chat.
 4. Set the idea's status to `made (C-xx)`; after publishing, add a row to the Published log. Re-read results before recommending.
 
 Statuses: `idea` · `planned (C-xx)` · `made (C-xx)` · `published` · `parked` (waiting for a prerequisite).
