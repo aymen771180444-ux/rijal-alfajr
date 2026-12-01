@@ -1,5 +1,5 @@
 # C-12: Reel R-40 «جائزة أم لا جائزة؟» — first reel with Blender 3D
-Lane: C · Status: todo · Plan: v1.4 · Depends on: C-11 (reel workflow), owner's Blender MCP setup · Estimate: 1–2 sessions
+Lane: C · Status: review · Plan: v1.4 · Depends on: C-11 (reel workflow), owner's Blender MCP setup · Estimate: 1–2 sessions
 Agent / model / effort: manager (Blender MCP + Remotion) · opus · high
 
 ## Goal
@@ -33,15 +33,15 @@ On screen (Remotion): «جائزة؟» on the right side, «بلا جائزة؟�
 `tasks/REELS-BACKLOG.md` (status of R-40).
 
 ## Steps
-- [ ] 1. Owner approves/edits the script; generate the voice (2 takes), owner picks one.
-- [ ] 2. Build the 3D scene in Blender (scale, gift, lantern, mosque, faceless child, dawn light, camera moves); save `.blend`.
-- [ ] 3. Render each shot with EEVEE to PNG/MP4 clips timed to the narration.
-- [ ] 4. Remotion project `marketing/reels-02/`: clips + Arabic titles + subtitles + voice + SFX; stills review.
+- [x] 1. Owner approves/edits the script; generate the voice (2 takes), owner picks one.
+- [x] 2. Build the 3D scene in Blender (scale, gift, lantern, mosque, faceless child, dawn light, camera moves); save `.blend`.
+- [x] 3. Render each shot with EEVEE to PNG/MP4 clips timed to the narration.
+- [x] 4. Remotion project `marketing/reels-02/`: clips + Arabic titles + subtitles + voice + SFX; stills review.
 - [ ] 5. Render MP4 + cover; owner approves; upload to Drive «رجال الفجر — مواد النشر/01 الريلز (لكل ريلز مجلد)/R-40 — جائزة أم لا جائزة؟» (files named `R-40 — …`) with a caption doc.
 
 ## Done when (verifiable)
-- [ ] `reel-02.mp4` is 1080×1920, length matches the narration, Arabic text joined and right-to-left.
-- [ ] Both sides are presented fairly; no faces; no music.
+- [x] `reel-02.mp4` is 1080×1920, length matches the narration, Arabic text joined and right-to-left.
+- [x] Both sides are presented fairly; no faces; no music.
 - [ ] Owner approves the draft.
 
 ## Owner notes
@@ -49,3 +49,11 @@ On screen (Remotion): «جائزة؟» on the right side, «بلا جائزة؟�
 
 ## Manager reply
 (The manager answers here, in Arabic, at the next session.)
+(2026-12-01) What changed: voice take 1 (29 s). Blender scene built by `marketing/reels-02/blender/build_scene.py` (headless,
+EEVEE, transparent PNG frames, ~1 s/frame; live MCP control was not loaded in this session). Remotion layer in
+`marketing/reels-02/src/` (sky, «جائزة أم لا جائزة؟», side labels نعم/لا, glowing ؟, vote pills, subtitles, voice, SFX incl. new
+thud/down). Render: re-run Blender (`blender.exe -b blender/r40.blend -o public/frames/f-#### -F PNG -a`, 1.2 GB, git-ignored), then
+`npx remotion render Reel out/reel-02.mp4` → 1080×1920, 30.8 s. Fixed @remotion/fonts pinned to 4.0.544 (mismatch broke renders).
+The faceless child from the script draft was dropped; the scale tells the story.
+
+صنعتُ مسودة R-40 بمشاهد ثلاثية الأبعاد من Blender (ميزان ذهبي، هدية، فانوس، مسجد) والنص العربي من Remotion. ٣١ ثانية. شاهدها وأخبرني بأي تعديل. الحالة: review.

@@ -1,0 +1,5 @@
+node_modules
+out
+public/frames
+public/take*.mp3
+blender/*.blend1
