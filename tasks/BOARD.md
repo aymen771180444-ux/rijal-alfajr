@@ -17,7 +17,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-10 | Fix the tester defects D-1…D-8 (pending days expire, re-scan after reject, sibling undo, clock, storage, camera text, names) | C | core-logic + backend · opus · high | C-06 | review |
 | C-11 | First animated reel (Remotion, Arabic narration by ElevenLabs, ~40 s) | C | general-purpose · opus · medium | — | done |
 | C-12 | Reel R-40 «جائزة أم لا جائزة؟» with Blender 3D + Remotion text | C | manager · opus · high | C-11 | done |
-| C-13 | Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ (needs scholar review) | C | manager · opus · medium | C-12 | review |
+| C-13 | Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ (needs scholar review) | C | manager · opus · medium | C-12 | done |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook (X later) | U | — | none | done |
 | U-03 | Record the first intro video | U | — | U-02 | todo |

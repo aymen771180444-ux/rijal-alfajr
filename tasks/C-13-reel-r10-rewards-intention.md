@@ -1,5 +1,5 @@
 # C-13: Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ — answer to R-40
-Lane: C · Status: review · Plan: v1.4 · Depends on: C-12 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-12 · Estimate: 1 session
 Agent / model / effort: manager (Remotion) · opus · medium
 
 ## Goal
@@ -41,12 +41,12 @@ Script draft (for scholar review):
 - [x] 1. Owner reviews the script with a scholar; apply the corrections (and the scholar's name, if allowed).
 - [x] 2. Generate the voice (2 takes); owner picks one.
 - [x] 3. Build the reel in `marketing/reels-03/` (copy of reels-01 setup), stills review, render MP4 + cover.
-- [ ] 4. Owner approves → Drive folder «R-10 — هل الجوائز تفسد النية؟», media branch `reels-media`, schedule in Metricool after approval.
+- [x] 4. Owner approves → Drive folder «R-10 — هل الجوائز تفسد النية؟», media branch `reels-media`, schedule in Metricool after approval.
 
 ## Done when (verifiable)
 - [x] Scholar review recorded in Owner notes (name or «confirmed, anonymous»).
 - [x] `reel-03.mp4` 1080×1920, sources visible on screen, no faces, no music.
-- [ ] Owner approves the draft and the post.
+- [x] Owner approves the draft (2026-12-01); owner publishes it himself.
 
 ## Owner notes
 (اكتب هنا: رأي الشيخ وتصحيحاته، وهل يسمح بذكر اسمه.)
@@ -56,3 +56,5 @@ Script draft (for scholar review):
 (The manager answers here, in Arabic, at the next session.)
 (2026-12-01) What changed: voice take 1 (41.9 s); Remotion project `marketing/reels-03/` (doubt + 2D scale, book, two parchment hadith cards with sources, teach chips, «تشجيعٌ… لا رياء», plant habit→intention, «الجوائز اختيارية», ask). Render 43.5 s; share copy CRF 22 = 4.9 MB. No scholar name on screen (not given).
 صنعتُ مسودة R-10 (٤٣ ثانية) بالنص الذي راجعه الشيخ، والمصدر ظاهر تحت كل حديث. شاهدها وأخبرني. الحالة: review.
+(2026-12-01) Owner approved; NOT scheduled (owner publishes manually). Uploaded to Drive «R-10 — هل الجوائز تفسد النية؟» (video 4.9 MB, cover, caption doc with AI-label reminder). Status: done.
+رفعتُ R-10 إلى درايف في مجلده مع الغلاف والوصف، وستنشره بنفسك. الحالة: done.
