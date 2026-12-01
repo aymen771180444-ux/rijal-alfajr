@@ -1,5 +1,5 @@
 # C-14: Reel R-50 «٥ نصائح لإيقاظ طفلك للفجر»
-Lane: C · Status: review · Plan: v1.4 · Depends on: C-13 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-13 · Estimate: 1 session
 Agent / model / effort: manager (Remotion) · opus · medium
 
 ## Goal
@@ -28,11 +28,11 @@ Script:
 ## Steps
 - [x] 1. Voice (2 takes); owner picks.
 - [x] 2. Build `marketing/reels-04/`, stills review, render MP4 + cover (+ share copy ≤ 10 MB).
-- [ ] 3. Owner approves → Drive folder «R-50 — ٥ نصائح لإيقاظ طفلك للفجر» with cover and caption doc.
+- [x] 3. Owner approves → Drive folder «R-50 — ٥ نصائح لإيقاظ طفلك للفجر» with cover and caption doc.
 
 ## Done when (verifiable)
 - [x] `reel-04.mp4` 1080×1920, length matches narration, no faces, no music.
-- [ ] Owner approves the draft.
+- [x] Owner approves the draft (2026-12-01).
 
 ## Owner notes
 (اكتب هنا بالعربية أو الإنجليزية: النتائج، المشاكل، الأسئلة.)
@@ -41,3 +41,5 @@ Script:
 (The manager answers here, in Arabic, at the next session.)
 (2026-12-01) What changed: voice take 2 (38.3 s; word timings from ElevenLabs Scribe, which transcribed take 2). Remotion `marketing/reels-04/`: intro (sleeping faceless child, «٥ نصائح»), five tip scenes with gold number badge + progress dots + icons (phone→moon, book+stars, soft lamp+waves, father and son walking to the mosque, flame ٧→٨ «+١ يوم جديد»), outro save/share/follow. 39.8 s; share copy 4.1 MB.
 صنعتُ مسودة R-50 (٤٠ ثانية) بخمس نصائح مرقّمة. شاهدها وأخبرني. الحالة: review.
+(2026-12-01) Owner approved. Uploaded to Drive «R-50 — ٥ نصائح لإيقاظ طفلك للفجر» (video 4.1 MB, cover, caption doc). Owner publishes manually. Status: done.
+اعتمدتَ R-50 ورفعته إلى درايف في مجلده. الحالة: done.

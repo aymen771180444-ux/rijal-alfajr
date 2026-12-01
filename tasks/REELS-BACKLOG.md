@@ -85,7 +85,7 @@ Good mix per week: 1 reach/debate reel + 1 idea or trust reel + 1 call (pilots/v
 ## F. Other support ideas (manager's suggestions)
 | ID | Title | Hook | Beats | Ask | Status |
 |---|---|---|---|---|---|
-| R-50 | ٥ نصائح لإيقاظ طفلك للفجر | طفلك لا يستيقظ للفجر؟ | value content: early sleep, gentle wake, small reward, go together, praise | follow | planned (C-14) |
+| R-50 | ٥ نصائح لإيقاظ طفلك للفجر | طفلك لا يستيقظ للفجر؟ | value content: early sleep, gentle wake, small reward, go together, praise | follow | made (C-14) |
 | R-51 | قصة «يوسف» (قصة رمزية) | يوسف لم يكن يحب الاستيقاظ… | fictional animated story (no face): day 1 → day 40 | follow | idea |
 | R-52 | يوم مع الإمام | الساعة ٤:٣٠ فجرًا… | imam's morning with the app, 25 s | message | idea |
 | R-53 | خلف الكواليس: كيف بنيناه | تطبيق خيري مفتوح المصدر | open source, privacy, built for any country | volunteer | idea |
@@ -112,3 +112,4 @@ into the Published log before recommending the next reel.
 | R-01 | C-11 | 2026-12-01 10:00 (scheduled) | Instagram + TikTok | Metricool post 448677036 | | | | | | | first test of auto-publish |
 | R-40 | C-12 | 2026-12-03 10:00 (scheduled) | Instagram + TikTok | Metricool post 448677165 | | | | | | | pinned comment promises the scholars' view next → R-10 ⚖️ |
 | R-10 | C-13 | (owner publishes manually; suggested Sat 2026-12-05 10:00) | Instagram + TikTok | | | | | | | | scholar-reviewed, no name |
+| R-50 | C-14 | (owner publishes manually; suggested Mon 2026-12-07) | Instagram + TikTok | | | | | | | | value reel: save/share |
