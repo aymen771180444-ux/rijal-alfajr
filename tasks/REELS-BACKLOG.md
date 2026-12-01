@@ -101,11 +101,13 @@ A scheduled task (`rijal-trend-watch`, daily 09:00) writes `marketing/TREND-WATC
 before recommending a reel.
 
 ## Results
-Metricool is connected (brand with Instagram + TikTok `rijal.al.fajr`): pull each reel's numbers with the Metricool tools
+Metricool is connected (brand id 8474416, Asia/Riyadh; Instagram + TikTok `rijal.al.fajr`). Media links: branch `reels-media`
+(raw.githubusercontent.com/aymen771180444-ux/rijal-alfajr/reels-media/R-xx.mp4 and R-xx-cover.png); TikTok needs `tiktokData.title`;
+mark `isAiGenerated` / `isAigc` true (AI voice): pull each reel's numbers with the Metricool tools
 into the Published log before recommending the next reel.
 
 ## Published log
 | Reel | Task | Date | Platform | Link | Views | Likes | Comments | Shares | Saves | Follows | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| R-01 | C-11 | | Instagram | | | | | | | | |
-| R-01 | C-11 | | TikTok | | | | | | | | |
+| R-01 | C-11 | 2026-12-01 10:00 (scheduled) | Instagram + TikTok | Metricool post 448677036 | | | | | | | first test of auto-publish |
+| R-40 | C-12 | 2026-12-03 10:00 (scheduled) | Instagram + TikTok | Metricool post 448677165 | | | | | | | pinned comment promises the scholars' view next → R-10 ⚖️ |
