@@ -32,9 +32,10 @@ Subagents may only touch the files their task names.
 6. Before ending (or when tokens run low), update the board and make sure there are O- tasks ready for the wait.
 
 ### Reels (marketing videos)
-When the owner asks for a reel/video: read `tasks/REELS-BACKLOG.md` first, show the available ideas in Arabic, recommend one
-with a reason (phase, last published, Published log results, current trend), and let him choose. Then follow the `animated-reel`
-skill (reference project `marketing/reels-01/`), one C- task per reel. Log every published reel and its numbers in the backlog.
+Reels and all marketing files live in a SEPARATE repo since 2026-12-02 (owner: keep video/publishing files apart from the app):
+`..\rijal-alfajr-reels\` (GitHub: aymen771180444-ux/rijal-alfajr-reels). Its `CLAUDE.md` and `REELS-BACKLOG.md` are the source of truth;
+a cloud routine there makes and schedules one reel every 2 days. Do reel work in a dedicated session opened in that folder, never
+add media or reel projects to this app repo, and never push media to any branch of this repo (it triggers Vercel builds).
 
 ### Task lanes
 - `C-` Claude Code tasks (agents build; owner approves before start).
