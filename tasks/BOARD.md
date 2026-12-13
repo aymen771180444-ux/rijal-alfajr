@@ -29,7 +29,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | U-04 | Send the ready message to the campaign organizers | U | — | U-02 | todo |
 | U-05 | Enable anonymous sign-ins in Supabase (dev) | U | — | U-01 | done |
 | U-06 | Test the live demo on a real iPhone and Android phone | U | — | C-06 | todo |
-| U-07 | Create a free Resend account and add the e-mail keys in Supabase (owner alerts) | U | — | C-16 | todo |
+| U-07 | Create a free Resend account and add the e-mail keys in Supabase (owner alerts) | U | — | C-16 | done |
 | O-01 | Review the Arabic app text | O | — | C-04 | done |
 | O-02 | Design the pocket card and the mosque poster (done via Antigravity bridge) | O | — | none | done |
 | O-03 | Collect replies from organizers and imams in one file | O | — | U-04 | todo |
