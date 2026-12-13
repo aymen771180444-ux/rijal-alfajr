@@ -10,7 +10,9 @@ export const SECRET_BYTEA = '\\x' + '0123456789abcdef'.repeat(4);
 export const BEFORE_WINDOW = '2026-11-30T01:00:00Z'; // 02:00 local, window opens in 2h30
 export const IN_WINDOW = '2026-11-30T04:45:10Z'; // 05:45 local, inside [04:30, 06:30]
 
-export function mosqueRow(status: 'pending' | 'approved' | 'rejected' = 'approved') {
+export type MosqueStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
+
+export function mosqueRow(status: MosqueStatus = 'approved') {
   return {
     id: MOSQUE_ID,
     name: 'مسجد النور',
@@ -29,6 +31,8 @@ export function mosqueRow(status: 'pending' | 'approved' | 'rejected' = 'approve
 export interface MockState {
   /** null = this user has no mosque yet (registration). */
   mosque: ReturnType<typeof mosqueRow> | null;
+  /** Status a newly registered mosque gets from the server (C-16 / D40: approved at once). */
+  registerStatus: MosqueStatus;
   /** Epoch ms the `time` function returns. */
   serverNow: () => number;
   children: unknown[];
@@ -75,6 +79,7 @@ const json = (route: Route, status: number, body: unknown) =>
 export function newState(overrides: Partial<MockState> = {}): MockState {
   return {
     mosque: mosqueRow('approved'),
+    registerStatus: 'approved',
     serverNow: () => Date.parse(IN_WINDOW),
     children: [],
     today: [],
@@ -168,7 +173,7 @@ export async function mockSupabase(page: Page, state: MockState): Promise<void> 
     if (path === 'mosques' && method === 'POST') {
       const b = body();
       state.calls.mosquesInsert.push(b);
-      state.mosque = { ...mosqueRow('pending'), ...(b as object) } as ReturnType<typeof mosqueRow>;
+      state.mosque = { ...mosqueRow(state.registerStatus), ...(b as object) } as ReturnType<typeof mosqueRow>;
       return json(route, 201, undefined);
     }
     if (path === 'mosque_secrets') return json(route, 200, [{ secret: SECRET_BYTEA }]);

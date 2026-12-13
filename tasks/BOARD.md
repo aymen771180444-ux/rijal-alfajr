@@ -21,7 +21,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-13 | Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ (needs scholar review) | C | manager · opus · medium | C-12 | done |
 | C-14 | Reel R-50 «٥ نصائح لإيقاظ طفلك للفجر» | C | manager · opus · medium | C-13 | done |
 | C-15 | Help, first-use tour, contact links, camera retry, device language, install prompt, demo mode (owner notes) | C | ui-builder · opus · high | C-10 | todo |
-| C-16 | Auto-approve new mosques + owner alerts for new mosques/children | C | backend · opus · high | C-10 | todo |
+| C-16 | Auto-approve new mosques + owner alerts for new mosques/children | C | backend · opus · high | C-10 | done |
 | C-17 | Visual task board (phases, status colors, unread badges) | C | manager · opus · medium | — | todo |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |
 | U-02 | Reserve the handle on Instagram, TikTok, Facebook (X later) | U | — | none | done |
@@ -29,7 +29,8 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | U-04 | Send the ready message to the campaign organizers | U | — | U-02 | todo |
 | U-05 | Enable anonymous sign-ins in Supabase (dev) | U | — | U-01 | done |
 | U-06 | Test the live demo on a real iPhone and Android phone | U | — | C-06 | todo |
+| U-07 | Create a free Resend account and add the e-mail keys in Supabase (owner alerts) | U | — | C-16 | todo |
 | O-01 | Review the Arabic app text | O | — | C-04 | done |
-| O-02 | Design the pocket card and the mosque poster in Canva | O | — | none | todo |
+| O-02 | Design the pocket card and the mosque poster (done via Antigravity bridge) | O | — | none | done |
 | O-03 | Collect replies from organizers and imams in one file | O | — | U-04 | todo |
 | O-04 | List 20 mosques/initiatives to contact | O | — | none | todo |

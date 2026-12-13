@@ -31,6 +31,8 @@
   "mosque.pending.check": "تحقق مرة أخرى",
   "mosque.rejected.title": "لم تتم الموافقة على الطلب",
   "mosque.rejected.body": "لم تتم الموافقة على طلب مسجدك. من فضلك تواصل معنا.",
+  "mosque.suspended.title": "تم إيقاف حساب المسجد مؤقتًا",
+  "mosque.suspended.body": "أُوقف حساب هذا المسجد مؤقتًا، فلا يظهر رمز الحضور الآن. من فضلك تواصل معنا.",
   "mosque.code.title": "أرِ هذا الرمز للأطفال",
   "mosque.code.fajr": "الفجر {{time}}",
   "mosque.countdown.title": "تفتح نافذة الفجر القادمة بعد",

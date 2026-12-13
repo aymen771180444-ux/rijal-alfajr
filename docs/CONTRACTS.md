@@ -106,5 +106,24 @@ E2E never writes to the real dev project: Supabase calls are mocked with `page.r
 ## Database (Supabase) — minimum for v0.1
 Tables: `guardians`, `children`, `mosques`, `mosque_staff (mosque_id, user_id, role: 'imam'|'assistant')`, `mosque_secrets`, `attendance`.
 RLS on every table. Guardians see only their children. Staff see children who attended their mosque (first name, father's name, age, streak).
-Edge Functions: `time`, `submit-scans`, `staff-mark` (card scan/manual), `approve-mosque` (admin).
+Edge Functions: `time`, `submit-scans`, `staff-mark` (card scan/manual), `notify-owner` (admin alerts, C-16). There is no `approve-mosque`:
+mosques are approved at once (D40).
+
+### Mosque status and owner alerts (D40, from C-16)
+- `mosques.status`: `approved` (default for every client insert; clients cannot write `status`), `suspended` (owner switch), and legacy
+  `pending` / `rejected`. Only `approved` mosques are public and accept scans (`mosque_not_approved` otherwise). Mosque app: `suspended`
+  shows `suspended-screen`, never the code.
+- Rate limit (trigger `mosques_rate_limit`): per `auth.uid()`, max 3 mosques in 24 h and 5 in total; error `rate_limited` (SQLSTATE 23514).
+- `mosques.owner_alerted_at`: null until the owner was e-mailed. An `AFTER INSERT` statement trigger pokes `notify-owner` through pg_net
+  (`private.poke_notify_owner`); the URL is the row `private.settings('notify_owner_url')`, set per project outside migrations
+  (dev: `https://dsnjvvddxfoytzvjrjpc.supabase.co/functions/v1/notify-owner`). No URL = no poke, registration never fails because of alerts.
+- pg_cron jobs: `owner-daily-digest` (`0 5 * * *`, kind `daily`) and `owner-mosque-alert-retry` (`17 * * * *`, kind `mosque`).
+- `notify-owner` (verify_jwt = false; does its own checks):
+  - `POST {"kind":"mosque"}` → RPC `owner_claim_new_mosques()` (atomic claim + per-mosque admin token), one e-mail; on failure
+    `owner_unclaim_mosques(ids)`. `POST {"kind":"daily"}` → `owner_claim_daily_digest(utc_day)` (once per day), `owner_daily_stats()`
+    (counts only), one e-mail; on failure `owner_unclaim_daily_digest`. `503 not_configured` (nothing claimed) while secrets are missing.
+  - `GET ?m=<mosque id>&t=<48-hex token>` → plain-text status + action link; `&do=suspend|approve` → `owner_set_mosque_status`.
+  - Secrets (Edge Function secrets, never in the repo): `RESEND_API_KEY`, `OWNER_EMAIL`, optional `MAIL_FROM`
+    (default `Rijal Al-Fajr <onboarding@resend.dev>`).
+- All `owner_*` RPCs are `SECURITY DEFINER`, executable by `service_role` only. Tokens and digest log live in `private` (not exposed).
 `submit-scans` and `staff-mark` both accept attendance only inside the mosque's Fajr window (D31); outside it the reason is `outside_window`.

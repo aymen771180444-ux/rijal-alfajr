@@ -312,19 +312,78 @@ select pg_temp.logout();
 select pg_temp.login('eeee0000-0000-4000-8000-000000000b03');
 select pg_temp.expect_error('new user cannot register a mosque as already approved',
   $q$insert into public.mosques (name, city, country, region, type, lat, lng, time_zone, fajr_time, status) values ('D','Oran','DZ','Oran','masjid',35.7,-0.6,'Africa/Algiers','06:10','approved')$q$);
-select pg_temp.expect_ok('new user registers mosque D (pending)',
+select pg_temp.expect_ok('new user registers mosque D (approved at once, C-16)',
   $q$insert into public.mosques (id, name, city, country, region, type, lat, lng, time_zone, fajr_time) values ('eeee0000-0000-4000-8000-00000000000d','D','Oran','DZ','Oran','masjid',35.7,-0.6,'Africa/Algiers','06:10')$q$);
-select pg_temp.expect_count('registrant sees D as pending and is its imam',
-  $q$select count(*) from public.mosques m join public.mosque_staff s on s.mosque_id = m.id where m.id = 'eeee0000-0000-4000-8000-00000000000d' and m.status = 'pending' and s.role = 'imam' and s.user_id = 'eeee0000-0000-4000-8000-000000000b03'$q$, 1);
-select pg_temp.expect_count('pending mosque D has no readable secret',
-  $q$select count(*) from public.mosque_secrets$q$, 0);
+select pg_temp.expect_count('registrant sees D as approved and is its imam',
+  $q$select count(*) from public.mosques m join public.mosque_staff s on s.mosque_id = m.id where m.id = 'eeee0000-0000-4000-8000-00000000000d' and m.status = 'approved' and s.role = 'imam' and s.user_id = 'eeee0000-0000-4000-8000-000000000b03'$q$, 1);
+select pg_temp.expect_count('the imam of D reads exactly one 32-byte secret right away',
+  $q$select count(*) from public.mosque_secrets where mosque_id = 'eeee0000-0000-4000-8000-00000000000d' and octet_length(secret) = 32$q$, 1);
+select pg_temp.expect_error('registrant cannot set owner_alerted_at',
+  $q$update public.mosques set owner_alerted_at = now() where id = 'eeee0000-0000-4000-8000-00000000000d'$q$);
 select pg_temp.logout();
 
--- Approval happens server-side (service role / admin); then the imam can read the new secret.
-update public.mosques set status = 'approved' where id = 'eeee0000-0000-4000-8000-00000000000d';
+-- ---------------------------------------------------------------------------
+-- C-16: auto-approve, rate limit, owner RPCs, suspension
+-- ---------------------------------------------------------------------------
+select pg_temp.expect_count('new mosque D waits for an owner alert (owner_alerted_at is null)',
+  $q$select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000d' and owner_alerted_at is null$q$, 1);
+select pg_temp.expect_count('insert queued exactly one poke to notify-owner (pg_net; needs private.settings url)',
+  $q$select count(*) from net.http_request_queue where url like '%/notify-owner' and convert_from(body, 'UTF8')::jsonb ->> 'kind' = 'mosque' and exists (select 1 from private.settings where key = 'notify_owner_url')$q$,
+  (select count(*) from private.settings where key = 'notify_owner_url'));
+
+select pg_temp.login('eeee0000-0000-4000-8000-000000000a01');
+select pg_temp.expect_count('a guardian sees approved mosque D in the public list',
+  $q$select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000d'$q$, 1);
+select pg_temp.expect_count('a guardian still cannot read the secret of D',
+  $q$select count(*) from public.mosque_secrets where mosque_id = 'eeee0000-0000-4000-8000-00000000000d'$q$, 0);
+select pg_temp.expect_sqlstate('a guardian cannot call owner_claim_new_mosques',
+  $q$select * from public.owner_claim_new_mosques()$q$, '42501');
+select pg_temp.expect_sqlstate('a guardian cannot call owner_daily_stats',
+  $q$select public.owner_daily_stats()$q$, '42501');
+select pg_temp.expect_sqlstate('a guardian cannot call owner_set_mosque_status',
+  $q$select public.owner_set_mosque_status('eeee0000-0000-4000-8000-00000000000d', 'x', 'suspended')$q$, '42501');
+select pg_temp.logout();
+
+select pg_temp.login_anon();
+select pg_temp.expect_sqlstate('anon cannot call owner_mosque_by_token',
+  $q$select * from public.owner_mosque_by_token('eeee0000-0000-4000-8000-00000000000d', 'x')$q$, '42501');
+select pg_temp.logout();
+
+-- Rate limit: b03 already registered D; two more are fine, the 4th in 24 hours is refused.
 select pg_temp.login('eeee0000-0000-4000-8000-000000000b03');
-select pg_temp.expect_count('after approval the imam of D reads exactly one 32-byte secret',
-  $q$select count(*) from public.mosque_secrets where mosque_id = 'eeee0000-0000-4000-8000-00000000000d' and octet_length(secret) = 32$q$, 1);
+select pg_temp.expect_ok('rate limit: 2nd mosque in 24h is allowed',
+  $q$insert into public.mosques (name, city, country, region, type, lat, lng, time_zone, fajr_time) values ('E','Oran','DZ','Oran','masjid',35.7,-0.6,'Africa/Algiers','06:10')$q$);
+select pg_temp.expect_ok('rate limit: 3rd mosque in 24h is allowed',
+  $q$insert into public.mosques (name, city, country, region, type, lat, lng, time_zone, fajr_time) values ('F','Oran','DZ','Oran','masjid',35.7,-0.6,'Africa/Algiers','06:10')$q$);
+select pg_temp.expect_sqlstate('rate limit: 4th mosque in 24h is refused',
+  $q$insert into public.mosques (name, city, country, region, type, lat, lng, time_zone, fajr_time) values ('G','Oran','DZ','Oran','masjid',35.7,-0.6,'Africa/Algiers','06:10')$q$, '23514');
+select pg_temp.logout();
+
+-- Owner RPCs as service_role (what notify-owner does).
+set local role service_role;
+create temp table _claim on commit drop as
+  select * from public.owner_claim_new_mosques() where id = 'eeee0000-0000-4000-8000-00000000000d';
+reset role;
+select pg_temp.expect_count('claim returns D once with a 48-hex admin token',
+  $q$select count(*) from _claim where admin_token ~ '^[0-9a-f]{48}$'$q$, 1);
+select pg_temp.expect_count('a second claim returns nothing new for D',
+  $q$select count(*) from public.owner_claim_new_mosques() where id = 'eeee0000-0000-4000-8000-00000000000d'$q$, 0);
+select pg_temp.expect_count('wrong token cannot suspend D',
+  $q$select count(*) from (select public.owner_set_mosque_status('eeee0000-0000-4000-8000-00000000000d', repeat('0', 48), 'suspended') as n) x where n is not null$q$, 0);
+select pg_temp.expect_count('right token suspends D',
+  $q$select count(*) from (select public.owner_set_mosque_status('eeee0000-0000-4000-8000-00000000000d', (select admin_token from _claim), 'suspended') as n) x where n = 'D'$q$, 1);
+select pg_temp.expect_count('digest is claimed once per day',
+  $q$select (public.owner_claim_daily_digest('2000-01-01')::int + public.owner_claim_daily_digest('2000-01-01')::int)$q$, 1);
+select pg_temp.expect_count('daily stats has 6 counters (counts only, no child names)',
+  $q$select count(*) from jsonb_object_keys(public.owner_daily_stats())$q$, 6);
+
+select pg_temp.login('eeee0000-0000-4000-8000-000000000a01');
+select pg_temp.expect_count('suspended D is hidden from guardians',
+  $q$select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000d'$q$, 0);
+select pg_temp.logout();
+select pg_temp.login('eeee0000-0000-4000-8000-000000000b03');
+select pg_temp.expect_count('the imam of D still sees it as suspended',
+  $q$select count(*) from public.mosques where id = 'eeee0000-0000-4000-8000-00000000000d' and status = 'suspended'$q$, 1);
 select pg_temp.logout();
 
 -- ---------------------------------------------------------------------------

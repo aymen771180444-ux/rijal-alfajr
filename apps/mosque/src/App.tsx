@@ -27,6 +27,7 @@ type View =
   | { name: 'register' }
   | { name: 'pending'; mosque: Mosque | null }
   | { name: 'rejected' }
+  | { name: 'suspended' }
   | { name: 'secret'; mosque: Mosque }
   | { name: 'home'; mosque: Mosque; secret: Uint8Array };
 
@@ -89,6 +90,8 @@ export function App() {
         await storeMosque(mosque);
         if (mosque.status === 'pending') return show({ name: 'pending', mosque });
         if (mosque.status === 'rejected') return show({ name: 'rejected' });
+        // C-16 (D40): the owner can suspend a mosque; its code is no longer shown.
+        if (mosque.status === 'suspended') return show({ name: 'suspended' });
 
         let secret = await loadSecret(mosque.id);
         if (!secret) {
@@ -167,6 +170,7 @@ export function App() {
         )}
         {view.name === 'pending' && <Pending mosque={view.mosque} onCheck={resolve} busy={busy} />}
         {view.name === 'rejected' && <Rejected />}
+        {view.name === 'suspended' && <Rejected suspended />}
         {view.name === 'secret' && <NeedSecret onRetry={() => void resolve()} busy={busy} />}
         {view.name === 'home' && (
           <Home mosque={view.mosque} secret={view.secret} userId={userId} offsetMs={offsetMs} />

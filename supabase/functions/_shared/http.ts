@@ -59,7 +59,7 @@ export function byteaToBytes(v: unknown): Uint8Array | null {
 
 export interface MosqueRow {
   id: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'suspended';
   time_zone: string;
   fajr_time: string;
   // Daily Fajr (D35, C-08)

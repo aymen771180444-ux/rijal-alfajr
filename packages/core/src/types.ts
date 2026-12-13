@@ -29,7 +29,7 @@ export interface Mosque {
   fajrMode?: 'auto' | 'fixed';
   fajrMethod?: string; // a FajrMethod from fajr.ts, e.g. 'MWL', 'UmmAlQura'
   fajrOffsetMin?: number; // imam correction in minutes, −30…+60 ('auto' only)
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | 'suspended';
 }
 
 export type AttendanceSource = 'child_scan' | 'card_scan' | 'manual';

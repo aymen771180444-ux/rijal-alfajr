@@ -67,15 +67,16 @@ function PendingNote() {
   );
 }
 
-export function Rejected() {
+export function Rejected({ suspended = false }: { suspended?: boolean }) {
   const { t } = useTranslation();
+  const key = suspended ? 'mosque.suspended' : 'mosque.rejected';
   return (
-    <div className="screen center stack" data-testid="rejected-screen">
+    <div className="screen center stack" data-testid={suspended ? 'suspended-screen' : 'rejected-screen'}>
       <HeroIcon tone="red">
         <MessageCircleX size={44} strokeWidth={1.75} />
       </HeroIcon>
-      <h2 className="t-title1">{t('mosque.rejected.title')}</h2>
-      <p className="t-body t-secondary">{t('mosque.rejected.body')}</p>
+      <h2 className="t-title1">{t(`${key}.title`)}</h2>
+      <p className="t-body t-secondary">{t(`${key}.body`)}</p>
     </div>
   );
 }

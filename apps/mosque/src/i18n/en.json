@@ -31,6 +31,8 @@
   "mosque.pending.check": "Check again",
   "mosque.rejected.title": "Request not approved",
   "mosque.rejected.body": "Your mosque request was not approved. Please contact us.",
+  "mosque.suspended.title": "Mosque account paused",
+  "mosque.suspended.body": "This mosque account has been paused, so the attendance code is not shown. Please contact us.",
   "mosque.code.title": "Show this code to the children",
   "mosque.code.fajr": "Fajr {{time}}",
   "mosque.countdown.title": "The next Fajr window opens in",

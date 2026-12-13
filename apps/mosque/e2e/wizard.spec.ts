@@ -181,8 +181,9 @@ test('Fajr "yes": today\'s computed Fajr is saved as auto with the country metho
   await expect(page.getByTestId('reg-tz')).toContainText('Algiers');
 
   await page.getByTestId('reg-submit').click();
-  await expect(page.getByTestId('pending-screen')).toBeVisible();
-  await expect(page.getByTestId('pending-mosque')).toHaveText('Masjid Al-Nour – Bab El Oued');
+  // C-16 (D40): a new mosque is approved at once and opens on its home screen.
+  await expect(page.getByTestId('home-screen')).toBeVisible();
+  await expect(page.getByTestId('mosque-name')).toContainText('Masjid Al-Nour');
   const sent = state.calls.mosquesInsert[0]!;
   expect(Object.keys(sent).sort()).toEqual(
     [
@@ -246,7 +247,7 @@ test('Fajr "no": the wheel time is saved as the offset from the computed Fajr', 
   await expect(page.getByTestId('review-fajr')).toContainText('Adjusted every day');
 
   await page.getByTestId('reg-submit').click();
-  await expect(page.getByTestId('pending-screen')).toBeVisible();
+  await expect(page.getByTestId('home-screen')).toBeVisible();
   expect(state.calls.mosquesInsert[0]).toMatchObject({
     fajr_time: later,
     fajr_mode: 'auto',
@@ -276,7 +277,7 @@ test('Fajr far from the computed time (edited from the review) is saved as a fix
   await expect(page.getByTestId('review-fajr')).toContainText('Same time every day');
 
   await page.getByTestId('reg-submit').click();
-  await expect(page.getByTestId('pending-screen')).toBeVisible();
+  await expect(page.getByTestId('home-screen')).toBeVisible();
   expect(state.calls.mosquesInsert[0]).toMatchObject({
     fajr_time: far,
     fajr_mode: 'fixed',
@@ -302,6 +303,25 @@ test('pending: "check again" while still pending opens a friendly dialog', async
   await page.getByTestId('pending-check').click();
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await expect(page.getByTestId('pending-dialog')).toHaveCount(0);
+});
+
+test('C-16: a mosque suspended by the owner shows a paused screen, never the code (ar, RTL)', async ({
+  page,
+  browserName,
+}) => {
+  const state = newState({ mosque: mosqueRow('suspended') });
+  await open(page, state, 'ar');
+  const screen = page.getByTestId('suspended-screen');
+  await expect(screen).toBeVisible();
+  await expect(screen).toContainText('تم إيقاف حساب المسجد مؤقتًا');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByTestId('code-qr')).toHaveCount(0);
+  if (browserName === 'chromium') await page.screenshot({ path: `${SHOTS}/ar-suspended.png` });
+
+  // Re-activated by the owner: the next check opens the code screen again.
+  state.mosque = mosqueRow('approved');
+  await page.reload();
+  await expect(page.getByTestId('home-screen')).toBeVisible();
 });
 
 test("home shows today's Fajr from the daily calculation, and «name – city»", async ({ page }) => {
@@ -436,7 +456,8 @@ for (const lang of ['ar', 'en', 'fr'] as const) {
     const settle = () => page.waitForTimeout(650);
     const ar = lang === 'ar';
     await page.setViewportSize({ width: 390, height: 844 });
-    const state = newState({ mosque: null });
+    // Legacy pending screen kept for screenshots (new mosques are approved at once since C-16).
+    const state = newState({ mosque: null, registerStatus: 'pending' });
     await open(page, state, lang);
     await expect(page.locator('html')).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
     await page.evaluate(() => document.fonts.ready);

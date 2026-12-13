@@ -17,3 +17,7 @@ verify_jwt = true
 
 [functions.staff-mark]
 verify_jwt = true
+
+# C-16: poked by the database (pg_net) and opened from the owner's e-mail links; does its own checks.
+[functions.notify-owner]
+verify_jwt = false

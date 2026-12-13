@@ -31,6 +31,8 @@
   "mosque.pending.check": "Vérifier à nouveau",
   "mosque.rejected.title": "Demande non validée",
   "mosque.rejected.body": "La demande de votre mosquée n'a pas été validée. Veuillez nous contacter.",
+  "mosque.suspended.title": "Compte de la mosquée suspendu",
+  "mosque.suspended.body": "Le compte de cette mosquée a été suspendu : le code de présence n'est plus affiché. Veuillez nous contacter.",
   "mosque.code.title": "Montrez ce code aux enfants",
   "mosque.code.fajr": "Fajr {{time}}",
   "mosque.countdown.title": "La prochaine fenêtre du Fajr s'ouvre dans",
