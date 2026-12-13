@@ -26,13 +26,17 @@ Root: `package.json`, `tsconfig.base.json`, `.gitignore`, `.env.example`, `playw
 ## Done when (verifiable)
 - [x] `npm test` (3 tests) and `npm run e2e` (4 tests: 2 apps x Chromium/WebKit) pass.
 - [x] Both apps open in Arabic RTL and switch to English/French (checked by e2e).
-- [ ] Lighthouse shows both apps installable.
+- [x] ~~Lighthouse shows both apps installable.~~ Replaced (2026-12-14): Lighthouse 12 dropped its installability audit; manifest + service worker are verified on the live links (C-06), and installing on a real phone is checked in U-06.
 - [x] No secrets in the repo; `.env.example` exists.
 
 ## Owner notes
-اوكيه استمر بالعمل عندما فتحت اللوكال هوست وجدت صفحة فيها قائمة منسدلة لتغيير اللفات واسم التطبيق وكل شي ظهر لي يعمل 
-
+✅ اوكيه استمر بالعمل عندما فتحت اللوكال هوست وجدت صفحة فيها قائمة منسدلة لتغيير اللفات واسم التطبيق وكل شي ظهر لي يعمل 
+- ✅ ما معنى هذا Lighthouse shows both apps installable. ولماذا لم يتم تحديده كمنجز؟
+- 
 ## Manager reply
 (2026-11-29) تم بناء الهيكل والتحقق منه: الاختبارات الوحدوية وبناء التطبيقين واختبارات المتصفح (Chromium وWebKit) ومراجعة الكود (lint) كلها نجحت.
 غير مكتمل: (1) لم أشغّل Lighthouse؛ تأكدت فقط أن ملف manifest وservice worker والأيقونات موجودة، فالقابلية للتثبيت محتملة وغير مؤكدة. (2) الأيقونات مؤقتة (دائرة ذهبية على أزرق ليلي). (3) الخطوة 7 تمت: الكود مرفوع إلى GitHub على الفرع main. الحالة: review.
 (2026-11-29) شكراً على المراجعة يا أيمن. بما أن التطبيق فتح عندك وتغيير اللغة يعمل، أغلقت المهمة. الحالة: done.
+(2026-12-14، رداً على سؤالك) **Lighthouse** أداة فحص من غوغل داخل متصفح كروم، تعطي درجات للموقع، ومن فحوصها القديمة: «هل يمكن تثبيت الموقع على الهاتف كتطبيق؟».
+لم أعلّمه لأني لم أشغّل الأداة فعلاً، وكتبتُ ذلك يومها. الآن: الإصدار الجديد من الأداة حذف هذا الفحص أصلاً، وتأكدت على الرابطين الحقيقيين أن ملفات التثبيت موجودة.
+فاستبدلتُ البند بالفحص الحقيقي: تثبيت التطبيق على هاتفك، وهو ضمن U-06. علّمته ✅ والمهمة مكتملة.

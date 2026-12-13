@@ -31,6 +31,15 @@ Subagents may only touch the files their task names.
 5. While agents work, point the owner to his open U- tasks.
 6. Before ending (or when tokens run low), update the board and make sure there are O- tasks ready for the wait.
 
+### Marking rules (owner request, 2026-12-14 — the owner checks progress visually, never by re-reading)
+- Every owner note you have handled gets `✅` at its start; if moved, add `(→ <ID>)` or «✔ نُقلت إلى <ID>».
+- Tick every finished step / `Done when` box `[x]`; a dropped or replaced item is ~~struck through~~ with the reason.
+- When a task is done, set `Status: done`, update BOARD, and rename the file to `<ID>-<slug>-DONE.md` (`git mv`). Never leave a task
+  in `review` only because the owner's phone check is pending: move that check to the owner's U- task and close the C- task.
+- Answer every owner note in the same session, all of them (not only some). General questions go to `tasks/ANSWERS.md` (Arabic, newest first).
+- At the end of each session, list in chat a clickable link to every file where you wrote a reply, saying whether reading it matters.
+- Tell the owner when to open a new session: when the topic changes (app ↔ reels ↔ a new C- task) or the context is getting long.
+
 ### Reels (marketing videos)
 Reels and all marketing files live in a SEPARATE repo since 2026-12-02 (owner: keep video/publishing files apart from the app):
 `..\rijal-alfajr-reels\` (GitHub: aymen771180444-ux/rijal-alfajr-reels). Its `CLAUDE.md` and `REELS-BACKLOG.md` are the source of truth;

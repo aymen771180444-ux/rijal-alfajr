@@ -1,5 +1,5 @@
 # C-05: Mosque app screens
-Lane: C · Status: review · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
+Lane: C · Status: done · Plan: v1.4 · Depends on: C-02 · Estimate: 1 session
 Agent / model / effort: ui-builder · sonnet · medium
 
 ## Goal
@@ -44,3 +44,4 @@ Manager checks on dev (rolled back): registering a mosque sets `created_by` = ca
 تحققت أيضاً على قاعدة البيانات الحقيقية (بتجربة أُلغيت بعدها): تسجيل مسجد يجعل صاحبه إماماً، ويبقى «بانتظار الموافقة»، ولا يُنشأ الرمز السري إلا بعد الموافقة.
 لم يُبنَ بعد: صورة المسجد ورقم واتساب الإمام (لا مكان لهما في قاعدة البيانات الآن)، وعمود المواظبة في قائمة اليوم يظهر «—» مؤقتاً.
 التجربة على هاتفك ستكون بعد C-06 (رفع التطبيق على رابط). الحالة: review.
+(2026-12-14) أغلقت المهمة ✅: تطبيق المسجد يعمل على الرابط الحقيقي منذ C-06، وأكدتَ أن الروابط تعمل. فحص المسح بهاتف حقيقي في U-06. الحالة: done.

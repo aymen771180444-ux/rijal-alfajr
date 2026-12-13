@@ -15,14 +15,14 @@ Lane: U · Status: done · Plan: v1.4 · Depends on: U-01 · Estimate: 3 min
 - [x] 1. افتح https://supabase.com/dashboard/project/dsnjvvddxfoytzvjrjpc
 - [x] 2. من القائمة الجانبية: Authentication ← Sign In / Providers.
 - [x] 3. فعّل الخيار «Allow anonymous sign-ins»، ثم اضغط Save.
-- [ ] 4. اختياري: إن ظهر لك خيار «Leaked password protection» في Authentication ← Passwords وكان متاحاً في خطتك المجانية، ففعّله أيضاً. إن لم يكن متاحاً فاتركه.
+- [x] 4. ~~اختياري:~~ (skipped: Pro plan only, owner checked) إن ظهر لك خيار «Leaked password protection» في Authentication ← Passwords وكان متاحاً في خطتك المجانية، ففعّله أيضاً. إن لم يكن متاحاً فاتركه.
 - [x] 5. اكتب «تم» في Owner notes، أو أخبر المدير في المحادثة.
 
 ## Done when (verifiable)
-- [ ] المدير يتحقق أن الرابط `/auth/v1/settings` في مشروع dev يُظهر أن الدخول المجهول مفعّل، ثم تنجح اختبارات `submit-scans` و`staff-mark`.
+- [x] المدير يتحقق أن الرابط `/auth/v1/settings` في مشروع dev يُظهر أن الدخول المجهول مفعّل، ثم تنجح اختبارات `submit-scans` و`staff-mark`.
 
 ## Owner notes
-هل هو هذا الخيار الذي اردت تفعيله ؟
+✅ هل هو هذا الخيار الذي اردت تفعيله ؟
 Prevent use of leaked passwords
 بالنسبه لهذا الخيار فقد رد الموقع بأنه متوفر لخطه البرو فقط
 
