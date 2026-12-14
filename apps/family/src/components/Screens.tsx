@@ -4,36 +4,39 @@ import {
   CircleCheckBig,
   CircleExclamationPoint,
   CameraOff,
+  CircleHelp,
+  FlaskConical,
   IdCard,
   MoonStar,
   Printer,
   ScanQrCode,
   Settings,
-  Share,
   Star,
   Trash,
   Trophy,
   Undo2,
   UserPlus,
-  X,
 } from 'lucide-react';
 import { CARD_QR_ECC, encodeCardQR } from '@rijal/core';
 import {
   BackButton,
   BlockRow,
   Button,
+  CameraHelp,
+  CoachMarks,
   IconButton,
+  InstallCard,
   LanguageControl,
   ListGroup,
   ListRow,
   NavBar,
   Sheet,
   useSheetClose,
+  type CoachStep,
 } from '@rijal/ui';
 import { useTranslation } from '../lib/useTranslation';
 import type { ChildRow } from '../lib/db';
 import type { ChildView, DayState } from '../lib/stats';
-import { isIOS, isStandalone } from '../lib/platform';
 import { Avatar, Cloud, Flame } from './icons';
 import { SyncReminder } from './SyncScreens';
 
@@ -76,41 +79,20 @@ export function LangSwitch() {
   return <LanguageControl value={i18n.language} ariaLabel={t('language')} />;
 }
 
-function IosBanner() {
+/** C-15: "Install the app" (Android button / iOS Share hint), shown on the home screen only. */
+function FamilyInstall() {
   const { t } = useTranslation();
-  const [hidden, setHidden] = useState(() => {
-    try {
-      return localStorage.getItem('rijal.iosBannerDismissed') === '1';
-    } catch {
-      return false;
-    }
-  });
-  if (hidden || !isIOS() || isStandalone()) return null;
   return (
-    <aside className="banner ui-card" data-testid="ios-banner">
-      <span className="banner-icon" aria-hidden="true">
-        <Share size={20} strokeWidth={2} />
-      </span>
-      <div className="banner-text">
-        <strong className="t-headline">{t('family.ios.title')}</strong>
-        <p className="t-subhead t-secondary">{t('family.ios.body')}</p>
-      </div>
-      <button
-        type="button"
-        className="banner-close"
-        aria-label={t('family.ios.dismiss')}
-        onClick={() => {
-          try {
-            localStorage.setItem('rijal.iosBannerDismissed', '1');
-          } catch {
-            // ignore
-          }
-          setHidden(true);
-        }}
-      >
-        <X size={18} strokeWidth={2.25} aria-hidden="true" />
-      </button>
-    </aside>
+    <InstallCard
+      storageKey="rijal.iosBannerDismissed"
+      labels={{
+        title: t('install.title'),
+        androidBody: t('install.androidBody'),
+        iosBody: t('family.ios.body'),
+        install: t('install.button'),
+        dismiss: t('install.dismiss'),
+      }}
+    />
   );
 }
 
@@ -129,6 +111,9 @@ export function HomeScreen({
   onSelect,
   onScan,
   onGuardian,
+  onHelp,
+  tour,
+  onTourEnd,
   onUndo,
 }: {
   children: ChildRow[];
@@ -138,6 +123,10 @@ export function HomeScreen({
   onSelect: (id: string) => void;
   onScan: () => void;
   onGuardian: () => void;
+  onHelp: () => void;
+  /** C-15: the first-use tour steps, or null when it is not shown. */
+  tour: CoachStep[] | null;
+  onTourEnd: () => void;
   /** D-3: undo today's still-pending scan of the selected child. */
   onUndo: (rowId: string) => void;
 }) {
@@ -153,12 +142,17 @@ export function HomeScreen({
           <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
           {t('appName.family')}
         </p>
-        <IconButton label={t('family.home.guardian')} testId="guardian-gear" onClick={onGuardian}>
-          <Settings size={22} strokeWidth={1.9} aria-hidden="true" />
-        </IconButton>
+        <span className="home-actions">
+          <IconButton label={t('info.open')} testId="help-button" onClick={onHelp}>
+            <CircleHelp size={22} strokeWidth={1.9} aria-hidden="true" />
+          </IconButton>
+          <IconButton label={t('family.home.guardian')} testId="guardian-gear" onClick={onGuardian}>
+            <Settings size={22} strokeWidth={1.9} aria-hidden="true" />
+          </IconButton>
+        </span>
       </header>
       <SyncReminder stale={stale} />
-      <IosBanner />
+      <FamilyInstall />
       {children.length > 1 && (
         <nav className="kids" aria-label={t('family.home.children')}>
           {children.map((c) => (
@@ -284,6 +278,18 @@ export function HomeScreen({
           <span>{t('family.home.scan')}</span>
         </button>
       </div>
+      {tour && view && (
+        <CoachMarks
+          steps={tour}
+          onClose={onTourEnd}
+          labels={{
+            next: t('tour.next'),
+            done: t('tour.done'),
+            skip: t('tour.skip'),
+            progress: (step, total) => t('tour.progress', { step, total }),
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -309,7 +315,7 @@ export function ScanScreen({
 
   if (problem) {
     return (
-      <main className="screen center-screen" data-testid="camera-help">
+      <main className="screen center-screen" data-testid="camera-blocked">
         {noticeEl}
         <HeroIcon tone="sky">
           <CameraOff size={44} strokeWidth={1.75} />
@@ -317,26 +323,24 @@ export function ScanScreen({
         <h1 className="t-title2 t-center">{t('family.camera.title')}</h1>
         <p className="t-callout t-secondary t-center">{t('family.camera.body')}</p>
         <div className="wide">
-          <ListGroup header={t('family.camera.iphoneTitle')}>
-            <BlockRow>
-              <p className="t-subhead">{t('family.camera.iphoneSteps')}</p>
-            </BlockRow>
-          </ListGroup>
-          <ListGroup header={t('family.camera.androidTitle')}>
-            <BlockRow>
-              <p className="t-subhead">{t('family.camera.androidSteps')}</p>
-            </BlockRow>
-          </ListGroup>
-        </div>
-        <div className="actions">
-          <Button
-            onClick={() => {
+          <CameraHelp
+            labels={{
+              allow: t('camera.allow'),
+              asking: t('camera.asking'),
+              stillBlocked: t('camera.stillBlocked'),
+              noCamera: t('camera.noCamera'),
+              iphoneTitle: t('camera.iphoneTitle'),
+              iphoneSteps: t('camera.iphoneSteps'),
+              androidTitle: t('camera.androidTitle'),
+              androidSteps: t('camera.androidSteps'),
+            }}
+            onGranted={() => {
               setProblem(false);
               setAttempt((n) => n + 1);
             }}
-          >
-            {t('family.camera.retry')}
-          </Button>
+          />
+        </div>
+        <div className="actions">
           <Button variant="gray" onClick={onBack}>
             {t('family.scan.back')}
           </Button>
@@ -469,9 +473,12 @@ export function DoneScreen({
   items,
   already,
   clockChecked,
+  demo = false,
   onUndo,
   onHome,
 }: {
+  /** C-15: the demo code was scanned; nothing was saved. */
+  demo?: boolean;
   items: DoneItem[];
   already: ChildRow[];
   /** D-4: false when the phone clock could not be checked: do not claim the day is safe. */
@@ -534,7 +541,11 @@ export function DoneScreen({
             </div>
           ))}
         </div>
-        {clockChecked ? (
+        {demo ? (
+          <p className="pill-note" data-testid="done-demo">
+            <FlaskConical size={18} strokeWidth={2} aria-hidden="true" /> {t('family.demo.note')}
+          </p>
+        ) : clockChecked ? (
           <p className="pill-note" data-testid="done-pending">
             <Cloud /> {t('family.done.pending')}
           </p>

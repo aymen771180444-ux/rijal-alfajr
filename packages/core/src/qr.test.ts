@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodeCardQR, encodeMosqueQR, parseQR } from './qr';
+import { encodeCardQR, encodeDemoQR, encodeMosqueQR, isDemoQR, parseQR } from './qr';
 import { generateCode, stepFor, verifyCode } from './totp';
 
 const MOSQUE = '3f1c2a8e-5b7d-4c1e-9a2b-6d8f0e1a2b3c';
@@ -97,5 +97,20 @@ describe('parseQR', () => {
     expect(await verifyCode(secret, p.mosqueId, p.step, p.code, stepFor(now + 20_000))).toEqual({
       ok: true,
     });
+  });
+});
+
+describe('demo QR (C-15)', () => {
+  it('round-trips and is never a mosque or card payload', () => {
+    const text = encodeDemoQR(123);
+    expect(isDemoQR(text)).toBe(true);
+    expect(parseQR(text)).toEqual({ ok: false, error: 'unknown_prefix' });
+  });
+  it('rejects anything else', () => {
+    expect(isDemoQR('RAFD1|x')).toBe(false);
+    expect(isDemoQR('RAFD1|1|2')).toBe(false);
+    expect(isDemoQR(encodeCardQR('abc'))).toBe(false);
+    expect(isDemoQR(42)).toBe(false);
+    expect(() => encodeDemoQR(-1)).toThrow(RangeError);
   });
 });

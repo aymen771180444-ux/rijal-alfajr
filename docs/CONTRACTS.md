@@ -64,6 +64,11 @@ One attendance per (childId, date). A second scan the same day is a no-op, not a
 ## Pocket card QR
 Payload: `RAFC1|<childId>`. Error correction level **H**. Printed size ≥ 3 cm. First name printed under it.
 
+## Demo QR (C-15, D41)
+Payload: `RAFD1|<step>` (`encodeDemoQR` / `isDemoQR` in `packages/core/src/qr.ts`). Shown only by the mosque app's demo mode.
+It names no mosque and has no code: `parseQR` returns `unknown_prefix` and the server never accepts it. The family app
+answers it with a "demo, nothing saved" celebration and stores and sends nothing.
+
 ## Window (packages/core/src/window.ts)
 `isInWindow(nowUtc, mosque)` → true when local time in `mosque.timeZone` is within [fajr − 60 min, fajr + 60 min].
 `localDateFor(nowUtc, mosque)` → the attendance date: the local date of the Fajr whose window contains `nowUtc` (D29). Use `Intl.DateTimeFormat` with `timeZone`; no hand-written DST logic.

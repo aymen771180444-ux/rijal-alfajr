@@ -75,6 +75,7 @@ export async function mockSupabase(
   page: Page | BrowserContext,
   mosques: MockMosque[] = [],
 ): Promise<Mocks> {
+  await seedDevice(page);
   const mocks: Mocks = { requests: [], submit: submitDown, timeUp: true, batches: [] };
   const record = (r: import('@playwright/test').Request) =>
     mocks.requests.push({ method: r.method(), url: r.url(), body: r.postData() });
@@ -215,4 +216,28 @@ declare global {
   interface Window {
     __rijalScan?: (text: string) => void;
   }
+}
+
+/**
+ * C-15: older tests expect the pre-C-15 first launch: Arabic and no first-use tour. Seeds both only
+ * when absent (a test's own choice wins). Tests of the tour / device language call `freshDevice()`.
+ */
+export async function seedDevice(page: Page | import('@playwright/test').BrowserContext) {
+  await page.addInitScript(() => {
+    try {
+      if ((window as unknown as { __rijalFresh?: boolean }).__rijalFresh) return;
+      if (localStorage.getItem('rijal.lang') === null) localStorage.setItem('rijal.lang', 'ar');
+      if (localStorage.getItem('rijal.tour.family') === null)
+        localStorage.setItem('rijal.tour.family', '1');
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+/** Opt out of `seedDevice` (call BEFORE mockSupabase): device language and the tour behave as on a new phone. */
+export async function freshDevice(page: Page) {
+  await page.addInitScript(() => {
+    (window as unknown as { __rijalFresh?: boolean }).__rijalFresh = true;
+  });
 }

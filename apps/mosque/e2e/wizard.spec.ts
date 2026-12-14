@@ -73,10 +73,13 @@ test('registration wizard: one step per screen, back keeps answers, gentle valid
   const state = newState({ mosque: null });
   await open(page, state);
 
-  // 1. Country (en-US phone -> preselected US); Next is refused only when empty.
+  // 1. Country (C-15: phone zone Africa/Algiers wins over the en-US locale -> preselected Algeria);
+  //    still editable; Next is refused only when empty.
   await expect(wiz(page)).toHaveAttribute('data-step', 'country');
   await expect(page.getByTestId('wiz-dots')).toHaveAttribute('data-step', '1');
   await expect(page.getByTestId('wiz-back')).toHaveCount(0);
+  await expect(page.getByTestId('reg-country')).toContainText('Algeria');
+  await pick(page, 'reg-country', 'US', 'united');
   await expect(page.getByTestId('reg-country')).toContainText('United States');
   await pick(page, 'reg-country', 'DZ', 'alg');
   await expect(page.getByTestId('flag-hero').locator('[data-flag="DZ"]')).toBeVisible();

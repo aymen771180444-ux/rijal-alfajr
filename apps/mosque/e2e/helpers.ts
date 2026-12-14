@@ -106,6 +106,7 @@ export function newState(overrides: Partial<MockState> = {}): MockState {
 
 /** Mocks ALL Supabase traffic (auth, rest, functions) and OSM tiles. Nothing reaches the real project. */
 export async function mockSupabase(page: Page, state: MockState): Promise<void> {
+  await seedDevice(page);
   const session = {
     access_token: fakeJwt(),
     token_type: 'bearer',
@@ -173,7 +174,9 @@ export async function mockSupabase(page: Page, state: MockState): Promise<void> 
     if (path === 'mosques' && method === 'POST') {
       const b = body();
       state.calls.mosquesInsert.push(b);
-      state.mosque = { ...mosqueRow(state.registerStatus), ...(b as object) } as ReturnType<typeof mosqueRow>;
+      state.mosque = { ...mosqueRow(state.registerStatus), ...(b as object) } as ReturnType<
+        typeof mosqueRow
+      >;
       return json(route, 201, undefined);
     }
     if (path === 'mosque_secrets') return json(route, 200, [{ secret: SECRET_BYTEA }]);
@@ -200,4 +203,28 @@ export async function setLang(page: Page, lang: 'ar' | 'en' | 'fr'): Promise<voi
       /* ignore */
     }
   }, lang);
+}
+
+/**
+ * C-15: older tests expect the pre-C-15 first launch: Arabic and no first-use tour. Seeds both only
+ * when absent (a test's own choice wins). Tests of the tour / device language call `freshDevice()`.
+ */
+export async function seedDevice(page: Page | import('@playwright/test').BrowserContext) {
+  await page.addInitScript(() => {
+    try {
+      if ((window as unknown as { __rijalFresh?: boolean }).__rijalFresh) return;
+      if (localStorage.getItem('rijal.lang') === null) localStorage.setItem('rijal.lang', 'ar');
+      if (localStorage.getItem('rijal.tour.mosque') === null)
+        localStorage.setItem('rijal.tour.mosque', '1');
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+/** Opt out of `seedDevice` (call BEFORE mockSupabase): device language and the tour behave as on a new phone. */
+export async function freshDevice(page: Page) {
+  await page.addInitScript(() => {
+    (window as unknown as { __rijalFresh?: boolean }).__rijalFresh = true;
+  });
 }

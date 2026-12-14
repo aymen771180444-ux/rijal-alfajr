@@ -726,3 +726,10 @@
   background: var(--orange-tint);
   color: var(--orange);
 }
+
+/* C-15: help + settings buttons side by side in the home header */
+.home-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

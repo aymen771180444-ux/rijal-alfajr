@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, CameraOff } from 'lucide-react';
-import { Button, Sheet } from '@rijal/ui';
+import { CameraHelp, Sheet } from '@rijal/ui';
 
 /** Camera scanner for pocket cards. Results go to `onScan`, the same handler as window.__rijalScan. */
 export function ScanSheet({
@@ -14,7 +14,7 @@ export function ScanSheet({
   const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'starting' | 'running' | 'nocamera'>('starting');
-  /** Bumped by "Try again" (D-7): restarts the camera after the imam allowed it in the settings. */
+  /** Bumped by "Allow camera again" (D-7, C-15): restarts the camera once the browser allows it. */
   const [attempt, setAttempt] = useState(0);
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
@@ -83,23 +83,22 @@ export function ScanSheet({
           {state === 'nocamera' && t('mosque.scan.noCamera')}
         </p>
         {state === 'nocamera' && (
-          <div data-testid="camera-help">
-            <p className="t-subhead">
-              <strong>{t('mosque.scan.iphoneTitle')}</strong> {t('mosque.scan.iphoneSteps')}
-            </p>
-            <p className="t-subhead">
-              <strong>{t('mosque.scan.androidTitle')}</strong> {t('mosque.scan.androidSteps')}
-            </p>
-            <Button
-              testId="camera-retry"
-              onClick={() => {
-                setState('starting');
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {t('mosque.scan.retry')}
-            </Button>
-          </div>
+          <CameraHelp
+            labels={{
+              allow: t('camera.allow'),
+              asking: t('camera.asking'),
+              stillBlocked: t('camera.stillBlocked'),
+              noCamera: t('camera.noCamera'),
+              iphoneTitle: t('camera.iphoneTitle'),
+              iphoneSteps: t('camera.iphoneSteps'),
+              androidTitle: t('camera.androidTitle'),
+              androidSteps: t('camera.androidSteps'),
+            }}
+            onGranted={() => {
+              setState('starting');
+              setAttempt((n) => n + 1);
+            }}
+          />
         )}
       </div>
     </Sheet>

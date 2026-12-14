@@ -22,13 +22,15 @@ async function open(page: Page, state: MockState, time: string, lang: 'ar' | 'en
 
 const payloadOf = (page: Page) => page.getByTestId('code-qr').getAttribute('data-payload');
 
-test('before the window: countdown only, no code, no scan or manual add', async ({ page }) => {
+test('before the window: countdown, no code, no card scanner; "add a child" stays (D42)', async ({
+  page,
+}) => {
   await open(page, newState(), BEFORE_WINDOW);
   await expect(page.getByTestId('home-screen')).toBeVisible();
   await expect(page.getByTestId('countdown')).toHaveText(/^02:(29|30):\d\d$/);
   await expect(page.getByTestId('code-qr')).toHaveCount(0);
   await expect(page.getByTestId('scan-btn')).toHaveCount(0);
-  await expect(page.getByTestId('add-btn')).toHaveCount(0);
+  await expect(page.getByTestId('add-btn')).toBeVisible();
   // The today list stays readable.
   await expect(page.getByTestId('today')).toBeVisible();
 });
@@ -156,6 +158,39 @@ test('register a child without a phone: guardian row, child row, mark and printa
   );
   await expect(page.getByTestId('print-card')).toContainText('Omar');
   await expect(page.getByTestId('print-card')).not.toContainText('Khaled');
+});
+
+test('D42: outside the window the imam registers a child and prints his card, but cannot mark him', async ({
+  page,
+}) => {
+  const state = newState({
+    children: [{ id: CHILD_ID, first_name: 'Yusuf', father_name: 'Ali', age: 9, country: 'DZ' }],
+  });
+  await open(page, state, BEFORE_WINDOW, 'ar');
+  await page.getByTestId('add-btn').click();
+  await expect(page.getByTestId('add-outside-note')).toContainText('وقت الفجر فقط');
+
+  // Find an existing child: a print button instead of "mark present".
+  await page.getByTestId('find-first').fill('Yusuf');
+  await expect(page.getByTestId('find-row')).toHaveCount(1);
+  await expect(page.getByTestId('find-mark')).toHaveCount(0);
+  await page.getByTestId('find-print').click();
+  await expect(page.getByTestId('card-qr')).toHaveAttribute('data-payload', `RAFC1|${CHILD_ID}`);
+  await page.getByTestId('print-close').click();
+  await expect(page.getByTestId('print-card')).toHaveCount(0);
+
+  // Register a new child: saved, card printable, no "mark now".
+  await page.getByTestId('tab-new').click();
+  await page.getByTestId('new-first').fill('Omar');
+  await page.getByTestId('new-father').fill('Khaled');
+  await page.getByTestId('new-age-7').click();
+  await page.getByTestId('new-submit').click();
+  await expect(page.getByTestId('child-created')).toBeVisible();
+  expect(state.calls.childrenInsert).toHaveLength(1);
+  await expect(page.getByTestId('mark-now')).toHaveCount(0);
+  await page.getByTestId('print-card-btn').click();
+  await expect(page.getByTestId('print-card')).toContainText('Omar');
+  expect(state.calls.staffMark).toHaveLength(0);
 });
 
 test('find: country filter offers "any country" and flags; nested sheets close one by one', async ({

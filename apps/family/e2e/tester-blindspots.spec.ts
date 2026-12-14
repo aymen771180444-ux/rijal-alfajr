@@ -197,11 +197,11 @@ test.describe('iPhone', () => {
   test('Safari tab: install banner shows and stays dismissed after a restart', async ({ page }) => {
     await mockSupabase(page);
     await startWithChild(page);
-    await expect(page.getByTestId('ios-banner')).toBeVisible();
-    await page.getByTestId('ios-banner').getByRole('button').click();
+    await expect(page.getByTestId('install-card')).toBeVisible();
+    await page.getByTestId('install-card').getByRole('button').click();
     await page.reload();
     await expect(page.getByTestId('streak-current')).toBeVisible();
-    await expect(page.getByTestId('ios-banner')).toHaveCount(0);
+    await expect(page.getByTestId('install-card')).toHaveCount(0);
   });
 
   test('installed to the Home Screen (standalone): no install banner at all', async ({ page }) => {
@@ -211,14 +211,14 @@ test.describe('iPhone', () => {
     await mockSupabase(page);
     await startWithChild(page);
     await expect(page.getByTestId('streak-current')).toBeVisible();
-    await expect(page.getByTestId('ios-banner')).toHaveCount(0);
+    await expect(page.getByTestId('install-card')).toHaveCount(0);
   });
 });
 
 test('Android Chrome: no iOS install banner', async ({ page }) => {
   await mockSupabase(page);
   await startWithChild(page);
-  await expect(page.getByTestId('ios-banner')).toHaveCount(0);
+  await expect(page.getByTestId('install-card')).toHaveCount(0);
 });
 
 test('7 offline days: scanning works until the 7th day, pending days survive, and sync after reconnect', async ({
@@ -563,7 +563,7 @@ test('Fajr 00:30: a scan at 23:50 and another at 00:20 are one attendance', asyn
 // ---------------------------------------------------------------------------------------------
 // Blind spot: camera permission denied
 // ---------------------------------------------------------------------------------------------
-test('camera: "not found" and "denied" both lead to the help screen; Back works; Try again recovers when allowed', async ({
+test('camera: "not found" and "denied" both lead to the help screen; Back works; "Allow camera again" recovers when allowed', async ({
   page,
   browserName,
 }) => {
@@ -600,7 +600,7 @@ test('camera: "not found" and "denied" both lead to the help screen; Back works;
   await expect(page.getByTestId('camera-help')).toBeVisible();
   // The user allows the camera in the phone settings and taps "Try again".
   await page.evaluate(() => ((window as unknown as { __cam: string }).__cam = 'ok'));
-  await page.getByRole('button', { name: /try again|retry/i }).click();
+  await page.getByTestId('camera-retry').click();
   if (browserName === 'chromium') {
     await expect(page.getByTestId('camera-help')).toHaveCount(0);
     await expect(page.getByTestId('camera')).toBeVisible();

@@ -2,8 +2,9 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import type { Mosque } from '@rijal/core';
 import { MoonStar, WifiOff } from 'lucide-react';
-import { Button } from '@rijal/ui';
+import { Button, markTourSeen, tourSeen } from '@rijal/ui';
 import { HeroIcon, LangButton } from './components/ui';
+import { HelpButton, MOSQUE_TOUR_KEY, mosqueTourSteps } from './components/Help';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { NeedSecret, Pending, Rejected } from './screens/Waiting';
 import { Home } from './screens/Home';
@@ -31,6 +32,33 @@ type View =
   | { name: 'secret'; mosque: Mosque }
   | { name: 'home'; mosque: Mosque; secret: Uint8Array };
 
+/** C-15 demo mode: a practice mosque, always in its window, that belongs to no real mosque. */
+function demoMosque(name: string, city: string, timeZone: string): Mosque {
+  return {
+    id: 'demo',
+    name,
+    city,
+    country: 'DZ',
+    region: '—',
+    type: 'masjid',
+    lat: 0,
+    lng: 0,
+    timeZone,
+    fajrTime: '05:00',
+    fajrMode: 'fixed',
+    status: 'approved',
+  };
+}
+
+/** `?demo=1` opens demo mode directly (handy for the owner and for screenshots). */
+function demoFromUrl(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('demo') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const { t } = useTranslation();
   const [view, setView] = useState<View>({ name: 'loading' });
@@ -38,6 +66,9 @@ export function App() {
   const [offsetMs, setOffsetMs] = useState(0);
   const [busy, setBusy] = useState(false);
   const started = useRef(false);
+  const [demo, setDemo] = useState(demoFromUrl);
+  // C-15: the first-use tour shows once per device on the home screen, replayable from Help.
+  const [touring, setTouring] = useState(() => !tourSeen(MOSQUE_TOUR_KEY));
 
   /** Resolve the state from the server (needs network) or fall back to what is stored on the device. */
   const resolve = useCallback(async (): Promise<View['name']> => {
@@ -137,43 +168,79 @@ export function App() {
           <MoonStar size={18} strokeWidth={2} aria-hidden="true" />
           {t('appName.mosque')}
         </p>
-        <LangButton />
+        <span className="topbar-actions">
+          <HelpButton
+            onDemo={demo ? undefined : () => setDemo(true)}
+            onReplayTour={view.name === 'home' && !demo ? () => setTouring(true) : undefined}
+          />
+          <LangButton />
+        </span>
       </header>
       <main>
-        {view.name === 'loading' && (
-          <div className="screen center" data-testid="loading">
-            <span className="spinner" aria-hidden="true" />
-            <p className="t-callout t-secondary">{t('mosque.loading')}</p>
-          </div>
+        {demo && (
+          <Home
+            mosque={demoMosque(
+              t('mosque.demo.name'),
+              t('mosque.demo.city'),
+              Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+            )}
+            secret={new Uint8Array(0)}
+            userId={userId}
+            offsetMs={offsetMs}
+            demo
+            onExitDemo={() => setDemo(false)}
+          />
         )}
-        {view.name === 'error' && (
-          <div className="screen center stack" data-testid="boot-error">
-            <HeroIcon tone="sky">
-              <WifiOff size={44} strokeWidth={1.75} />
-            </HeroIcon>
-            <p className="t-body t-secondary">{t('mosque.boot.failed')}</p>
-            <Button onClick={() => void resolve()} disabled={busy}>
-              {t('mosque.retry')}
-            </Button>
-          </div>
-        )}
-        {view.name === 'register' && (
-          <Suspense
-            fallback={
-              <div className="screen center">
+        {!demo && (
+          <>
+            {view.name === 'loading' && (
+              <div className="screen center" data-testid="loading">
                 <span className="spinner" aria-hidden="true" />
+                <p className="t-callout t-secondary">{t('mosque.loading')}</p>
               </div>
-            }
-          >
-            <Register onSent={() => void resolve()} />
-          </Suspense>
-        )}
-        {view.name === 'pending' && <Pending mosque={view.mosque} onCheck={resolve} busy={busy} />}
-        {view.name === 'rejected' && <Rejected />}
-        {view.name === 'suspended' && <Rejected suspended />}
-        {view.name === 'secret' && <NeedSecret onRetry={() => void resolve()} busy={busy} />}
-        {view.name === 'home' && (
-          <Home mosque={view.mosque} secret={view.secret} userId={userId} offsetMs={offsetMs} />
+            )}
+            {view.name === 'error' && (
+              <div className="screen center stack" data-testid="boot-error">
+                <HeroIcon tone="sky">
+                  <WifiOff size={44} strokeWidth={1.75} />
+                </HeroIcon>
+                <p className="t-body t-secondary">{t('mosque.boot.failed')}</p>
+                <Button onClick={() => void resolve()} disabled={busy}>
+                  {t('mosque.retry')}
+                </Button>
+              </div>
+            )}
+            {view.name === 'register' && (
+              <Suspense
+                fallback={
+                  <div className="screen center">
+                    <span className="spinner" aria-hidden="true" />
+                  </div>
+                }
+              >
+                <Register onSent={() => void resolve()} />
+              </Suspense>
+            )}
+            {view.name === 'pending' && (
+              <Pending mosque={view.mosque} onCheck={resolve} busy={busy} />
+            )}
+            {view.name === 'rejected' && <Rejected />}
+            {view.name === 'suspended' && <Rejected suspended />}
+            {view.name === 'secret' && <NeedSecret onRetry={() => void resolve()} busy={busy} />}
+            {view.name === 'home' && (
+              <Home
+                mosque={view.mosque}
+                secret={view.secret}
+                userId={userId}
+                offsetMs={offsetMs}
+                tour={touring ? mosqueTourSteps(t) : null}
+                onTourEnd={() => {
+                  markTourSeen(MOSQUE_TOUR_KEY);
+                  setTouring(false);
+                }}
+              />
+            )}
+          </>
         )}
       </main>
       <UpdatePrompt />

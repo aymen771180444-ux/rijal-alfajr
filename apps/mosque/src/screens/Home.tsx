@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  encodeDemoQR,
   encodeMosqueQR,
   fajrTimeOn,
   generateCode,
@@ -14,6 +15,7 @@ import {
 import {
   CircleCheck,
   CircleExclamationPoint,
+  FlaskConical,
   Flame,
   MapPin,
   MoonStar,
@@ -25,7 +27,8 @@ import {
   Users,
   WifiOff,
 } from 'lucide-react';
-import { Button, ListGroup, ListRow } from '@rijal/ui';
+import { Button, CoachMarks, InstallCard, ListGroup, ListRow, type CoachStep } from '@rijal/ui';
+import { ContactProblem } from '../components/Help';
 import { HeroIcon, Initial, QrSvg } from '../components/ui';
 import { ScanSheet } from '../components/ScanSheet';
 import { AddSheet } from '../components/AddSheet';
@@ -69,11 +72,24 @@ export function Home({
   secret,
   userId,
   offsetMs,
+  demo = false,
+  onExitDemo,
+  tour = null,
+  onTourEnd,
 }: {
   mosque: Mosque;
   secret: Uint8Array;
   userId: string;
   offsetMs: number;
+  /**
+   * C-15 demo mode: always "in the window" with a practice code (`RAFD1|step`) that belongs to no
+   * mosque, so nothing can be counted. Real mosques never get this flag: their window rule is untouched.
+   */
+  demo?: boolean;
+  onExitDemo?: () => void;
+  /** C-15: first-use tour steps, or null. */
+  tour?: CoachStep[] | null;
+  onTourEnd?: () => void;
 }) {
   const { t } = useTranslation();
   const now = useNow(offsetMs);
@@ -81,7 +97,7 @@ export function Home({
   useWakeLock();
 
   const nowDate = new Date(now);
-  const open = isInWindow(nowDate, mosque);
+  const open = demo || isInWindow(nowDate, mosque);
   const step = stepFor(now);
   const date = localDateFor(nowDate, mosque);
   // D35: today's Fajr (computed daily in 'auto' mode), not the stored registration time.
@@ -99,6 +115,10 @@ export function Home({
       setPayload(null);
       return;
     }
+    if (demo) {
+      setPayload(encodeDemoQR(step));
+      return;
+    }
     let live = true;
     void generateCode(secret, mosque.id, step).then((code) => {
       if (live) setPayload(encodeMosqueQR(mosque.id, step, code));
@@ -106,12 +126,13 @@ export function Home({
     return () => {
       live = false;
     };
-  }, [open, step, secret, mosque.id]);
+  }, [open, step, secret, mosque.id, demo]);
 
   // ---- today list ----------------------------------------------------------------------------
   const [rows, setRows] = useState<TodayRow[]>([]);
   const [stale, setStale] = useState(false);
   const refresh = useCallback(async () => {
+    if (demo) return;
     try {
       const list = await fetchToday(mosque.id, date);
       setRows(list);
@@ -120,8 +141,9 @@ export function Home({
     } catch {
       setStale(true);
     }
-  }, [mosque.id, date]);
+  }, [mosque.id, date, demo]);
   useEffect(() => {
+    if (demo) return;
     let live = true;
     void loadTodayCache(mosque.id, date).then((cached) => {
       if (live && cached) setRows(cached);
@@ -132,7 +154,7 @@ export function Home({
       live = false;
       clearInterval(id);
     };
-  }, [mosque.id, date, refresh]);
+  }, [mosque.id, date, refresh, demo]);
   useEffect(() => {
     if (online) void refresh();
   }, [online, refresh]);
@@ -170,6 +192,10 @@ export function Home({
         show('warn', t('mosque.err.notCard'));
         return;
       }
+      if (demo) {
+        show('ok', t('mosque.demo.scanned'));
+        return;
+      }
       busy.current = true;
       try {
         report(await staffMark({ mosqueId: mosque.id, source: 'card_scan', qr: text.trim() }));
@@ -177,7 +203,7 @@ export function Home({
         busy.current = false;
       }
     },
-    [mosque.id, report, show, t],
+    [mosque.id, report, show, t, demo],
   );
   useEffect(() => {
     window.__rijalScan = (text: string) => void handleScan(text);
@@ -194,9 +220,10 @@ export function Home({
 
   const [sheet, setSheet] = useState<'scan' | 'add' | null>(null);
   const [printing, setPrinting] = useState(false);
-  // D31: outside the window there is no scanner and no manual add.
+  // D31 / D42: outside the window there is no card scanner. The add sheet stays (register a child and
+  // print his card at any time); inside it, "mark present" is offered only while the window is open.
   useEffect(() => {
-    if (!open) setSheet(null);
+    if (!open) setSheet((s) => (s === 'scan' ? null : s));
   }, [open]);
 
   // ---- render --------------------------------------------------------------------------------
@@ -205,7 +232,16 @@ export function Home({
   const untilOpen = open ? 0 : nextWindowStart(nowDate, mosque).getTime() - now;
 
   return (
-    <div className="screen stack" data-testid="home-screen">
+    <div className="screen stack" data-testid={demo ? 'demo-screen' : 'home-screen'}>
+      {demo && (
+        <div className="demo-banner ui-card" role="status" data-testid="demo-banner">
+          <FlaskConical size={20} strokeWidth={2} aria-hidden="true" />
+          <span className="t-subhead">{t('demo.badge')}</span>
+          <Button variant="plain" size="small" testId="demo-exit" onClick={onExitDemo}>
+            {t('mosque.demo.exit')}
+          </Button>
+        </div>
+      )}
       <section className="mosque-head">
         <h2 className="t-title1 mosque-title" data-testid="mosque-name">
           {mosque.name}
@@ -229,7 +265,7 @@ export function Home({
         </p>
       </section>
 
-      <section className="code-card ui-card" aria-live="off">
+      <section className="code-card ui-card" aria-live="off" data-testid="code-card">
         {open ? (
           <>
             <h3 className="t-title3">{t('mosque.code.title')}</h3>
@@ -277,23 +313,27 @@ export function Home({
         )}
       </section>
 
-      {open && (
+      {(open || !demo) && (
         <div className="actions">
-          <Button
-            testId="scan-btn"
-            icon={<ScanLine size={22} strokeWidth={2} aria-hidden="true" />}
-            onClick={() => setSheet('scan')}
-          >
-            {t('mosque.scan.btn')}
-          </Button>
-          <Button
-            variant="tinted"
-            testId="add-btn"
-            icon={<UserPlus size={22} strokeWidth={2} aria-hidden="true" />}
-            onClick={() => setSheet('add')}
-          >
-            {t('mosque.add.btn')}
-          </Button>
+          {open && (
+            <Button
+              testId="scan-btn"
+              icon={<ScanLine size={22} strokeWidth={2} aria-hidden="true" />}
+              onClick={() => setSheet('scan')}
+            >
+              {t('mosque.scan.btn')}
+            </Button>
+          )}
+          {!demo && (
+            <Button
+              variant="tinted"
+              testId="add-btn"
+              icon={<UserPlus size={22} strokeWidth={2} aria-hidden="true" />}
+              onClick={() => setSheet('add')}
+            >
+              {t('mosque.add.btn')}
+            </Button>
+          )}
         </div>
       )}
 
@@ -337,16 +377,32 @@ export function Home({
         )}
       </ListGroup>
 
-      <ListGroup>
-        <ListRow
-          icon={<Printer size={18} strokeWidth={2} />}
-          title={t('mosque.cards.open')}
-          subtitle={t('mosque.cards.openSub')}
-          chevron
-          onClick={() => setPrinting(true)}
-          testId="print-cards-btn"
+      {!demo && (
+        <ListGroup>
+          <ListRow
+            icon={<Printer size={18} strokeWidth={2} />}
+            title={t('mosque.cards.open')}
+            subtitle={t('mosque.cards.openSub')}
+            chevron
+            onClick={() => setPrinting(true)}
+            testId="print-cards-btn"
+          />
+        </ListGroup>
+      )}
+
+      {!demo && (
+        <InstallCard
+          storageKey="rijal.installDismissed"
+          labels={{
+            title: t('install.title'),
+            androidBody: t('install.androidBody'),
+            iosBody: t('install.iosBody'),
+            install: t('install.button'),
+            dismiss: t('install.dismiss'),
+          }}
         />
-      </ListGroup>
+      )}
+      <ContactProblem />
 
       {toast && (
         <div
@@ -372,12 +428,25 @@ export function Home({
       {open && sheet === 'scan' && (
         <ScanSheet onScan={(text) => void handleScan(text)} onClose={() => setSheet(null)} />
       )}
-      {open && sheet === 'add' && (
+      {tour && !demo && (
+        <CoachMarks
+          steps={tour}
+          onClose={() => onTourEnd?.()}
+          labels={{
+            next: t('tour.next'),
+            done: t('tour.done'),
+            skip: t('tour.skip'),
+            progress: (n, total) => t('tour.progress', { step: n, total }),
+          }}
+        />
+      )}
+      {!demo && sheet === 'add' && (
         <AddSheet
           userId={userId}
           mosqueId={mosque.id}
           defaultCountry={mosque.country}
           onMark={markManual}
+          canMark={open}
           onClose={() => setSheet(null)}
         />
       )}

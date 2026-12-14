@@ -1,4 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { isDemoQR } from '@rijal/core';
+import { markTourSeen, tourSeen } from '@rijal/ui';
+import { useTranslation } from './lib/useTranslation';
 import { db, deleteAllLocalData, type ChildRow } from './lib/db';
 import { nowMs } from './lib/clock';
 import { preloadLazyChunks } from './lib/preload';
@@ -10,6 +13,7 @@ import { StorageBlockedScreen, SyncBlockedScreen } from './components/SyncScreen
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { getSyncSnapshot, startSync, syncNow, undoPendingScan } from './sync/engine';
 import { useSync } from './sync/useSync';
+import { FAMILY_TOUR_KEY, HelpScreen, familyTourSteps } from './components/Help';
 import {
   AlreadyScreen,
   CardScreen,
@@ -40,12 +44,13 @@ type Screen =
   | { name: 'home' }
   | { name: 'add'; first: boolean; n: number }
   | { name: 'guardian' }
+  | { name: 'help' }
   | { name: 'card'; childId: string }
   | { name: 'scan'; notice: 'invalid' | 'card' | null }
   | { name: 'who'; scan: ReadyScan }
   | { name: 'outside' }
   | { name: 'blocked' }
-  | { name: 'done'; items: DoneItem[]; already: ChildRow[]; clockChecked: boolean }
+  | { name: 'done'; items: DoneItem[]; already: ChildRow[]; clockChecked: boolean; demo?: boolean }
   | { name: 'already'; names: string[] };
 
 export function App() {
@@ -53,6 +58,9 @@ export function App() {
   const [kids, setKids] = useState<ChildRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<ChildView | null>(null);
+  const { t } = useTranslation();
+  // C-15: the first-use tour shows once per device (flag in local storage), replayable from Help.
+  const [touring, setTouring] = useState(() => !tourSeen(FAMILY_TOUR_KEY));
 
   const kidsRef = useRef<ChildRow[]>([]);
   kidsRef.current = kids;
@@ -130,6 +138,16 @@ export function App() {
         setScreen({ name: 'blocked' });
         return;
       }
+      // C-15 demo code (mosque app demo mode): show the result screen, save nothing, send nothing.
+      if (isDemoQR(text)) {
+        const items: DoneItem[] = [];
+        for (const c of kidsRef.current) {
+          const v = await childView(c, nowMs());
+          items.push({ child: c, current: v.streak.current + 1, rowId: null });
+        }
+        setScreen({ name: 'done', items, already: [], clockChecked: true, demo: true });
+        return;
+      }
       busy.current = true;
       try {
         const prep = await prepareScan(text);
@@ -181,8 +199,9 @@ export function App() {
 
   /** Leaving the done screen sends the new pending rows (D-3 keeps them undoable until then). */
   function leaveDone() {
+    const demo = screen.name === 'done' && screen.demo;
     setScreen({ name: 'home' });
-    void syncNow(true);
+    if (!demo) void syncNow(true);
   }
 
   /** D-3: undo one child's pending scan of today. Returns false when it can no longer be undone. */
@@ -247,6 +266,16 @@ export function App() {
             onBack={() => setScreen({ name: 'home' })}
           />
         );
+      case 'help':
+        return (
+          <HelpScreen
+            onBack={() => setScreen({ name: 'home' })}
+            onReplayTour={() => {
+              setTouring(true);
+              setScreen({ name: 'home' });
+            }}
+          />
+        );
       case 'card': {
         const child = kids.find((k) => k.id === screen.childId);
         if (!child) return null;
@@ -276,6 +305,7 @@ export function App() {
             items={screen.items}
             already={screen.already}
             clockChecked={screen.clockChecked}
+            demo={screen.demo}
             onUndo={undo}
             onHome={leaveDone}
           />
@@ -295,6 +325,12 @@ export function App() {
               setScreen(sync.stale ? { name: 'blocked' } : { name: 'scan', notice: null })
             }
             onGuardian={() => setScreen({ name: 'guardian' })}
+            onHelp={() => setScreen({ name: 'help' })}
+            tour={touring ? familyTourSteps(t) : null}
+            onTourEnd={() => {
+              markTourSeen(FAMILY_TOUR_KEY);
+              setTouring(false);
+            }}
             onUndo={(rowId) => void undo(rowId)}
           />
         );

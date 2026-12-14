@@ -23,14 +23,32 @@ export function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value);
 }
 
+/**
+ * C-15: first launch follows the device. The first of the phone's preferred languages that we support
+ * wins ("fr-DZ" -> fr, "en-US" -> en); anything else falls back to Arabic.
+ */
+export function detectLanguage(preferred: readonly string[] | undefined | null): Language {
+  for (const tag of preferred ?? []) {
+    const base = typeof tag === 'string' ? tag.toLowerCase().split(/[-_]/)[0] : '';
+    if (isLanguage(base)) return base;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+function deviceLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language];
+}
+
+/** The saved choice; on first launch (nothing saved) the device language (C-15). */
 export function loadSavedLanguage(): Language {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLanguage(saved)) return saved;
   } catch {
-    // storage unavailable (private mode etc.): fall back to the default
+    // storage unavailable (private mode etc.): fall back to the device language
   }
-  return DEFAULT_LANGUAGE;
+  return detectLanguage(deviceLanguages());
 }
 
 function applyToDocument(lang: Language) {

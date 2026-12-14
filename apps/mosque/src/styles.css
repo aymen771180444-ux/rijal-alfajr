@@ -784,3 +784,27 @@
   font: inherit;
   font-weight: 600;
 }
+
+/* ---- C-15 ---------------------------------------------------------------------------------- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  padding-inline: 14px 8px;
+  border: 1px solid var(--gold-ring);
+  color: var(--gold);
+}
+.demo-banner > span {
+  flex: 1;
+  color: var(--label);
+}
+.rejected-contact {
+  inline-size: 100%;
+  text-align: start;
+}

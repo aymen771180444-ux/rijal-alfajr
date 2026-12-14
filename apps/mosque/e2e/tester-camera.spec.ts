@@ -47,12 +47,12 @@ for (const [mode, devices] of [
         .poll(async () => (await sheet.innerText()).includes(lang === 'ar' ? 'جارٍ' : 'Starting'))
         .toBe(false);
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-      // D-7: how to allow the camera on iPhone and Android, and "Try again".
+      // D-7 / C-15: how to allow the camera on iPhone and Android, and "Allow camera again".
       const help = page.getByTestId('camera-help');
       await expect(help).toContainText(lang === 'ar' ? 'آيفون' : 'iPhone');
       await expect(help).toContainText(lang === 'ar' ? 'أندرويد' : 'Android');
       await expect(page.getByTestId('camera-retry')).toHaveText(
-        lang === 'ar' ? 'حاول مرة أخرى' : 'Try again',
+        lang === 'ar' ? 'اسمح بالكاميرا مرة أخرى' : 'Allow camera again',
       );
       await sheet.getByRole('button').first().click();
       await expect(sheet).toHaveCount(0);
@@ -63,7 +63,10 @@ for (const [mode, devices] of [
   }
 }
 
-test('D-7: "Try again" restarts the camera once it is allowed', async ({ page, browserName }) => {
+test('D-7 / C-15: "Allow camera again" restarts the camera once it is allowed', async ({
+  page,
+  browserName,
+}) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __cam: 'denied' | 'ok' };
     w.__cam = 'denied';

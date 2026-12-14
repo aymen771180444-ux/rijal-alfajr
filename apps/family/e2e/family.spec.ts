@@ -202,9 +202,9 @@ test.describe('iPhone in Safari', () => {
   test('shows a dismissible Add to Home Screen banner', async ({ page }) => {
     await mockSupabase(page);
     await startWithChild(page);
-    await expect(page.getByTestId('ios-banner')).toBeVisible();
-    await page.getByTestId('ios-banner').getByRole('button').click();
-    await expect(page.getByTestId('ios-banner')).toHaveCount(0);
+    await expect(page.getByTestId('install-card')).toBeVisible();
+    await page.getByTestId('install-card').getByRole('button').click();
+    await expect(page.getByTestId('install-card')).toHaveCount(0);
   });
 });
 

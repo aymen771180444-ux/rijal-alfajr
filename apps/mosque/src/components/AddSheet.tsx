@@ -1,6 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleCheckBig, CircleExclamationPoint, Printer, Search, UserPlus } from 'lucide-react';
+import {
+  CircleCheckBig,
+  CircleExclamationPoint,
+  Clock,
+  Printer,
+  Search,
+  UserPlus,
+} from 'lucide-react';
 import { normalizeName, sameName } from '@rijal/core';
 import {
   AgePicker,
@@ -29,10 +36,26 @@ interface Props {
   defaultCountry: string;
   /** Marks a child present (manual). Resolves true when counted (also when already counted). */
   onMark: (childId: string) => Promise<boolean>;
+  /**
+   * D42 (amends D31): the sheet opens at any time so a child without a phone can be registered and
+   * his card printed; marking him present is offered only inside the Fajr window (the server checks too).
+   */
+  canMark: boolean;
   onClose: () => void;
 }
 
-export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: Props) {
+/** Outside the window: why there is no "mark present" button. */
+function OutsideNote() {
+  const { t } = useTranslation();
+  return (
+    <p className="hint-line t-subhead t-secondary" data-testid="add-outside-note">
+      <Clock size={18} strokeWidth={2} aria-hidden="true" />
+      {t('mosque.add.outsideNote')}
+    </p>
+  );
+}
+
+export function AddSheet({ userId, mosqueId, defaultCountry, onMark, canMark, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState<'find' | 'new'>('find');
   const [children, setChildren] = useState<ChildLite[] | null>(null);
@@ -43,6 +66,7 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
   const [country, setCountry] = useState('');
   const [marked, setMarked] = useState<Set<string>>(new Set());
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<ChildLite | null>(null);
 
   const load = () => {
     setLoadError(false);
@@ -90,6 +114,7 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
             { value: 'new', label: t('mosque.add.tabNew'), testId: 'tab-new' },
           ]}
         />
+        {!canMark && <OutsideNote />}
 
         {tab === 'find' ? (
           <>
@@ -177,7 +202,17 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
                     title={`${c.firstName} ${c.fatherName}`}
                     subtitle={`${t('mosque.today.age', { age: c.age })} · ${countryName(c.country, i18n.language)}`}
                     trailing={
-                      marked.has(c.id) ? (
+                      !canMark ? (
+                        <Button
+                          size="small"
+                          variant="tinted"
+                          testId="find-print"
+                          icon={<Printer size={16} strokeWidth={2} aria-hidden="true" />}
+                          onClick={() => setPrinting(c)}
+                        >
+                          {t('mosque.add.printShort')}
+                        </Button>
+                      ) : marked.has(c.id) ? (
                         <span className="ui-badge ui-badge-green">
                           <CircleCheckBig size={14} strokeWidth={2.25} aria-hidden="true" />
                           {t('mosque.add.marked')}
@@ -197,6 +232,15 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
                 ))}
               </ListGroup>
             )}
+            {printing && (
+              <Suspense fallback={null}>
+                <PrintCard
+                  childId={printing.id}
+                  firstName={printing.firstName}
+                  onClose={() => setPrinting(null)}
+                />
+              </Suspense>
+            )}
           </>
         ) : (
           <NewChild
@@ -204,6 +248,7 @@ export function AddSheet({ userId, mosqueId, defaultCountry, onMark, onClose }: 
             mosqueId={mosqueId}
             defaultCountry={defaultCountry}
             onMark={onMark}
+            canMark={canMark}
             onDone={onClose}
             prefillFirst={first}
           />
@@ -218,6 +263,7 @@ function NewChild({
   mosqueId,
   defaultCountry,
   onMark,
+  canMark,
   onDone,
   prefillFirst,
 }: {
@@ -225,6 +271,7 @@ function NewChild({
   mosqueId: string;
   defaultCountry: string;
   onMark: (childId: string) => Promise<boolean>;
+  canMark: boolean;
   onDone: () => void;
   prefillFirst: string;
 }) {
@@ -274,7 +321,7 @@ function NewChild({
         <h3 className="t-title2">
           {t('mosque.add.registered', { name: `${created.firstName} ${created.fatherName}` })}
         </h3>
-        {marked ? (
+        {!canMark ? null : marked ? (
           <span className="ui-badge ui-badge-green created-badge">
             <CircleCheckBig size={14} strokeWidth={2.25} aria-hidden="true" />
             {t('mosque.add.marked')}

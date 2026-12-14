@@ -7,6 +7,8 @@ import {
   fajrTimeOn,
   type FajrConfig,
   type Mosque,
+  deviceCountryHints,
+  suggestCountry,
 } from '@rijal/core';
 import {
   ArtChecklist,
@@ -54,14 +56,9 @@ const MapPicker = lazy(() =>
   import('../components/MapPicker').then((m) => ({ default: m.MapPicker })),
 );
 
-/** Country from the phone locale when we offer it, else none (the imam picks it). */
+/** C-15: country from the phone time zone, else its locale, else none (the imam picks it). */
 function localeCountry(): string {
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const region = tag.split('-').find((p, i) => i > 0 && /^[A-Za-z]{2}$/.test(p));
-    const code = region?.toUpperCase();
-    if (code && COUNTRIES.includes(code)) return code;
-  }
-  return '';
+  return suggestCountry(deviceCountryHints(), COUNTRIES, '');
 }
 
 /** «name – city», the way a mosque is shown everywhere (D37). */

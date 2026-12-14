@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { CircleExclamationPoint, MoonStar } from 'lucide-react';
-import { sameName } from '@rijal/core';
+import { deviceCountryHints, sameName, suggestCountry } from '@rijal/core';
 import {
   AgePicker,
   ArtBlocks,
@@ -39,14 +39,9 @@ const NAME_MAX = 50;
 
 const tidy = (s: string) => s.trim().replace(/\s+/g, ' ');
 
-/** Country from the phone locale ("ar-DZ" -> DZ), Algeria when the locale has no known region. */
+/** C-15: country from the phone time zone, else its locale ("ar-DZ" -> DZ), else Algeria. Always editable. */
 function localeCountry(): string {
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const region = tag.split('-').find((p, i) => i > 0 && /^[A-Za-z]{2}$/.test(p));
-    const code = region?.toUpperCase();
-    if (code && COUNTRIES.includes(code)) return code;
-  }
-  return 'DZ';
+  return suggestCountry(deviceCountryHints(), COUNTRIES, 'DZ');
 }
 
 /**

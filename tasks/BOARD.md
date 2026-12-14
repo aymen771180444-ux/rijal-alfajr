@@ -20,7 +20,7 @@ Order matters: C-01 first; C-02 and C-03 can run in parallel after it. C-07 → 
 | C-12 | Reel R-40 «جائزة أم لا جائزة؟» with Blender 3D + Remotion text | C | manager · opus · high | C-11 | done |
 | C-13 | Reel R-10 «هل الجوائز تفسد النية؟» ⚖️ (needs scholar review) | C | manager · opus · medium | C-12 | done |
 | C-14 | Reel R-50 «٥ نصائح لإيقاظ طفلك للفجر» | C | manager · opus · medium | C-13 | done |
-| C-15 | Help, first-use tour, contact links, camera retry, device language, install prompt, demo mode (owner notes) | C | ui-builder · opus · high | C-10 | todo |
+| C-15 | Help, first-use tour, contact links, camera retry, device language, install prompt, demo mode (owner notes) | C | ui-builder · opus · high | C-10 | done |
 | C-16 | Auto-approve new mosques + owner alerts for new mosques/children | C | backend · opus · high | C-10 | done |
 | C-17 | Visual task board (phases, status colors, unread badges) | C | manager · opus · medium | — | todo |
 | U-01 | Create GitHub, Supabase and Vercel accounts | U | — | none | done |

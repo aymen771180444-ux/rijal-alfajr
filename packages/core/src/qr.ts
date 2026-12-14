@@ -79,3 +79,20 @@ export function parseQR(input: unknown): ParseQRResult {
 
   return { ok: false, error: 'unknown_prefix' };
 }
+
+// ---- C-15 demo mode ------------------------------------------------------------------------------
+// The mosque app's demo screen shows `RAFD1|<step>`: a code that belongs to NO mosque. parseQR() does
+// not accept it (unknown prefix), so the server can never count it; the family app recognises it and
+// shows a "demo" result without saving anything. Real mosques keep their window rule untouched.
+export const DEMO_QR_PREFIX = 'RAFD1';
+
+export function encodeDemoQR(step: number): string {
+  if (!Number.isSafeInteger(step) || step < 0) throw new RangeError('encodeDemoQR: invalid step');
+  return `${DEMO_QR_PREFIX}|${step}`;
+}
+
+export function isDemoQR(input: unknown): boolean {
+  if (typeof input !== 'string') return false;
+  const parts = input.trim().split('|');
+  return parts.length === 2 && parts[0] === DEMO_QR_PREFIX && STEP_RE.test(parts[1]!);
+}

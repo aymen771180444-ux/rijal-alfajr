@@ -1406,3 +1406,165 @@ button.ui-row:disabled {
     display: none;
   }
 }
+
+/* ---- C-15: first-use tour (coach marks) ------------------------------------------------------- */
+.ui-coach {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.ui-coach-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 8, 24, 0.72);
+}
+.ui-coach-spot {
+  position: fixed;
+  border-radius: var(--radius-l);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 9999px rgba(2, 8, 24, 0.72);
+  transition:
+    top var(--dur) var(--ease),
+    left var(--dur) var(--ease),
+    width var(--dur) var(--ease),
+    height var(--dur) var(--ease);
+  pointer-events: none;
+}
+.ui-coach-bubble {
+  position: fixed;
+  inset-inline: 16px;
+  margin-inline: auto;
+  max-inline-size: 420px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--sheet-solid);
+  border: 1px solid var(--gold-ring);
+  box-shadow: var(--shadow);
+}
+.ui-coach-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ui-coach-actions > span {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-coach-spot {
+    transition: none;
+  }
+}
+
+/* ---- C-15: help, FAQ, contact links ------------------------------------------------------------ */
+a.ui-link-row {
+  color: inherit;
+  text-decoration: none;
+}
+.ui-brand-instagram {
+  background: #d6297b !important;
+  color: #fff !important;
+}
+.ui-brand-tiktok {
+  background: #111 !important;
+  color: #fff !important;
+}
+.ui-brand-facebook {
+  background: #1877f2 !important;
+  color: #fff !important;
+}
+.ui-faq > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.ui-faq > summary::-webkit-details-marker {
+  display: none;
+}
+.ui-faq + .ui-faq {
+  border-block-start: 1px solid var(--separator);
+}
+.ui-faq-chevron {
+  flex: none;
+  color: var(--label-3);
+  transition: transform var(--dur) var(--ease);
+}
+.ui-faq[open] .ui-faq-chevron {
+  transform: rotate(180deg);
+}
+.ui-faq-answer {
+  margin: 0;
+  padding: 0 var(--gutter) 14px;
+  white-space: pre-line;
+}
+.ui-text-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px var(--gutter);
+}
+.ui-text-block p {
+  margin: 0;
+}
+
+/* ---- C-15: install card ------------------------------------------------------------------------ */
+.ui-install {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 12px;
+  padding-inline: 14px 6px;
+}
+.ui-install-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+  background: var(--gold-tint);
+  color: var(--gold);
+}
+.ui-install-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ui-install-text p {
+  margin: 0;
+}
+.ui-install-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--label-2);
+}
+
+/* ---- C-15: camera help ------------------------------------------------------------------------- */
+.ui-camera-help {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  inline-size: 100%;
+}
+.ui-camera-help .ui-btn {
+  gap: 8px;
+}
+.ui-camera-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--orange-tint);
+  color: var(--label);
+}
+.ui-camera-help .ui-row-stack p {
+  margin: 0;
+}
